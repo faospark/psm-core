@@ -1,0 +1,118 @@
+.postbox {
+  background: #0f1315 !important;
+}
+
+#wp-content-editor-tools {
+  background: #0f1315 !important;
+  border-bottom: none !important;
+}
+
+#insert-media-button {
+  background-color: orange;
+  border: none;
+  color: black;
+  margin-left: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.wp-editor-container {
+  clear: both;
+  border: 1px solid #000000 !important;
+}
+
+.wp-editor-expand #post-status-info {
+  border-top: 1px solid #000000 !important;
+}
+
+#post-body #visibility:before,
+#post-body .misc-pub-post-status:before,
+#post-body .misc-pub-revisions:before,
+.curtime #timestamp:before,
+span.wp-media-buttons-icon:before {
+  color: #ffffff !important;
+}
+
+.wp-switch-editor {
+  height: auto !important;
+}
+
+#comment-link-box,
+#edit-slug-box {
+  margin-top: 0;
+  padding: 10px 0;
+  color: #999;
+}
+
+#tinymce {
+  color: black;
+}
+
+.auto-fold.sticky-menu .editor-text-editor__formatting,
+.auto-fold .editor-text-editor__formatting {
+  left: 160px;
+  margin-top: 2.5rem;
+  background: #edeff0;
+  height: 3rem;
+}
+
+div.mce-menubar {
+  border-color: #191e24 !important;
+  background: #000 !important;
+  color: antiquewhite;
+  border-width: 0 0 1px;
+}
+
+.mce-menubar .mce-menubtn button span {
+  color: #fec000 !important;
+}
+
+div.mce-panel {
+  background: #000 !important;
+}
+
+.mce-panel.mce-menu {
+  border: 1px solid #1f1f1f !important;
+}
+
+.mce-menu-item .mce-ico,
+.mce-menu-item .mce-text {
+  color: white !important;
+}
+
+#post-status-info {
+  border: 1px solid black;
+  background-color: #191e24;
+}
+
+.wp-editor-expand #wp-content-editor-container {
+  box-shadow: none;
+  margin-top: -1px;
+  border-bottom: 0 none;
+}
+
+#titlediv,
+#wp-content-editor-container,
+.postbox,
+form#tags-filter {
+  position: relative;
+}
+
+.wp-editor-container {
+  border: 1px solid #000000;
+}
+
+.categorydiv div.tabs-panel {
+  border: solid 1px #222;
+  background-color: #020202;
+}
+
+#major-publishing-actions {
+  border-top: 1px solid #222;
+  background: #010101;
+}
+
+#post-preview {
+  background-color: orange;
+  color: black;
+  border: none;
+}/*# sourceMappingURL=c-edit.css.map */

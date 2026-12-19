@@ -1,0 +1,154 @@
+//#PO-tab-container, #pluginListdiv, .PO-content-wrap {
+//  width: 95% !important;
+//  margin: auto;
+//}
+#PO-plugin-legend-wrap {
+  margin: 10px 0px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.PO-tab-content {
+  background-color: #000 !important;
+
+}
+#PO-gen-settings-div {
+  .inside {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+  }
+  .clear {
+	display: none
+  }
+  .button-primary {
+	margin-right: 80%;
+	display: block;
+  }
+}
+
+#PO-tab-menu li.ui-tabs-active {
+  border-bottom: 1px solid #191e24 !important;
+}
+#PO-tab-menu li.ui-tabs-active a {
+  color: #fff !important;
+}
+
+#PO-tab-content .PO-tab-content {
+  background-color: #000 !important;
+}
+
+
+#PO-gen-settings-div .stuffbox {
+  width: 30% !important;
+  float: none !important;
+  background: #191e23;
+  margin: .5rem !important;
+}
+
+.toggle-button-on, .toggle-button-yes {
+  background-color: #4CAF50;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 19px;
+}
+
+.toggle-button-off, .toggle-button-no {
+  background-color: #B71C1C;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 19px;
+}
+
+#PO-custom-post-type-container .PO-post-type-row, .PO-available-roles-container .PO-available-roles-row {
+  cursor: ns-resize;
+  background: #32373c !important;
+}
+
+#PO-tab-menu li.active {
+  border-bottom: 2px solid #191e23 !important;
+  background-color: #000 !important;
+}
+
+#PO-tab-menu li {
+  padding: 4px !important;
+  background-color: #191e23 !important;
+}
+
+.stuffbox {
+  background: #2d2c2c !important;
+}
+
+.ui-dialog-titlebar, .ui-dialog-buttonpane {
+  border-radius: 0 !important;
+  background: #191e23 !important;
+}
+
+.ui-dialog.PO-ui-dialog {
+  background: #101010 !important;
+}
+
+#pluginListdiv {
+  border-radius: 0 !important;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+#wrap {
+  background-color: #23282d !important;
+}
+
+.metaBoxContent {
+  border-radius: 0 !important;
+  background-color: #000 !important;
+  border: none !important;
+  padding-bottom: 1rem;
+}
+
+.pluginListHead {
+  border-radius: 0 !important;
+  border: none !important;
+  background: #191e23 !important;
+  padding: 1rem !important;;
+}
+
+.po-setting-title {
+  font-size: 1.5rem;
+  margin-top: .8rem;
+  display: inline-block;
+}
+
+.outerPluginWrap {
+  border: none !important;
+}
+
+.disableAllContainer {
+  color: black;
+}
+
+.pluginListSubHead {
+  border: none !important;
+  padding: 1rem;
+}
+
+.plugin-organizer_page_PO_group_and_order_plugins {
+  #PO-plugin-action {
+	margin-left: 2rem;
+	margin-top: 2rem;
+  }
+  #PO-groups-container {
+	padding-left: 2rem;
+	padding-right: 2rem;
+	margin-top: 1rem;
+  }
+  #PO-plugin-wrapper {
+	padding-left: 2rem;
+	padding-right: 2rem;
+	margin-top: 1rem;
+  }
+  #PO-network-active-plugins {
+	display: flex;
+	flex-wrap: wrap;
+  }
+}

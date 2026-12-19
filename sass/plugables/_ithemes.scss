@@ -1,0 +1,49 @@
+.toplevel_page_itsec{
+  #post-body{
+    display: flex !important;
+    flex-wrap: wrap !important;
+    margin-right: 0 !important;
+    background-color: black;
+  }
+  #postbox-container-2{ width: 70%; padding: 1rem !important; border:none !important;}
+  #postbox-container-1{ width: 30%; padding: 1rem !important; border:none !important;}
+}
+.grid .itsec-module-settings-container{
+  top:4.5rem !important;
+  bottom:4rem !important;
+  background-color: #32373c !important;
+}
+.grid .itsec-module-settings-content-container {
+  background-color: #32373c;
+}
+.itsec-modal-content-footer{
+  background-color: #191e23 !important;
+  border-top: none !important;
+}
+.itsec-modal-navigation {
+  background-color: #191e23;
+  border:none !important;
+}
+#itsec-sidebar-widget-pro-upsell {
+  color: black;
+}
+.itsec-module-cards {
+  text-align: justify;
+  font-size: 0.1px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 0;
+  margin: 0;
+}
+.itsec-settings-view-toggle,.itsec-module-search {
+  margin-bottom: 1rem;
+  margin-top: 1rem;
+}
+
+.itsec-module-section-heading {
+  background-color: #191e23;
+}
+.itsec-module-type-enabled .itsec-module-card-content, .itsec-module-card-content{
+  background: #191e23 !important;
+}

@@ -1,0 +1,344 @@
+//@use "../sass/wp-core-redo/wp-core-list-tables";
+.actions {
+
+	#filter-by-date,
+	#cat,
+	#filter-by-format,
+	#wpseo-filter {
+		max-width: 8rem
+	}
+}
+
+.plugins .plugin-title .plugin-icon,
+.plugins .plugin-title .dashicons,
+.plugins .plugin-title img {
+	min-width: 60px;
+	background-color: #013046;
+	border-radius: 50%;
+	margin-right: 1rem;
+	//padding: 10px;
+	width: 60px !important;
+	height: 60px !important;
+	padding: 0 !important;
+
+}
+
+@media (min-width: 780px) {
+	.subsubsub {
+		display: flex;
+		align-items: center;
+		/* vertical centering */
+		justify-content: center;
+		height: 4rem;
+		padding-left: 1.5rem;
+		padding-right: 1.5rem;
+	}
+
+}
+
+.subsubsub {
+	color: #fff;
+	margin-top: 0;
+	background-color: #191e23;
+	position: relative;
+	font-size: inherit;
+
+	a .count,
+	.subsubsub a.current .count {
+		color: #94aac1;
+		font-weight: 400;
+	}
+}
+
+.tablenav {
+	display: block;
+	padding: 1rem;
+	height: auto !important;
+	background: #233140;
+
+	&::after {
+		display: table;
+		width: 100%;
+		clear: both;
+		height: 0px;
+		content: "";
+	}
+
+	.actions {
+		overflow: hidden;
+		display: flex;
+		padding: 0;
+		margin-right: .5rem;
+
+		select {
+			border-radius: 4rem;
+			padding-left: 1rem;
+			float: none !important;
+			display: inline-block;
+			margin: 0;
+			margin-right: .5rem;
+			max-width: 200px;
+		}
+	}
+}
+
+.tablenav.top {
+	margin-bottom: 0;
+	margin-top: 0;
+	color: inherit;
+}
+
+.tablenav.bottom {
+	margin-top: 0;
+	color: inherit;
+}
+
+.tablenav-pages-navspan {
+	height: auto;
+	/* border-color: #ddd; */
+	background: #455A64;
+	color: white;
+	border: none;
+}
+
+.tablenav .tablenav-pages {
+	margin-bottom: 0 !important;
+}
+
+.tablenav-pages .current-page {
+	margin: 0 2px 0 0;
+	padding: 6px;
+	font-size: 9px;
+	text-align: center;
+	vertical-align: initial;
+	border-radius: 3px;
+}
+
+span.displaying-num {
+	margin-top: 0 !important;
+}
+
+
+span.paging-input {
+	padding: 0 12px;
+}
+
+td.date.column-date,
+td.author.column-author {
+	font-size: .6rem;
+}
+
+.row-title::before {
+	color: white;
+	position: relative;
+	display: inline-block;
+	margin-right: 7px;
+	vertical-align: middle;
+	font-family: dashicons, sans-serif;
+	//font: 400 20px/1 fontawesome;
+	//speak: none;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.format-standard .row-title::before {
+	content: "\f109";
+}
+
+.format-link .row-title::before {
+	content: "\f103";
+}
+
+.format-image .row-title::before {
+	content: "\f128";
+}
+
+.format-quote .row-title::before {
+	content: "\f122";
+}
+
+.format-status .row-title::before {
+	content: "\f130";
+}
+
+.format-gallery .row-title::before {
+	content: "\f161";
+}
+
+.post-state-format::before {
+	font-family: dashicon, "Segoe UI Symbol", sans-serif !important;
+	text-align: center;
+	font-size: 1rem !important;
+	line-height: 1rem !important;
+}
+
+
+.updates-table td input,
+.widefat tfoot td input,
+.widefat th input,
+.widefat thead td input {
+	margin: 0;
+}
+
+.updates-table tbody td.check-column,
+.widefat tbody th.check-column,
+.widefat tfoot td.check-column,
+.widefat thead td.check-column {
+	padding: .6rem 0 0 1rem;
+}
+
+.search-box {
+	height: 4rem;
+	background-color: #191e23;
+	/* display: flex; */
+	flex-wrap: nowrap;
+	/* justify-content: flex-start; */
+	/* position: relative; */
+	margin: 0 !important;
+	padding-left: 1rem !important;
+	padding-right: 1rem !important;
+
+	label {
+		display: none;
+	}
+
+}
+
+#doaction,
+#doaction2,
+#post-query-submit,
+#changeit,
+#changeit2,
+#search-submit,
+.tagadd {
+	margin: 0 !important;
+	font-family: dashicons, "Segoe MDL2 Assets", sans-serif;
+	border-radius: 50%;
+	width: 2.1rem;
+	height: 2.1rem;
+	min-height: 2.1rem;
+	display: grid;
+	place-items: center;
+	padding: 0 !important;
+	font-size: initial;
+	line-height: 1;
+	color: white;
+	background-color: #04a9f4;
+	border: none;
+
+	.dashicons {
+		font-size: 1.05rem;
+		width: auto;
+		height: auto;
+		line-height: 1;
+	}
+}
+
+.widefat {
+	background: #191e23 !important;
+	border: none !important;
+	font-size: .8rem !important;
+
+	a {
+		color: #FF8C55;
+	}
+
+	thead td,
+	thead th {
+		border-bottom: 1px solid #607D8B;
+	}
+
+	td,
+	th {
+		color: #90A4AE;
+	}
+
+	ul,
+	ol,
+	p,
+	tfoot tr td,
+	tfoot tr th,
+	thead tr td,
+	thead tr th {
+		color: #c3c9cd
+	}
+
+	tfoot td,
+	tfoot th {
+		border-top: 1px solid #607D8B;
+	}
+
+	.check-column {
+		width: 2.5rem;
+	}
+}
+
+a.row-title {
+	color: #00b9eb;
+	display: inline-block;
+	white-space: nowrap;
+	max-width: 90%;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+
+.form-table th,
+.form-wrap label {
+	color: #b1c9e2;
+	font-weight: 400;
+	text-shadow: none;
+	vertical-align: baseline;
+	padding-left: 1rem;
+}
+
+.form-wrap p,
+p.description {
+	margin: 2px 0 5px;
+	color: #999999;
+}
+
+.description {
+	font-size: .8rem;
+}
+
+.search-box input[name="s"],
+.tablenav .search-plugins input[name="s"],
+.tagsdiv .newtag {
+	height: unset;
+	border-radius: 1rem;
+	padding-left: 1rem !important;
+	padding-right: 1rem !important;
+}
+
+#postcustomstuff thead th {
+	background-color: #0e0e0e;
+}
+
+#postcustomstuff table {
+	border: 1px solid #222;
+	background-color: #050505;
+}
+
+.wp-header-end {
+	height: 1rem;
+	width: 100%;
+	clear: both;
+}
+
+p.popular-tags {
+	background-color: black;
+}
+
+.plugins tr {
+	background: rgba(0, 0, 0, 0.3);
+}
+.form-table td 
+.notice p, 
+.notice p, 
+.notice-title, 
+div.error p, 
+div.updated p {
+
+    color: #d1d1d1 !important;
+}
+

@@ -1,0 +1,145 @@
+.welcome-panel {
+//  padding: 30px 16px 0;
+  border: none;
+  background: #0e1314;
+ // margin-right: 10px;
+  overflow: hidden;
+}
+.welcome-panel .welcome-panel-column-container {
+    background: #000;
+}
+.postbox, .stuffbox {
+  position: relative !important;
+  width: 100% !important;
+}
+.postbox .inside, .stuffbox .inside {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: 1rem !important;
+}
+.postbox .inside h2, .wrap [class$=icon32] + h2, .wrap h1, .wrap > h2:first-child {
+  font-weight: lighter;
+  letter-spacing: .1rem;
+}
+
+.postbox .hndle,
+.stuffbox .hndle {
+  padding: 1rem !important;
+
+}
+.postbox-header {
+	border-bottom: 5px solid #083148;
+}
+.handlediv {
+  color: #fff !important;
+}
+.postbox{
+  border: none !important;
+  background: #0f1315 !important;
+  .handlediv {
+	width: 3rem;
+	;
+	.toggle-indicator:before {
+	  -webkit-box-shadow: 0 0 0 2px #0073aa;
+	  box-shadow: 0 0 0 2px #0073aa;
+	}
+  }
+}
+
+.handlediv, .postbox .handlediv.button-link, .item-edit, .toggle-indicator, .accordion-section-title::after {
+  color: white !important;
+}
+
+.info-widget {
+  border-bottom: 1px solid #000 !important;
+}
+
+#jetpack_summary_widget footer {
+  background: #000000;
+  border-top: none !important;
+}
+
+#yoast-seo-dashboard-widget {
+  .wordpress-feed,
+  .wordpress-feed__footer {
+	border-top: 1px solid #000 !important;
+  }
+}
+#published-posts li {
+  display: flex;
+}
+p.community-events-footer {
+  padding-bottom: 0;
+}
+
+div#welcome-panel{
+  &::before {
+	font-family: fontawesome, sans-serif;
+	content: "\f411";
+	position: absolute;
+	color: #191e24;
+	bottom: 3rem;
+	right: 1rem;
+	font-size: 6rem;
+  }
+}
+
+div#dashboard_activity{
+  &::before {
+	font-family: fontawesome, sans-serif;
+	content: "\f1da";
+	position: absolute;
+	color: #191e24;
+	bottom: 1rem;
+	right: 1rem;
+	font-size: 6rem;
+  }
+  &.closed::before{
+	display: none;
+  }
+}
+
+div#dashboard_primary{
+  &::before {
+	font-family: fontawesome, sans-serif;
+	content: "\f1ea";
+	position: absolute;
+	color: #191e24;
+	bottom: 3rem;
+	right: 1rem;
+	font-size: 6rem;
+  }
+  &.closed::before{
+	display: none;
+  }
+}
+
+div#dashboard_serverinfo{
+  &::before {
+	font-family: fontawesome, sans-serif;
+	content: "\f1c0";
+	position: absolute;
+	color: #191e24;
+	bottom: 5rem;
+	right: 1rem;
+	font-size: 6rem;
+  }
+  &.closed::before{
+	display: none;
+  }
+}
+
+div#wpseo-dashboard-overview{
+  &::before {
+	font-family: fontawesome, sans-serif;
+	content: "\f2b1";
+	position: absolute;
+	color: #191e24;
+	bottom: 4.5rem;
+	right: 1rem;
+	font-size: 6rem;
+  }
+  &.closed::before{
+	display: none;
+  }
+}

@@ -1,0 +1,200 @@
+//.wpseotab {
+//
+//}
+//
+//.wpseo_content_wrapper .paper.tab-block {
+//  background-color: #000 !important;
+//  box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+//}
+//
+//.wpseo_content_wrapper .toggleable-container-trigger {
+//  color: #03A9F4 !important;
+//}
+//
+//.wpseo-meta-section-link {
+//  background-color: #020202 !important;
+//  color: white !important;
+//}
+//
+//.yoast-container {
+//  border: none !important;
+//  background-color: #020202 !important;
+//  box-shadow: none !important;
+//  padding: 20px !important;
+//}
+//
+//.yoast-alert {
+//  background: #000 !important;
+//}
+//
+//.yoast-container h3 {
+//  background-color: #020202 !important;
+//}
+//
+//.wpseo-metabox-sidebar {
+//  background-color: transparent !important;
+//}
+//
+//ul.wpseo-metabox-tabs li.active {
+//  background-color: #020202 !important;;
+//}
+//
+//ul.wpseo-metabox-tabs li {
+//  border: none !important;;
+//}
+//
+//.wpseo-tab-add-keyword .wpseo-add-keyword.button {
+//  color: #fff !important;
+//
+//}
+//.wpseo-metabox-menu {
+//  background-color: #000;
+//}
+//.wpseo-metabox-menu ul li a{
+//  border-color: #333;
+//}
+//#wpseo-metabox-root {
+//  background-color: black;
+//  > div > div{ background-color: #000 !important;}
+//  h2 button{ background-color: #0a3a54}
+//}
+//.wpseo-meta-section-react.active, .wpseo-meta-section.active{
+//  background-color: #fff !important;
+//}
+//.yoast-notice-go-premium {
+//  margin: 0 !important;
+//  border-left-color: #a4286a;
+//  background: #0e1314 !important;
+//}
+//
+//.wpseotab {
+//  padding: 2rem;
+//  border: none !important;
+//  background-color: #040404 !important;
+//  color: wheat !important;
+//}
+//
+//.yoast-section {
+//  background-color: #000 !important;
+//}
+//
+//#snippet-preview-view {
+//  background: white;
+//  padding: 14px;
+//}
+//
+//.yoast-section__heading, .snippet-editor__heading {
+//  color: #90A4AE !important;
+//
+//}
+//
+//#sidebar-container {
+//  padding: 0 19px 2rem 19px !important;
+//  background-color: #191e23;
+//  display: none;
+//}
+//
+//.switch-light.switch-yoast-seo > span, .switch-toggle.switch-yoast-seo {
+//  width: 250px;
+//  border: 1px solid #ccc;
+//  border-radius: 1rem !important;
+//  font-size: .8rem;
+//}
+//
+//.switch-light.switch-yoast-seo a, .switch-toggle.switch-yoast-seo a {
+//  border: none;
+//  border-radius: 1rem !important;
+//}
+//
+//.yoast_premium_upsell_admin_block {
+//  background-color: #000;
+//}
+//
+//#wpseo-pageanalysis {
+//  .dQKQrs {
+//	background-color: #013146 !important;
+//	padding-left: 1rem;
+//	color: white;
+//
+//	svg path {
+//	  fill: white
+//	}
+//  }
+//
+//  .cptQzt {
+//	background-color: #040404 !important;
+//  }
+//}
+//.wpseo-meta-section{
+//  border-color: #171717;
+//}
+//#pageanalysis {
+//  .yoast-section div {background: #0e1314}
+//  .yoast-section button {background: #0e1314}
+//}
+//
+//.wpseo-metabox-tabs-div ul {
+//  list-style: none;
+//  padding-left: 1rem;
+//}
+//
+//.wpseo-score-icon {
+//  .good {background-color: #7ad03a;}
+//  .na {background-color: #9fccff;}
+//  .ok {background-color: #ee7c1b;}
+//}
+//
+//.wpseo-metabox-sidebar li.active span {
+//  border-color: #dadada;
+//  color: #dadada;
+//}
+
+
+.yst-root .yst-introduction-gradient{
+    backdrop-filter: invert(1);
+}
+
+.notice-yoast {
+    background: #000;
+    border: 1px solid #000000;
+    border-left: 4px solid var(--yoast-color-primary);
+    box-shadow: none;
+    margin: 20px 0 15px;
+    padding: 1px 12px;
+}
+.wpseo-metabox-menu {
+  background-color: #000;
+}
+
+.wpseo-metabox-menu ul li.active {
+  background-color: #000;
+  a{color:#fff}
+
+}
+.wpseo-metabox-menu ul li {
+  background-color: #000;
+
+}
+.wpseo-meta-section-react.active, .wpseo-meta-section.active {
+  background: #000;
+}
+.wpseo-metabox-root div{
+  background-color: rgba(0, 10, 26, 0.5) !important;
+}
+#wp-admin-bar-wpseo-menu .ab-item > .yoast-issue-counter {
+  border-radius: 50%;
+  color: #fff !important;
+  display: grid;
+  place-items: center;
+  padding: 0 Important;
+  position: absolute;
+  right: 0;
+  top: 0;
+  text-align: center;
+  height: 24px;
+  width: 24px;
+  text-indent: 0;
+  /* padding: 0; */
+  vertical-align: baseline;
+  line-height: 0;
+}

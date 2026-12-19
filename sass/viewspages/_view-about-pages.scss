@@ -1,0 +1,82 @@
+.about-wrap {
+
+	margin: 0;
+	max-width: 100%;
+
+	h1 {
+		color: #0073aa;
+	}
+
+	h4 {
+		color: #90a4ae;
+	}
+
+	.changelog h3 {
+		color: #00739e;
+	}
+
+	.about-text {
+		color: #99a0aa;
+	}
+
+	.feature-section img {
+		margin-bottom: 1em;
+		text-align: center;
+		margin: 0 auto;
+		display: block;
+	}
+
+	.wp-person {
+		display: inline-block;
+		vertical-align: top;
+		margin-right: 10px;
+		padding-bottom: 15px;
+		height: 70px;
+		width: 210px;
+		font-size: .6rem;
+
+		.gravatar {
+			border-radius: 50%;
+		}
+	}
+
+	.wp-credits-list {
+		text-align: justify;
+		background: white;
+		padding: 25px;
+	}
+}
+
+.about-php #wpcontent, .credits-php #wpcontent, .freedoms-php #wpcontent, .privacy-php #wpcontent {
+	background: transparent;
+}
+
+.about__section {
+	background: #0B101E !important;
+
+}
+
+.about__container .has-subtle-background-color {
+	background-color: #282D3A !important;
+}
+
+.about__section.has-1-column {
+	max-width: 100% !important;
+
+	.column {
+		margin-left: auto;
+		margin-right: auto;
+		max-width: 36em;
+	}
+
+}
+
+.about__container {
+	path {
+		fill: white !important
+	}
+
+}
+.about__header {
+	filter:invert(1);
+}

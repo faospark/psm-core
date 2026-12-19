@@ -1,0 +1,36 @@
+.dashboard_page_wp-serverinfo-wp-serverinfo {
+	.widefat {
+		font-family: consolas, monospace;
+		font-size: .0rem !important;
+		td{ color:#aaa}
+	}
+
+	td.v {
+		min-width: 10px;
+		overflow-wrap: break-word;
+		word-break: break-word;
+		max-width: 300px;
+	}
+
+	#MYSQLinfo td {
+		max-width: 300px;
+		overflow-wrap: break-word;
+		word-break: break-word;
+	}
+
+	table.widefat {
+		background-color: #000;
+		border: 1px solid #1a1a1a;
+	}
+
+	.widefat thead th {
+		border-bottom: 1px solid #1e1e1e;
+
+	}
+
+	.widefat thead tr th {
+		color: #CDC8C3;
+	}
+
+	color: #CDC8C3
+}

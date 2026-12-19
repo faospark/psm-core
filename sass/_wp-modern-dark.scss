@@ -1,0 +1,450 @@
+/* ==========================================================================
+ * Persistent Dark Mode & Modern WordPress (6.x) Element Coverage
+ * Uses CSS custom properties anchored to the existing PSM Dark palette.
+ * ========================================================================== */
+
+:root {
+	--psm-bg-canvas: #23282d;
+	--psm-bg-surface: #191e23;
+	--psm-bg-elevated: #0f1315;
+	--psm-bg-row-alt: #0e1314;
+	--psm-bg-input: #315064;
+	--psm-bg-hover: #26323c;
+	--psm-border: #2c3640;
+	--psm-border-strong: #3c4a57;
+	--psm-text: #cfd8dc;
+	--psm-text-strong: #f0f4f7;
+	--psm-text-muted: #9eb0bc;
+	--psm-accent: #03a9f4;
+	--psm-accent-hover: #4fc3f7;
+	--psm-success: #4caf50;
+	--psm-warning: #ffb300;
+	--psm-danger: #ef5350;
+	--psm-radius-sm: 6px;
+	--psm-radius-md: 10px;
+	--psm-radius-lg: 12px;
+}
+
+html,
+html.wp-toolbar {
+	color-scheme: dark;
+	background-color: var(--psm-bg-canvas);
+}
+
+/* Consistent focus rings & selection */
+body.psm-dark :is(a, button, input, select, textarea, .button):focus-visible {
+	outline: 2px solid var(--psm-accent);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+body.psm-dark ::selection {
+	background: var(--psm-accent);
+	color: #0b1014;
+}
+
+/* Dark scrollbars (Firefox + Chromium/Edge) */
+body.psm-dark * {
+	scrollbar-color: #4a5966 var(--psm-bg-surface);
+	scrollbar-width: thin;
+}
+
+/* --------------------------------------------------------------------------
+ * Postboxes, Metaboxes & Publishing Actions
+ * -------------------------------------------------------------------------- */
+body.psm-dark .postbox,
+body.psm-dark .stuffbox,
+body.psm-dark .welcome-panel {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark .postbox-header,
+body.psm-dark .postbox .hndle,
+body.psm-dark .stuffbox .hndle {
+	border-bottom-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .postbox .handlediv .toggle-indicator::before {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark #major-publishing-actions,
+body.psm-dark #minor-publishing-actions,
+body.psm-dark .submitbox #delete-action {
+	background: var(--psm-bg-elevated);
+	border-top-color: var(--psm-border);
+}
+
+body.psm-dark .misc-pub-section {
+	color: var(--psm-text);
+}
+
+body.psm-dark .misc-pub-section .dashicons,
+body.psm-dark .misc-pub-section::before {
+	color: var(--psm-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+ * Tables, Quick Edit / Bulk Edit & Pagination
+ * -------------------------------------------------------------------------- */
+body.psm-dark .widefat,
+body.psm-dark table.wp-list-table {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark .widefat thead th,
+body.psm-dark .widefat tfoot th,
+body.psm-dark .widefat thead td,
+body.psm-dark .widefat tfoot td {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .widefat td,
+body.psm-dark .widefat th {
+	color: var(--psm-text);
+}
+
+body.psm-dark .widefat tbody tr:hover {
+	background: var(--psm-bg-hover);
+}
+
+body.psm-dark .inline-edit-row fieldset label span.title,
+body.psm-dark .inline-edit-row .inline-edit-legend,
+body.psm-dark .quick-edit-row .inline-edit-wrapper {
+	color: var(--psm-text);
+}
+
+body.psm-dark tr.inline-edit-row,
+body.psm-dark tr.inline-edit-row td,
+body.psm-dark #bulk-edit {
+	background: var(--psm-bg-elevated) !important;
+}
+
+body.psm-dark .tablenav .tablenav-pages a,
+body.psm-dark .tablenav .tablenav-pages span.current {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+/* --------------------------------------------------------------------------
+ * Nav Menus & Accordions
+ * -------------------------------------------------------------------------- */
+body.psm-dark .manage-menus,
+body.psm-dark #nav-menu-header,
+body.psm-dark #nav-menu-footer,
+body.psm-dark #menu-management .menu-edit,
+body.psm-dark .menu-item-settings,
+body.psm-dark .accordion-section-content,
+body.psm-dark .control-section .accordion-section-title {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark .menu-item-bar .menu-item-handle {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .menu-item-bar .menu-item-handle:hover,
+body.psm-dark .accordion-section-title:hover {
+	background: var(--psm-bg-hover);
+}
+
+/* --------------------------------------------------------------------------
+ * Media Modal, Thickbox & Uploader
+ * -------------------------------------------------------------------------- */
+body.psm-dark .media-modal-content,
+body.psm-dark .media-frame-content,
+body.psm-dark .media-frame-title,
+body.psm-dark .media-frame-router,
+body.psm-dark .media-frame-toolbar,
+body.psm-dark .media-toolbar,
+body.psm-dark .media-sidebar,
+body.psm-dark .media-frame-menu,
+body.psm-dark .media-menu,
+body.psm-dark #TB_window,
+body.psm-dark #TB_title {
+	background: var(--psm-bg-surface) !important;
+	border-color: var(--psm-border) !important;
+	color: var(--psm-text) !important;
+}
+
+body.psm-dark .media-frame-title h1,
+body.psm-dark .media-sidebar h2,
+body.psm-dark .media-sidebar h3,
+body.psm-dark .attachment-details .setting span {
+	color: var(--psm-text-strong) !important;
+}
+
+body.psm-dark .media-router .media-menu-item {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark .media-router .media-menu-item.active,
+body.psm-dark .media-menu .media-menu-item.active {
+	background: var(--psm-bg-elevated);
+	color: var(--psm-text-strong);
+	border-color: var(--psm-border);
+}
+
+body.psm-dark .uploader-inline {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+/* --------------------------------------------------------------------------
+ * jQuery UI Dialogs & WordPress Notices
+ * -------------------------------------------------------------------------- */
+body.psm-dark .ui-dialog,
+body.psm-dark .ui-dialog .ui-dialog-content,
+body.psm-dark .ui-dialog .ui-dialog-buttonpane {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+body.psm-dark .ui-dialog .ui-dialog-titlebar {
+	background: var(--psm-bg-elevated);
+	border-bottom-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .notice,
+body.psm-dark div.error,
+body.psm-dark div.updated {
+	background: var(--psm-bg-elevated) !important;
+	color: var(--psm-text) !important;
+	border: 1px solid var(--psm-border);
+	border-left-width: 4px;
+}
+
+body.psm-dark .notice-success,
+body.psm-dark div.updated {
+	border-left-color: var(--psm-success);
+}
+
+body.psm-dark .notice-warning,
+body.psm-dark #update-nag,
+body.psm-dark .update-nag {
+	border-left-color: var(--psm-warning);
+}
+
+body.psm-dark .notice-error,
+body.psm-dark div.error {
+	border-left-color: var(--psm-danger);
+}
+
+body.psm-dark .notice-info {
+	border-left-color: var(--psm-accent);
+}
+
+/* --------------------------------------------------------------------------
+ * Block Editor / Gutenberg Chrome (leaves post canvas readable)
+ * -------------------------------------------------------------------------- */
+body.psm-dark.block-editor-page .interface-interface-skeleton__header,
+body.psm-dark.block-editor-page .interface-interface-skeleton__footer,
+body.psm-dark.block-editor-page .interface-interface-skeleton__sidebar,
+body.psm-dark.block-editor-page .interface-interface-skeleton__secondary-sidebar,
+body.psm-dark.block-editor-page .edit-post-header,
+body.psm-dark.block-editor-page .edit-post-sidebar,
+body.psm-dark.block-editor-page .editor-header,
+body.psm-dark.block-editor-page .editor-sidebar,
+body.psm-dark.block-editor-page .components-panel,
+body.psm-dark.block-editor-page .components-panel__body,
+body.psm-dark.block-editor-page .components-panel__header,
+body.psm-dark.block-editor-page .components-popover__content,
+body.psm-dark.block-editor-page .components-modal__frame,
+body.psm-dark.block-editor-page .components-modal__header {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark.block-editor-page .components-panel__body-toggle.components-button,
+body.psm-dark.block-editor-page .components-panel__body-title,
+body.psm-dark.block-editor-page .components-base-control__label,
+body.psm-dark.block-editor-page .components-toggle-control__label,
+body.psm-dark.block-editor-page .components-modal__header-heading {
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark.block-editor-page .components-panel__body-toggle.components-button:hover,
+body.psm-dark.block-editor-page .components-menu-item__button:hover {
+	background: var(--psm-bg-hover);
+	color: var(--psm-text-strong);
+}
+
+/* --------------------------------------------------------------------------
+ * Form Controls & Misc Hardcoded-White Fixes
+ * -------------------------------------------------------------------------- */
+body.psm-dark input:disabled,
+body.psm-dark select:disabled,
+body.psm-dark textarea:disabled {
+	background-color: var(--psm-bg-elevated) !important;
+	color: var(--psm-text-muted) !important;
+	opacity: 0.7;
+}
+
+body.psm-dark input::placeholder,
+body.psm-dark textarea::placeholder {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark .wp-core-ui .button-secondary,
+body.psm-dark .wp-core-ui .button:not(.button-primary):not(.button-link) {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+body.psm-dark .wp-core-ui .button-secondary:hover,
+body.psm-dark .wp-core-ui .button:not(.button-primary):not(.button-link):hover {
+	background: var(--psm-bg-hover);
+	border-color: var(--psm-accent);
+	color: var(--psm-text-strong);
+}
+
+/* --------------------------------------------------------------------------
+ * Consistent Rounded Corners
+ * -------------------------------------------------------------------------- */
+body.psm-dark .postbox,
+body.psm-dark .stuffbox,
+body.psm-dark .card,
+body.psm-dark .welcome-panel,
+body.psm-dark .notice,
+body.psm-dark div.error,
+body.psm-dark div.updated,
+body.psm-dark #update-nag,
+body.psm-dark .update-nag,
+body.psm-dark .widefat,
+body.psm-dark table.wp-list-table {
+	border-radius: var(--psm-radius-md);
+}
+
+body.psm-dark .media-modal-content,
+body.psm-dark .ui-dialog,
+body.psm-dark #TB_window {
+	border-radius: var(--psm-radius-md);
+	overflow: hidden;
+}
+
+body.psm-dark .postbox-header,
+body.psm-dark .postbox .hndle,
+body.psm-dark .stuffbox .hndle {
+	border-radius: var(--psm-radius-md) var(--psm-radius-md) 0 0;
+}
+
+body.psm-dark #major-publishing-actions {
+	border-radius: 0 0 var(--psm-radius-md) var(--psm-radius-md);
+}
+
+body.psm-dark #titlediv #title,
+body.psm-dark input[type="text"],
+body.psm-dark input[type="search"],
+body.psm-dark input[type="tel"],
+body.psm-dark input[type="time"],
+body.psm-dark input[type="url"],
+body.psm-dark input[type="week"],
+body.psm-dark input[type="password"],
+body.psm-dark input[type="color"],
+body.psm-dark input[type="date"],
+body.psm-dark input[type="datetime"],
+body.psm-dark input[type="datetime-local"],
+body.psm-dark input[type="email"],
+body.psm-dark input[type="month"],
+body.psm-dark input[type="number"],
+body.psm-dark #wpbody-content select,
+body.psm-dark textarea {
+	border-radius: var(--psm-radius-sm);
+}
+
+body.psm-dark input[type="checkbox"] {
+	border-radius: 4px;
+}
+
+body.psm-dark .wp-tab-panel,
+body.psm-dark ul.cat-checklist.category-checklist,
+body.psm-dark .term-list {
+	border-radius: 0 var(--psm-radius-sm) var(--psm-radius-sm) var(--psm-radius-sm);
+}
+
+body.psm-dark ul.category-tabs li.tabs,
+body.psm-dark ul.add-menu-item-tabs li.tabs {
+	border-radius: var(--psm-radius-sm) var(--psm-radius-sm) 0 0;
+}
+
+body.psm-dark .wp-core-ui .button,
+body.psm-dark .wp-core-ui .button-primary,
+body.psm-dark .wp-core-ui .button-secondary,
+body.psm-dark .page-title-action {
+	border-radius: var(--psm-radius-sm);
+}
+
+body.psm-dark #screen-meta-links .show-settings {
+	border-radius: 0 0 var(--psm-radius-sm) var(--psm-radius-sm);
+}
+
+body.psm-dark .menu-item-bar .menu-item-handle,
+body.psm-dark .menu-item-settings,
+body.psm-dark .nav-tab {
+	border-radius: var(--psm-radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+ * Classic Editor / Quicktags Toolbar & Visual/Code Tabs (dark + rounded)
+ * -------------------------------------------------------------------------- */
+body.psm-dark .wp-editor-container {
+	border: 1px solid var(--psm-border-strong);
+	border-radius: var(--psm-radius-md);
+	overflow: hidden;
+	background: var(--psm-bg-elevated);
+}
+
+body.psm-dark .wp-editor-container textarea.wp-editor-area {
+	border-radius: 0;
+}
+
+body.psm-dark .quicktags-toolbar,
+body.psm-dark div.mce-toolbar-grp {
+	background: var(--psm-bg-elevated) !important;
+	border-bottom: 1px solid var(--psm-border) !important;
+}
+
+body.psm-dark .quicktags-toolbar .ed_button {
+	background: var(--psm-bg-surface);
+	border: 1px solid var(--psm-border-strong);
+	color: var(--psm-text);
+	border-radius: var(--psm-radius-sm);
+}
+
+body.psm-dark .quicktags-toolbar .ed_button:hover {
+	background: var(--psm-bg-hover);
+	border-color: var(--psm-accent);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .wp-switch-editor {
+	background: var(--psm-bg-surface) !important;
+	border: 1px solid var(--psm-border) !important;
+	border-bottom: none !important;
+	color: var(--psm-text-muted) !important;
+	border-radius: var(--psm-radius-sm) var(--psm-radius-sm) 0 0;
+}
+
+body.psm-dark .tmce-active .switch-tmce,
+body.psm-dark .html-active .switch-html {
+	background: var(--psm-bg-elevated) !important;
+	border-color: var(--psm-border-strong) !important;
+	color: var(--psm-text-strong) !important;
+}

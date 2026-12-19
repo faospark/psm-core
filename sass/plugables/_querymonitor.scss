@@ -1,0 +1,214 @@
+plunginlol 
+/*
+Copyright 2009-2017 John Blackbourn
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+*/
+
+/* === Admin Toolbar === */
+
+#wpadminbar .quicklinks .menupop ul li.qm-true > a {
+	color: #8c8 !important;
+}
+
+#wpadminbar .quicklinks .menupop ul li.qm-true > a:focus,
+#wpadminbar .quicklinks .menupop ul li.qm-true > a:hover {
+	color: #4a4 !important;
+}
+
+#wpadminbar .qm-alert {
+	background-color: #f60;
+}
+
+#wp-admin-bar-query-monitor-deprecateds,
+#wp-admin-bar-query-monitor-stricts {
+	background-color: #555 !important;
+}
+
+#wpadminbar .qm-deprecated,
+#wpadminbar .qm-strict {
+	background-color: #3c3c3c;
+}
+
+#wp-admin-bar-query-monitor-notices {
+	background-color: #740 !important;
+}
+
+#wpadminbar .qm-notice {
+	background-color: #740;
+}
+
+#wp-admin-bar-query-monitor-expensive {
+	background-color: #b60 !important;
+}
+
+#wpadminbar .qm-expensive {
+	background-color: #b60;
+}
+
+#wp-admin-bar-query-monitor-warnings {
+	background-color: #c00 !important;
+}
+
+#wpadminbar .qm-warning {
+	background-color: #c00;
+}
+
+#wpadminbar .qm-warning > a {
+	color: #fff !important;
+}
+
+#wp-admin-bar-query-monitor-errors {
+	background-color: #c00 !important;
+}
+
+#wpadminbar .qm-error {
+	background-color: #c00 !important;
+}
+
+#wpadminbar .qm-error > a,
+#wpadminbar .qm-alert > a {
+	color: #fff !important;
+}
+
+body.admin-color-light #wp-admin-bar-query-monitor:not(.qm-all-clear):not(:hover):not(.hover) .ab-label,
+#wp-admin-bar-query-monitor-deprecateds a,
+#wp-admin-bar-query-monitor-stricts a,
+#wp-admin-bar-query-monitor-notices a,
+#wp-admin-bar-query-monitor-expensive a,
+#wp-admin-bar-query-monitor-warnings a,
+#wp-admin-bar-query-monitor-errors a {
+	color: #eee !important;
+}
+
+#wp-admin-bar-query-monitor small {
+	font-size: 11px !important;
+	text-transform: uppercase !important;
+}
+
+#wp-admin-bar-query-monitor.hover a small,
+#wp-admin-bar-query-monitor.hover a .ab-label {
+	text-shadow: none !important;
+}
+
+#wp-admin-bar-query-monitor-placeholder,
+#wp-admin-bar-query-monitor-default {
+	display: none;
+}
+
+#wpadminbar #wp-admin-bar-query-monitor .ab-icon {
+	font: 18px/44px 'Open Sans', sans-serif !important; /* @todo remove open sans */
+	width: auto !important;
+	padding: 0 10px !important;
+	color: #aaa !important;
+	display: none !important;
+}
+
+@media screen and (max-width: 782px) {
+	/* force menu icon to show up */
+	#wpadminbar #wp-admin-bar-query-monitor .ab-icon {
+		display: block !important;
+	}
+	/* hide menu text */
+	#wpadminbar #wp-admin-bar-query-monitor .ab-label {
+		display: none !important;
+	}
+}
+
+.plugin-details-modal #query-monitor-main{
+	display: none !important;
+}
+//hello
+li#wp-admin-bar-query-monitor{
+	text-indent: 0 !important;
+	width: auto !important;
+	.ab-item{
+		text-indent: 0 !important;
+		width: auto !important;
+		max-width: initial !important;
+		line-height: 1rem !important;
+	}
+	.ab-label{ display: inline-block!important;}
+
+	.ab-sub-wrapper{ background-color: #0e1314}
+	#wp-admin-bar-query-monitor-default {
+		background-color: #0e1314;
+		li{ width: 20% ; font-size: .6rem !important;}
+		-webkit-transition: all 300ms ease-in-out;
+		-moz-transition: all 300ms ease-in-out;
+		-ms-transition: all 300ms ease-in-out;
+		-o-transition: all 300ms ease-in-out;
+		transition: all 300ms ease-in-out;
+	}
+	#wp-admin-bar-query-monitor-expensive{
+		width: 100% !important;
+	}
+}
+@media screen and (min-width: 782px) {
+	li#wp-admin-bar-query-monitor{
+		.ab-sub-wrapper{
+			position: fixed !important;
+			left: 0;
+			-webkit-transition: all 300ms ease-in-out;
+			-moz-transition: all 300ms ease-in-out;
+			-ms-transition: all 300ms ease-in-out;
+			-o-transition: all 300ms ease-in-out;
+			transition: all 300ms ease-in-out;
+		}
+	}
+	ul#wp-admin-bar-query-monitor-default {
+		width: 100%;
+		display: flex !important;
+		flex-wrap: wrap !important;
+		left: 0 !important;
+		position: absolute !important;
+		flex-direction: row !important;
+	}
+}
+#query-monitor-main.qm-show-right {
+	top: 72px !important;
+}
+
+#query-monitor-main {
+	z-index: 99990 !important;
+}
+
+/* Modern Query Monitor (React / Shadow DOM host) */
+#query-monitor-container {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	height: 0;
+	z-index: 99990;
+	transform: translateZ(0);
+}
+
+@media screen and (min-width: 782px) {
+	#query-monitor-main:not(.qm-show-right) {
+		left: 200px !important;
+		right: 0 !important;
+		width: auto !important;
+	}
+
+	.folded #query-monitor-main:not(.qm-show-right) {
+		left: 64px !important;
+	}
+
+	#query-monitor-container {
+		left: 200px;
+	}
+
+	.folded #query-monitor-container {
+		left: 64px;
+	}
+}

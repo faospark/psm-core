@@ -1,0 +1,96 @@
+
+#contextual-help-link-wrap,
+#screen-options-link-wrap {
+	height: 2.2rem;
+	margin: 0 .2rem 0 0;
+	color: white;
+	border: none;
+	background: #013046;
+}
+#screen-meta-links .screen-meta-toggle {
+	position: relative;
+	top: -.5rem;
+	-webkit-border-radius: 0 0 .5rem .5rem;
+	border-radius: 0 0 .5rem .5rem;
+}
+
+#screen-meta-links {
+	float: none;
+	position: absolute;
+	right: 0;
+	top:0;
+	z-index: 5000;
+	margin: 0;
+//	width: 100%;
+	border-top: .5rem solid #013046;
+	padding-right: 2.5rem;
+	.show-settings {
+		border: 0;
+		background: 0 0;
+		-webkit-border-radius: 0;
+		border-radius: 0;
+		color: #fff;
+		padding: 3px 6px 3px 16px;
+		margin: 0;
+		height: 2.2rem !important;
+		padding-right: 0!important;
+	}
+	.show-settings:after {
+		color: wheat;
+	}
+}
+#screen-meta {
+	background-color: #064665;
+	border-bottom: .5rem solid #013046;
+	border-left: none;
+	border-right: none;
+	margin-right: 0;
+	color: #f1f1f1;
+	padding-top: 2.25rem;
+	padding-bottom: 2.25rem;
+	position: absolute;
+	top:0;
+	width: 100%;
+	z-index: 4000;
+	a{ color: #90CAF9!important;}
+}
+
+#screen-meta-links .show-settings:active,
+#screen-meta-links .show-settings:focus,
+#screen-meta-links .show-settings:hover {
+	color: white;
+}
+#contextual-help-back{ display: none }
+#contextual-help-columns {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+}
+.contextual-help-tabs {
+	float: none;
+	width: 15%;
+	order: 1;
+	padding-top: 1.5rem;
+}
+.contextual-help-tabs-wrap {
+	background-color: #074f71;
+	order: 2;
+	width: 70%;
+	padding: 1.5rem !important;
+	border-radius: 1rem;
+}
+.contextual-help-sidebar{
+	order: 3;
+	width: 15%;
+	padding-top: 1.5rem;
+
+}
+.contextual-help-tabs .active {
+	color: white !important;
+	background: #074f71;
+}
+
+.contextual-help-tabs .active a {
+	color: white !important;
+	border: none;
+}

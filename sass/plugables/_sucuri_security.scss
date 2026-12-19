@@ -1,0 +1,30 @@
+.sucuriscan-panel {
+  background: #191e23;
+  box-shadow: none;
+  border: none;
+}
+.sucuriscan-container .sucuriscan-table tbody tr:nth-child(odd) {
+  background: #0A0A0A;
+}
+.sucuriscan-sitecheck-list-INFO a, .sucuriscan-sitecheck-list-NOTICE a {
+  color: #fff;
+}
+
+.sucuriscan-modal-outside {
+  background: #000 !important;
+}
+
+.sucuriscan-panel {
+  background: #000;
+  box-shadow: 0 0 8px #191919;
+  border: 1px solid #020202;
+
+}
+
+.sucuriscan-tabs .sucuriscan-tabs-buttons a {
+  background: #02a9f4;
+  border: 1px solid #2680a9;
+}
+.sucuriscan-container .sucuriscan-full-textarea {
+  background: #2e546e;
+}

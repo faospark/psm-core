@@ -1,0 +1,106 @@
+//@use "sass/base-wordpress/pcore-dashboard";
+
+@use "sass/base";
+@use "sass/components/wavesjs";
+
+//@use "sass/compat";
+@use "sass/components/tinymce";
+@use "sass/components/screen-meta-buttons";
+@use "sass/components/menu_general";
+@use "sass/components/buttons_support";
+@use "sass/components/filterbox-plugs-theme";
+@use "sass/components/postbox-dashboard-widget";
+//restored
+@use "sass/pages-tables";
+
+@use "sass/screen-correction";
+@use "sass/queries";
+@use "sass/icon_override";
+
+// View Pages
+@use "sass/viewspages/views-media-page";
+@use "sass/viewspages/view-menu-page";
+@use "sass/viewspages/view-themes-page";
+@use "sass/viewspages/view-plugins";
+@use "sass/viewspages/view-editor";
+@use "sass/viewspages/view-settings-page";
+@use "sass/viewspages/view-about-pages";
+
+
+//adminize support
+//@use "sass/plugables/white_label_cms";
+//jetpack support
+@use "sass/plugables/jetpack";
+//jetpack support
+@use "sass/plugables/tinymceadvance";
+//wordfence support
+@use "sass/plugables/wordfence";
+//wordfence support
+@use "sass/plugables/w3totalcache";
+//query monitor support
+@use "sass/plugables/querymonitor";
+//yoast support
+@use "sass/plugables/yoast";
+//afc support
+@use "sass/plugables/afc_page";
+//po support
+@use "sass/plugables/plugin-organizer";
+//ga support
+@use "sass/plugables/gawp";
+//theme sniffer
+@use "sass/plugables/disablecomments";
+@use "sass/plugables/lscache";
+@use "sass/plugables/theme_sniffer";
+//simple links
+@use "sass/plugables/simplelinks";
+//github wp advance cron manager
+@use "sass/plugables/wp-advance-cron-manager";
+//github sucuri support
+@use "sass/plugables/sucuri_security";
+//fluid video embeds
+//@use "sass/plugables/fluid_video_embeds";
+//wp filemanager
+//@use "sass/plugables/wpfilemanager";
+//ithemes security
+//@use "sass/plugables/ithemes";
+//ithemes wp-rollbacky
+@use "sass/plugables/wprollback";
+//wp-server info
+@use "sass/plugables/server-info";
+//ithemes wp-rollbacky
+@use "sass/plugables/hearbeatcontrol-heartthrob";
+//ithemes opcache
+@use "sass/plugables/opcache";
+// Neste Pages
+@use "sass/plugables/nestedpage";
+// Persistent dark mode & modern WordPress (6.x) coverage
+@use "sass/wp-modern-dark";
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+.animated {
+	-webkit-animation-duration: 1s;
+	animation-duration: 1s;
+	-webkit-animation-fill-mode: both;
+	animation-fill-mode: both;
+}
+
+.fadeIn {
+
+	animation-name: fadeIn;
+}
+
+.form-table th, .form-wrap label {
+	color: #b1c9e2;
+	font-weight: 400;
+	text-shadow: none;
+	vertical-align: baseline;
+}

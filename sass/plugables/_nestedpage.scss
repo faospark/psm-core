@@ -1,0 +1,50 @@
+.nestedpages-list-header {
+    background-color: #000000 !important;
+    border: 1px solid #202020 !important;
+    zoom: 1;
+}
+.nestedpages {
+    color: white;
+
+    ol li {
+        border-top: 1px solid #1e1e1e !important;
+    }
+    ol , ul{
+        border: 1px solid #1e1e1e;
+
+    }
+}
+
+.nestedpages ol ol {
+    border-top:1px solid #1e1e1e
+}
+
+.nestedpages .row {
+    background-color: #232d36 !important;
+}
+.tpl-page-templatest-f-width img{
+ filter: invert(1);
+}
+.nestedpages ol .np-assigned-pt-actions li a {
+    color: #ddd !important;
+
+}
+.nestedpages .new-child .header, .nestedpages .quick-edit .header {
+    background-color: #2f2f2f;
+}
+.nestedpages ul.np-tabs, .ul.np-tabs {
+
+    border-bottom: 1px solid #333;
+}
+.np-inline-modal {
+    background-color: #000;
+}
+.nestedpages .new-child .np-menuoptions, .nestedpages .new-child .np-taxonomies, .nestedpages .quick-edit .np-menuoptions, .nestedpages .quick-edit .np-taxonomies {
+    background-color: #000;
+}
+.nestedpages .np-icon-arrow {
+    border-left: 6px solid #BBB;
+}
+.nestedpages .handle, .nestedpages .np-icon-sub-menu {
+    background-color: #b2d51a;
+}

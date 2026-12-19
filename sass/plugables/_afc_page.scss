@@ -1,0 +1,73 @@
+//color notes #191e23 -dark
+.post-type-acf-field-group{
+  .acf-box {
+    background: #000000;
+    border: none;
+  }
+  .acf-table tr.acf-field > td.acf-label {
+    background: #191e23;
+    border-top-color: #32373c ;
+    color: #2a9bd9;
+  }
+  .acf-table {
+    background: #191e23;
+  }
+  .acf-thead > li {
+    color: #ccc;
+  }
+  .acf-field-list-wrap {
+    border: #32373c solid 1px;
+  }
+  .acf-table tr.acf-field > td.acf-input {
+    border-left-color: #32373c;
+  }
+  .acf-table > tbody > tr > td {
+    border-color: #32373c;
+
+  }
+    .acf-thead {
+    background: #000;
+    border-bottom: #0f0f0f solid 1px;
+  }
+  .acf-field-object {
+    background: #191e23;
+  }
+  .postbox .inside{
+    padding-bottom: 0 !important;
+  }
+  .acf-fields.-left > .acf-field:before {
+    background: #191e23;
+    border-color: #32373c;
+   }
+  .acf-field-object .handle .acf-icon {
+    background: #00a0d2;
+    color: #ddd;
+  }
+  .acf-fields > .acf-field {
+    border-top: #32373c solid 1px;
+   }
+  .acf-table > tbody > tr > th,
+  .acf-table > thead > tr > th,
+  .acf-table > tbody > tr > td,
+  .acf-table > thead > tr > td {
+    background: #191e23;
+  }
+  .acf-tfoot {
+    background: #000000;
+    border-top: #191e23 solid 1px;
+  }
+}
+.acf-postbox.seamless {
+  background-color: #191e23;
+  padding: 1rem;
+}
+.acf-relationship  {
+  .selection .values,.selection .choices{
+  width: 50%;
+  background: #000;
+  float: left;
+  }
+  .selection .choices {
+    background: #040404;
+  }
+}

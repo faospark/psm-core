@@ -1,0 +1,86 @@
+/* Main Container Styles */
+#w3tc-dashboard-widgets #postbox-container-left {
+  background-color: #000 !important;
+}
+
+/* Widget Text Styling */
+.masonry-brick .w3tc-widget-text {
+  padding-right: 10px;
+  font-size: 1.5rem;
+}
+
+/* Normal Sortables Styling */
+#normal-sortables > div {
+  position: relative !important;
+  font-size: 0.9rem !important;
+  //max-width: 30% !important;
+  margin-right: 5px !important;
+  overflow: hidden;
+}
+
+/* Postbox Styles */
+#w3tc .postbox .inside {
+  padding: 0 1rem !important;
+}
+
+#w3tc .postbox .hndle {
+  cursor: auto;
+  height: 4rem;
+  background-color: #191e24;
+}
+
+/* Manual Link and Metabox Styling */
+.w3tc-manual-link,
+#w3tc-dashboard-widgets.metabox-holder,
+#w3tc-dashboard-widgets,
+#w3tc-dashboard-widgets #postbox-container-left,
+#mobile_groups li,
+#referrer_groups li,
+.toplevel_page_w3tc_dashboard .lightbox,
+#w3tc-wizard-container,
+.w3tc-card,
+.w3tc-page-container,
+#w3tc_dashboard_banner .postbox .hndle,
+#w3tc #w3tc_dashboard_banner .inside {
+  background-color: #101010 !important;
+}
+
+/* Admin Bar and Right Container */
+#wp-admin-bar-w3tc > .ab-item img,
+#postbox-container-right,
+#postbox-container-left,
+.performance_page_w3tc_setup_guide #wpbody-content {
+  display: none !important;
+}
+
+/* Fieldset Styling */
+#w3tc fieldset {
+  background: #191e23 !important;
+}
+
+/* Options Menu Styling */
+#w3tc-options-menu li {
+  border: 1px solid #444 !important;
+}
+
+/* Page Container and Banner */
+.w3tc-page-container {
+  max-width: 1234px;
+  padding: 0;
+  margin: 0 auto;
+}
+
+#w3tc_dashboard_banner {
+  margin: 0 auto;
+}
+
+#w3tc_dashboard_banner .postbox .hndle img {
+  filter: invert(1);
+}
+
+/* Dashboard Banner Inside Styling */
+#w3tc #w3tc_dashboard_banner .inside {
+  background-image: linear-gradient(to right, #000 60%, #4a6f70 100%) !important;
+  color: white !important;
+  padding-bottom: 1rem !important;
+}

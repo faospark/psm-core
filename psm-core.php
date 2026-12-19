@@ -1,0 +1,37 @@
+<?php
+
+/**
+ * Plugin Name: PSM Core
+ * Plugin URI: https://www.psm.org.ph
+ * Description: Core functionality, optimizations, dark admin theme, custom login, and quick-actions dashboard for WordPress.
+ * Version: 2026.12
+ * Requires at least: 6.0
+ * Requires PHP: 8.1
+ * Author: Kenneth Guinto (faospark)
+ * Author URI: https://github.com/faospark
+ * License: GPLv3 or later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
+ * Text Domain: psm-core
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// Plugin directory
+define('PCORE_DIR', plugin_dir_path(__FILE__));
+define('PCORE_URL', plugin_dir_url(__FILE__));
+require_once PCORE_DIR . '/inc/pcore-cleanmarkup.php';
+require_once PCORE_DIR . '/inc/pcore-enhancements.php';
+require_once PCORE_DIR . '/inc/pcore-javascript.php';
+require_once PCORE_DIR . '/inc/pcore-menuedits.php';
+require_once PCORE_DIR . '/inc/pcore-relativeurls.php';
+require_once PCORE_DIR . '/inc/pcore-removestrings.php';
+require_once PCORE_DIR . '/inc/pcore-shortcodes.php';
+require_once PCORE_DIR . '/inc/pcore-plugin-helpers.php';
+require_once PCORE_DIR . '/inc/pcore-widget-conditions.php';
+// Dark admin theme, login page, and Quick Actions dashboard (merged from psm-dark)
+require_once PCORE_DIR . '/inc/pdark-inlinecsshead.php';
+require_once PCORE_DIR . '/inc/pdark-setup-logic.php';
+require_once PCORE_DIR . '/inc/pdark-custom-login.php';
+require_once PCORE_DIR . '/inc/pdark-dashboard.php';

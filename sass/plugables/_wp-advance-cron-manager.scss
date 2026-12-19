@@ -1,0 +1,21 @@
+.tools_page_advanced-cron-manager{
+  .tile {
+    background-color: #0f1315;
+    border: none;
+  }
+  #events .events .single-event .columns {
+    border-bottom: 1px solid #000000;
+  }
+  .tile .tile-header {
+    border-bottom: 1px solid #243140;
+    background-color: #243140;
+  }
+  #events .events .single-event.header {
+    border-bottom: 1px solid #243140;
+    background: #000;
+  }
+  #events .events .single-event .columns .column.arguments span {
+    background: #0e1314;
+    border: 1px solid #000000;
+   }
+}

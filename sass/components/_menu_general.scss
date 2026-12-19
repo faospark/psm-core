@@ -1,0 +1,316 @@
+#adminmenu,
+#adminmenu .wp-submenu,
+#adminmenuback,
+#adminmenuwrap {
+	width: 200px;
+	background-color: #0f1116;
+	margin-right: 0;
+}
+
+#adminmenu li.wp-has-submenu.wp-not-current-submenu.opensub:hover:after {
+	border-right-color: #0f1116;
+	border-width: 8px;
+}
+
+#adminmenu li {
+	margin: 0;
+	padding: 0;
+	-webkit-transition: all 300ms ease-in;
+	transition: all 300ms ease-in;
+	* img{
+		display: none;
+	}
+}
+
+#wpadminbar .quicklinks .menupop ul li a:hover {
+	background-color: #191919
+}
+
+
+#wpadminbar .ab-top-menu>li.hover>.ab-item,
+#wpadminbar.nojq .quicklinks .ab-top-menu>li>.ab-item:focus,
+#wpadminbar:not(.mobile) .ab-top-menu>li:hover>.ab-item,
+#wpadminbar:not(.mobile) .ab-top-menu>li>.ab-item:focus {
+	background-color: rgba(35, 64, 78, 0.5);
+	color: #00b9eb;
+}
+
+#wpadminbar .menupop .ab-sub-wrapper,
+#wpadminbar .shortlink-input {
+	background: #1f2327;
+}
+
+#wpadminbar {
+	direction: ltr;
+	color: #ccc !important;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	height: 4rem;
+	position: fixed;
+	top: 0;
+	width: 100%;
+	min-width: 600px;
+	z-index: 99999;
+	//background: #191e23;
+	//background: #0f1116;
+	background: var(--main-div-bg);
+	-webkit-box-shadow: 0 0.5rem 0 0 #013046;
+	box-shadow: 0 0.5rem 0 0 #013046;
+
+	#adminbarsearch {
+		padding-top: 1rem;
+		padding-bottom: 1rem;
+
+		&::before {
+			top: 20px;
+		}
+	}
+
+	
+	.quicklinks >ul>li>a {
+		&::before {
+			margin-right: 0 !important;
+			padding: 0;
+			text-indent: 0;
+			font-size: 2rem;
+			text-align: center;
+			width: 100%;
+			display: grid;
+			place-items: center;
+			height: 4rem;
+			line-height: 2rem;
+			top: 0 !important;
+			left: 0 !important;
+			/* display: block; */
+			position: absolute;
+			overflow: hidden;
+			/* transform: translateX(50%) translateY(50%);*/
+		}
+	}
+
+	
+
+}
+
+#wpadminbar .quicklinks .menupop ul.ab-sub-secondary,
+#wpadminbar .quicklinks .menupop ul.ab-sub-secondary .ab-submenu {
+	background: #191e24;
+}
+
+#adminmenu {
+	display: flex;
+	flex-direction: column;
+	margin: 8px 0 !important;
+
+	div.svg {
+		float: left;
+		width: 36px;
+		height: 34px;
+		margin: 0;
+		text-align: center;
+	}
+
+	.wp-not-current-submenu li > a {
+		padding-left: 1rem;
+		padding-right: 1rem;
+	}
+
+	li.wp-menu-separator {
+		display: none !important;
+	}
+
+	li a {
+		font-size: .8rem !important;
+		padding: 5px;
+		height: auto !important;
+	}
+
+	a.menu-top {
+		display: flex;
+		flex-wrap: wrap;
+		position: relative;
+		z-index: 3;
+		font-size: .9rem !important;
+		letter-spacing: 1px;
+	}
+
+	.wp-submenu-head, #adminmenu a.menu-top {
+		padding: 0;
+	}
+
+	div.wp-menu-image:before {
+		padding: 0;
+		align-self: center;
+	}
+
+	div.wp-menu-name {
+		padding: 0;
+		align-self: center;
+		max-width: 8rem;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	div.wp-menu-image {
+		float: none;
+		display: block;
+		width: 4rem;
+		height: 3rem;
+		margin: 0;
+		text-align: center;
+		//display: flex;
+		align-content: center;
+		img{ background-image: none; display: none;}
+	}
+
+	li.menu-top:hover,
+	li.opensub > a.menu-top,
+	li > a.menu-top:focus {
+		position: relative;
+		background-color: rgba(35, 64, 78, 0.5);
+		color: #00b9eb;
+	}
+
+	.wp-submenu {
+		left: 200px;
+	}
+}
+.menupop > .ab-item {
+    height: 4rem !important;
+    align-content: center;
+}
+
+#wpadminbar {
+	ul li a:hover {
+		-webkit-transition: all 300ms ease-in;
+		transition: all 300ms ease-in;
+	}
+}
+
+.ab-top-secondary {
+	background-color: #191e23 !important;
+}
+
+@media only screen and (max-width: 960px) {
+	.auto-fold #adminmenu div.wp-menu-image {
+		left: 0;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	#adminmenu,
+	#adminmenu .wp-submenu,
+	#adminmenuback,
+	#adminmenuwrap {
+		//background-color: #191e23;
+		left: -200px;
+		margin-right: 0;
+		position: absolute;
+	}
+	.auto-fold #adminmenu li a {
+		font-size: 16px;
+		padding: 0;
+		height: 3rem !important;
+	}
+	.auto-fold #adminmenu div.wp-menu-image {
+		left: 0;
+		height: 3rem;
+		width: 3rem;
+
+	}
+	.auto-fold #adminmenu .wp-menu-name {
+		margin-left: 3rem;
+	}
+
+}
+
+@media screen and (min-width: 782px) {
+	.folded {
+		.wp-menu-name {
+			display: block;
+			font-size: 8px;
+		}
+
+		#adminmenu .wp-menu-name {
+			left: 0;
+			bottom: .5rem;
+			display: block;
+			width: 100%;
+			text-align: center;
+			padding: 0 !important;
+		}
+
+		#adminmenu, #adminmenuwrap, #adminmenuback {
+			width: 64px;
+		}
+
+		#adminmenu li.wp-menu-separator {
+			display: none;
+		}
+
+		#wpcontent, #wpfooter {
+			margin-left: 64px;
+		}
+
+		#adminmenu li.menu-top {
+			width: 64px;
+		}
+
+		#adminmenu a.menu-top {
+			height: 64px !important;
+			position: relative;
+			display: flex;
+			flex-direction: column;
+		}
+
+		#adminmenu div.wp-menu-image {
+			width: 100%;
+			position: absolute;
+			z-index: 25;
+			top: .5rem;
+		}
+
+		#adminmenu div.svg {
+			width: 100%;
+			position: absolute;
+			z-index: 25;
+			top: 30%;
+			padding: 7px 0;
+		}
+
+		#adminmenu .dashicons, #adminmenu .dashicons-before:before, #adminmenu .svg::before {
+			font-size: 1.6rem !important;
+			width: 100%;
+			height: auto;
+			position: relative;
+		}
+	}
+	.folded #adminmenu .opensub .wp-submenu,
+	.folded #adminmenu .wp-has-current-submenu .wp-submenu.sub-open,
+	.folded #adminmenu .wp-has-current-submenu a.menu-top:focus + .wp-submenu,
+	.folded #adminmenu .wp-has-current-submenu.opensub .wp-submenu,
+	.folded #adminmenu .wp-submenu.sub-open,
+	.folded #adminmenu a.menu-top:focus + .wp-submenu,
+	.no-js.folded #adminmenu .wp-has-submenu:hover .wp-submenu {
+		top: 0;
+		left: 64px;
+	}
+	.folded #adminmenu .wp-menu-image img {
+		padding: 10px;
+		background-color: aliceblue;
+		border-radius: 40px;
+		-webkit-transition: all .1s ease-in-out;
+		transition: all .1s ease-in-out;
+	}
+	.folded #collapse-button .collapse-button-label {
+		display: none;
+	}
+}
+
+#collapse-button .collapse-button-icon {
+	width: 4rem;
+}
+
+#collapse-button .collapse-button-label {
+	padding: 0 0 0 4rem;
+}

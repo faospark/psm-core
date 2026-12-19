@@ -1,0 +1,21 @@
+@media (min-width: 992px) {
+	
+	#adminmenu .wp-has-current-submenu ul>li>a,
+	.folded #adminmenu li.menu-top .wp-submenu>li>a {
+		padding: 0 1.6rem;
+		margin-bottom: 1rem;
+		margin-top: .5rem;
+	}
+}
+
+.media-toolbar {
+	margin-bottom: 0 !important;
+}
+
+.attachments-wrapper {
+	background-color: black;
+}
+
+.more-loaded .attachment:not(.found-media) {
+	background: black !important;
+}

@@ -1,0 +1,12 @@
+#graph g path:nth-child(1) {fill: #388E3C;}
+#graph g path:nth-child(2) {fill: #1E88E5;}
+#graph g path:nth-child(3) {fill: #FF9800;}
+#graph #stats th{ color:white !important;}
+#stats { font-size: .7rem; }
+
+#graph #stats tr:nth-child(1) th { background-color: #388E3C !important;}
+#graph #stats tr:nth-child(2) th {background-color: #1E88E5 !important;}
+#graph #stats tr:nth-child(3) th {background-color: #FF9800 !important;}
+#graphbox .hndle.ui-sortable-handle {
+  display: block;
+}

@@ -1,0 +1,82 @@
+.gadwp {
+  padding-left: 30px;
+  padding-right: 30px;
+  color: white;
+}
+
+[id^=gadwp-areachart-]{
+  margin: 0 auto !important;
+  svg{
+    margin: 0 auto !important;
+  }
+}
+[id^=gadwp-tablechart-], [id^=gadwp-tablechart-] {
+  width: 100% !important;
+  height: 100%;
+  margin: 10px auto 10px 0;
+}
+.google-visualization-orgchart-node {
+  border-radius: 0px !important;
+  font-family: inherit !important;
+  border: 2px solid #637c88;
+}
+.google-visualization-table-table {
+  font-family: inherit !important;
+  background: black;
+}
+.google-visualization-table .gradient {
+  background-image: none !important;
+  filter: none !important;
+}
+.google-visualization-table-tr-even {
+  background-color: #000 !important;
+}
+.google-visualization-table-tr-odd {
+  background-color: #191e24 !important;
+}
+.google-visualization-table-table td {
+  border:none !important;
+  padding: 2px .45em;
+}
+.google-visualization-table-table th {
+  border: none !important;
+}
+.gadwp_stats .dashicons-chart-area:before {
+  font-family: FontAwesome, "Segoe MDL2 Assets", "Segoe UI Symbol", sans-serif;
+  content: "\f1fe";
+}
+
+[id^=gadwp-areachartbottomstats-] {
+  background-color: #24282d;
+  margin-bottom: 1.5rem;
+}
+[id^=gadwp-bottomstats-] .inside{
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: space-between;
+  background-color: #191e23;
+  padding: 10px 0 0;
+  .small-box{
+    background-color: #000000!important;
+    box-shadow: none;
+    margin-left: 0;
+    font-size: .7rem;
+    margin-right: 0;
+    padding: 5px;
+  }
+}
+
+rect {
+  fill: #23282d !important;
+}
+.button-primary.gadwp-settings-switchoo{
+  width: 50px !important;
+  padding: 0!important;
+}
+.gadwp-settings-switchoo-label{
+  border: none !important;
+}
+.gadwp-settings-switchoo-switch{
+  border: none !important;
+  border-radius: 1rem;
+}

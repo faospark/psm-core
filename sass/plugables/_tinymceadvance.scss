@@ -1,0 +1,46 @@
+#unused .tadvmodule .tadvitem {
+  height: 1.9rem !important;
+  border: 1px solid #000 !important;
+  background-color: #191e24 !important;
+}
+
+#unuseddiv {
+  padding: 10px !important;
+  border: 1px solid black !important;
+  background-color: black !important;
+}
+
+.advanced-options {
+  border: none !important;
+  background-color: black !important;
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+}
+
+.tadvdropzone {
+  padding: 2px 4px !important;
+  margin: 0 0 10px !important;
+  background-color: #0f1116 !important;
+  border: 1px solid #000 !important;
+
+  .tadvmodule .tadvitem.mce-widget {
+	width: auto !important;
+	height: 26px !important;
+	border-color: #000 !important;
+	background-color: #000 !important;
+	cursor: move;
+  }
+}
+
+#classic-editor, #block-editor {
+  background-color: #070707 !important;
+  border: 1px solid #000 !important;
+}
+.settings-toggle {
+  border: 1px solid #000 !important;
+}
+.classic-active .settings-toggle.classic,
+.block-active .settings-toggle.block {
+  border-bottom-color: #070707;
+  background-color: #070707;
+}
