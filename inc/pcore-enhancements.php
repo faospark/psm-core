@@ -162,6 +162,23 @@ function new_mail_from_name($old) {
 	return 'PSM Domain';
 }
 
+// Send WordPress mail through Google SMTP (Gmail / Google Workspace).
+// Define PSM_SMTP_USER and PSM_SMTP_PASS (Google App Password) in wp-config.php.
+add_action('phpmailer_init', function ($phpmailer) {
+	if (!defined('PSM_SMTP_USER') || !defined('PSM_SMTP_PASS')) {
+		return;
+	}
+	$smtp_user = PSM_SMTP_USER;
+	$smtp_pass = PSM_SMTP_PASS;
+	$phpmailer->isSMTP();
+	$phpmailer->Host       = 'smtp.gmail.com';
+	$phpmailer->Port       = 587;
+	$phpmailer->SMTPAuth   = true;
+	$phpmailer->SMTPSecure = 'tls';
+	$phpmailer->Username   = $smtp_user;
+	$phpmailer->Password   = $smtp_pass;
+});
+
 add_action('admin_head', function () {
 	ob_start('pcore_filter_ui_words');
 });
