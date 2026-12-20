@@ -1,12 +1,15 @@
 .welcome-panel {
 //  padding: 30px 16px 0;
-  border: none;
-  background: #0e1314;
+  border: 1px solid var(--psm-border);
+  background: var(--psm-bg-surface);
  // margin-right: 10px;
   overflow: hidden;
 }
 .welcome-panel .welcome-panel-column-container {
-    background: #000;
+  background: var(--psm-bg-elevated);
+  border: 0 !important;
+  border-top: 1px solid var(--psm-border) !important;
+  box-shadow: none !important;
 }
 .postbox, .stuffbox {
   position: relative !important;
@@ -28,14 +31,14 @@
 
 }
 .postbox-header {
-	border-bottom: 5px solid #083148;
+	border-bottom: 1px solid var(--psm-border);
 }
 .handlediv {
   color: #fff !important;
 }
 .postbox{
-  border: none !important;
-  background: #0f1315 !important;
+  border: 1px solid var(--psm-border) !important;
+  background: var(--psm-bg-surface) !important;
   .handlediv {
 	width: 3rem;
 	;

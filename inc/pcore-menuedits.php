@@ -79,13 +79,22 @@ add_action('get_header', 'Pcore_remove_admin_login_header');
 
 function Pcore_replace_howdy($wp_admin_bar) {
 	$my_account = $wp_admin_bar->get_node('my-account');
-	if (isset($my_account->title)) {
+	if ($my_account) {
 		$current_user = wp_get_current_user();
-		$first_letter = substr($current_user->display_name, 0, 1);
-		
+		$display_name = !empty($current_user->display_name) ? $current_user->display_name : $current_user->user_login;
+
 		$wp_admin_bar->add_node(array(
-			'id' => 'my-account',
-			'title' => '<span class="user">' . $first_letter . '</span>',
+			'id'    => 'my-account',
+			'title' => '<span class="ab-icon dashicons dashicons-admin-users" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html($display_name) . '</span>',
+		));
+	}
+
+	// WP 7.2+ moved "Howdy, <name>" into the user-info dropdown node
+	$user_info = $wp_admin_bar->get_node('user-info');
+	if ($user_info && !empty($user_info->title)) {
+		$wp_admin_bar->add_node(array(
+			'id'    => 'user-info',
+			'title' => preg_replace('/Howdy,\s*/i', '', $user_info->title),
 		));
 	}
 }

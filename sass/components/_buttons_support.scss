@@ -10,22 +10,23 @@
 
 }
 
-.wrap{
+.wrap {
   .add-new-h2, .page-title-action {
-  border: none;
-  background: #0073aa;
-  text-shadow: none;
-  color: #fff;
+    border: none;
+    background: var(--psm-theme);
+    text-shadow: none;
+    color: #fff;
+    transition: background-color 0.15s ease;
   }
 }
 
 .wrap .add-new-h2:active,
-.wrap .add-new-h2:hover, 
+.wrap .add-new-h2:hover,
 .wrap .page-title-action:active,
 .wrap .page-title-action:hover {
-    background: #080808;
-    border-color: #0a4b78;
-    color: #dff2ff;
+  background: var(--psm-accent);
+  border-color: var(--psm-accent);
+  color: #fff;
 }
 
 #plugin-information-footer .button-primary {

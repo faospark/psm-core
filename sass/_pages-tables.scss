@@ -37,15 +37,28 @@
 }
 
 .subsubsub {
-	color: #fff;
+	color: var(--psm-text);
 	margin-top: 0;
-	background-color: #191e23;
+	margin-bottom: 0;
+	background-color: var(--psm-bg-surface);
+	border: 1px solid var(--psm-border);
+	border-bottom: 0;
+	border-radius: var(--psm-radius-md) var(--psm-radius-md) 0 0;
 	position: relative;
 	font-size: inherit;
 
+	a {
+		color: var(--psm-accent);
+	}
+
+	a.current {
+		color: var(--psm-text-strong);
+		font-weight: 600;
+	}
+
 	a .count,
 	.subsubsub a.current .count {
-		color: #94aac1;
+		color: var(--psm-text-muted);
 		font-weight: 400;
 	}
 }
@@ -54,7 +67,9 @@
 	display: block;
 	padding: 1rem;
 	height: auto !important;
-	background: #233140;
+	background: var(--psm-bg-elevated);
+	border: 1px solid var(--psm-border);
+	border-radius: 0;
 
 	&::after {
 		display: table;
@@ -85,20 +100,23 @@
 .tablenav.top {
 	margin-bottom: 0;
 	margin-top: 0;
+	border-bottom: 0;
+	border-radius: 0;
 	color: inherit;
 }
 
 .tablenav.bottom {
 	margin-top: 0;
+	border-top: 0;
+	border-radius: 0 0 var(--psm-radius-md) var(--psm-radius-md);
 	color: inherit;
 }
 
 .tablenav-pages-navspan {
 	height: auto;
-	/* border-color: #ddd; */
-	background: #455A64;
-	color: white;
-	border: none;
+	background: var(--psm-bg-surface);
+	color: var(--psm-text-muted);
+	border: 1px solid var(--psm-border);
 }
 
 .tablenav .tablenav-pages {
@@ -129,7 +147,7 @@ td.author.column-author {
 }
 
 .row-title::before {
-	color: white;
+	color: var(--psm-accent);
 	position: relative;
 	display: inline-block;
 	margin-right: 7px;
@@ -189,11 +207,11 @@ td.author.column-author {
 
 .search-box {
 	height: 4rem;
-	background-color: #191e23;
-	/* display: flex; */
+	background-color: var(--psm-bg-surface);
+	border: 1px solid var(--psm-border);
+	border-bottom: 0;
+	border-radius: var(--psm-radius-md) var(--psm-radius-md) 0 0;
 	flex-wrap: nowrap;
-	/* justify-content: flex-start; */
-	/* position: relative; */
 	margin: 0 !important;
 	padding-left: 1rem !important;
 	padding-right: 1rem !important;
@@ -222,9 +240,14 @@ td.author.column-author {
 	padding: 0 !important;
 	font-size: initial;
 	line-height: 1;
-	color: white;
-	background-color: #04a9f4;
+	color: #fff;
+	background-color: var(--psm-theme);
 	border: none;
+	transition: background-color 0.15s ease, transform 0.15s ease;
+
+	&:hover {
+		background-color: var(--psm-accent);
+	}
 
 	.dashicons {
 		font-size: 1.05rem;
@@ -235,22 +258,26 @@ td.author.column-author {
 }
 
 .widefat {
-	background: #191e23 !important;
-	border: none !important;
+	background: var(--psm-bg-surface) !important;
+	border: 1px solid var(--psm-border) !important;
 	font-size: .8rem !important;
 
 	a {
 		color: #FF8C55;
+
+		&:hover {
+			color: #ffab80;
+		}
 	}
 
 	thead td,
 	thead th {
-		border-bottom: 1px solid #607D8B;
+		border-bottom: 1px solid var(--psm-border);
 	}
 
 	td,
 	th {
-		color: #90A4AE;
+		color: var(--psm-text);
 	}
 
 	ul,
@@ -260,12 +287,12 @@ td.author.column-author {
 	tfoot tr th,
 	thead tr td,
 	thead tr th {
-		color: #c3c9cd
+		color: var(--psm-text-strong);
 	}
 
 	tfoot td,
 	tfoot th {
-		border-top: 1px solid #607D8B;
+		border-top: 1px solid var(--psm-border);
 	}
 
 	.check-column {
@@ -274,17 +301,21 @@ td.author.column-author {
 }
 
 a.row-title {
-	color: #00b9eb;
+	color: var(--psm-text-strong) !important;
 	display: inline-block;
 	white-space: nowrap;
 	max-width: 90%;
 	text-overflow: ellipsis;
 	overflow: hidden;
+
+	&:hover {
+		color: var(--psm-accent) !important;
+	}
 }
 
 .form-table th,
 .form-wrap label {
-	color: #b1c9e2;
+	color: var(--psm-text);
 	font-weight: 400;
 	text-shadow: none;
 	vertical-align: baseline;
@@ -294,7 +325,7 @@ a.row-title {
 .form-wrap p,
 p.description {
 	margin: 2px 0 5px;
-	color: #999999;
+	color: var(--psm-text-muted);
 }
 
 .description {
@@ -311,12 +342,12 @@ p.description {
 }
 
 #postcustomstuff thead th {
-	background-color: #0e0e0e;
+	background-color: var(--psm-bg-elevated);
 }
 
 #postcustomstuff table {
-	border: 1px solid #222;
-	background-color: #050505;
+	border: 1px solid var(--psm-border);
+	background-color: var(--psm-bg-surface);
 }
 
 .wp-header-end {
@@ -326,11 +357,11 @@ p.description {
 }
 
 p.popular-tags {
-	background-color: black;
+	background-color: var(--psm-bg-surface);
 }
 
 .plugins tr {
-	background: rgba(0, 0, 0, 0.3);
+	background: var(--psm-bg-surface);
 }
 .form-table td 
 .notice p, 
@@ -341,4 +372,3 @@ div.updated p {
 
     color: #d1d1d1 !important;
 }
-

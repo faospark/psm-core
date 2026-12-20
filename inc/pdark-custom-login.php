@@ -4,9 +4,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-add_action('login_enqueue_scripts', 'Dcore_poly_login', 1, 999);
+add_action('login_head', 'Dcore_poly_login', 1);
 function Dcore_poly_login() {
-?><style>
+?><meta name="color-scheme" content="dark">
+<style>
 		.center-me {
 			margin-inline: auto;
 		}
@@ -30,9 +31,11 @@ function Dcore_poly_login() {
 // Remove WordPress login logo element entirely
 
 /** add custom style in login**/
-add_action('login_enqueue_scripts', 'Dcore_login_stylesheet', 1, 2);
+add_action('login_enqueue_scripts', 'Dcore_login_stylesheet', 1);
 function Dcore_login_stylesheet() {
-	wp_register_style('DCore-wp-login', PCORE_URL . 'css/dcore-login.css');
+	$login_css_path = PCORE_DIR . 'css/dcore-login.css';
+	$login_css_ver  = file_exists($login_css_path) ? (string) filemtime($login_css_path) : '2026.12';
+	wp_register_style('DCore-wp-login', PCORE_URL . 'css/dcore-login.css', [], $login_css_ver);
 	wp_enqueue_style('DCore-wp-login');
 }
 

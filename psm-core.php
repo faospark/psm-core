@@ -35,3 +35,4 @@ require_once PCORE_DIR . '/inc/pdark-inlinecsshead.php';
 require_once PCORE_DIR . '/inc/pdark-setup-logic.php';
 require_once PCORE_DIR . '/inc/pdark-custom-login.php';
 require_once PCORE_DIR . '/inc/pdark-dashboard.php';
+require_once PCORE_DIR . '/inc/pdark-notifications.php';

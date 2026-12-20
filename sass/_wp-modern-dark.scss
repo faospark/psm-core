@@ -3,20 +3,25 @@
  * Uses CSS custom properties anchored to the existing PSM Dark palette.
  * ========================================================================== */
 
-:root {
-	--psm-bg-canvas: #23282d;
-	--psm-bg-surface: #191e23;
-	--psm-bg-elevated: #0f1315;
-	--psm-bg-row-alt: #0e1314;
-	--psm-bg-input: #315064;
-	--psm-bg-hover: #26323c;
-	--psm-border: #2c3640;
-	--psm-border-strong: #3c4a57;
-	--psm-text: #cfd8dc;
-	--psm-text-strong: #f0f4f7;
-	--psm-text-muted: #9eb0bc;
-	--psm-accent: #03a9f4;
-	--psm-accent-hover: #4fc3f7;
+:root,
+body.psm-dark {
+	/* Accent adapts to the user's WordPress Administration Color Scheme; surfaces stay neutral dark */
+	--psm-theme: var(--wp-admin-theme-color, var(--psm-scheme-accent, #38bdf8));
+	--psm-accent: color-mix(in srgb, var(--psm-theme) 78%, #ffffff);
+	--psm-accent-hover: color-mix(in srgb, var(--psm-theme) 62%, #ffffff);
+	--main-div-bg: #0b0d10;
+	--psm-bg-chrome: #0b0d10;
+	--psm-bg-canvas: #111418;
+	--psm-bg-surface: #181c22;
+	--psm-bg-elevated: #1f242c;
+	--psm-bg-row-alt: #0e1115;
+	--psm-bg-input: #1b2028;
+	--psm-bg-hover: #252b34;
+	--psm-border: #272d37;
+	--psm-border-strong: #343c49;
+	--psm-text: #cbd5e1;
+	--psm-text-strong: #f1f5f9;
+	--psm-text-muted: #8b95a5;
 	--psm-success: #4caf50;
 	--psm-warning: #ffb300;
 	--psm-danger: #ef5350;
@@ -27,8 +32,133 @@
 
 html,
 html.wp-toolbar {
+	--wp-admin--admin-bar--height: 64px;
 	color-scheme: dark;
+	accent-color: var(--psm-accent);
 	background-color: var(--psm-bg-canvas);
+	scrollbar-color: #3a485c var(--psm-bg-chrome);
+	scrollbar-width: thin;
+}
+
+body.psm-dark,
+body.psm-dark #wpwrap {
+	background-color: var(--psm-bg-canvas);
+	color: var(--psm-text);
+}
+
+body.psm-dark #adminmenu,
+body.psm-dark #adminmenu .wp-submenu,
+body.psm-dark #adminmenuback,
+body.psm-dark #adminmenuwrap,
+body.psm-dark #wpadminbar,
+body.psm-dark:not(.gutenberg-editor-page) #wpfooter {
+	background-color: var(--psm-bg-chrome);
+}
+
+body.psm-dark #wpadminbar {
+	box-shadow: 0 1px 0 0 var(--psm-border);
+}
+
+body.psm-dark #adminmenuwrap {
+	border-right: 1px solid var(--psm-border);
+}
+
+/* WordPress 7.0 Font Library & @wordpress/boot admin screens */
+body.psm-dark.font-library-php,
+body.psm-dark.js.font-library-php {
+	background-color: var(--psm-bg-canvas) !important;
+	color: var(--psm-text);
+
+	ul#adminmenu a.wp-has-current-submenu::after,
+	ul#adminmenu > li.current > a.current::after {
+		border-inline-end-color: var(--psm-bg-canvas);
+	}
+}
+
+body.psm-dark #font-library-wp-admin-app,
+body.psm-dark .boot-layout-container {
+	--wpds-color-background-surface-neutral: var(--psm-bg-canvas);
+	--wpds-color-background-surface-neutral-strong: var(--psm-bg-surface);
+	--wpds-color-background-surface-neutral-weak: var(--psm-bg-chrome);
+	--wpds-color-background-interactive-neutral: var(--psm-bg-input);
+	--wpds-color-background-interactive-neutral-active: var(--psm-bg-hover);
+	--wpds-color-background-interactive-neutral-disabled: var(--psm-bg-surface);
+	--wpds-color-background-interactive-neutral-weak-active: var(--psm-bg-hover);
+	--wpds-color-foreground-content-neutral: var(--psm-text-strong);
+	--wpds-color-foreground-content-neutral-weak: var(--psm-text-muted);
+	--wpds-color-stroke-surface-neutral: var(--psm-border);
+	--wpds-color-stroke-surface-neutral-weak: var(--psm-border);
+	--wpds-color-stroke-interactive-neutral: var(--psm-border-strong);
+	background-color: var(--psm-bg-canvas);
+	color: var(--psm-text);
+}
+
+body.psm-dark :is(
+	#titlediv #title,
+	input[type="text"],
+	input[type="search"],
+	input[type="tel"],
+	input[type="time"],
+	input[type="url"],
+	input[type="week"],
+	input[type="password"],
+	input[type="date"],
+	input[type="datetime"],
+	input[type="datetime-local"],
+	input[type="email"],
+	input[type="month"],
+	input[type="number"],
+	input[type="checkbox"],
+	input[type="radio"],
+	#wpbody-content select,
+	textarea
+) {
+	background-color: var(--psm-bg-input) !important;
+	border: 1px solid var(--psm-border-strong) !important;
+	color: var(--psm-text-strong);
+}
+
+/* Light chevron SVG for WordPress core dark <select> dropdowns */
+body.psm-dark.wp-core-ui select,
+body.psm-dark #wpbody-content select {
+	background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%206l5%205%205-5%202%201-7%207-7-7%202-1z%22%20fill%3D%22%23cbd5e1%22%2F%3E%3C%2Fsvg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: right 6px top 55% !important;
+	background-size: 16px 16px !important;
+}
+
+body.psm-dark.wp-core-ui select:hover,
+body.psm-dark.wp-core-ui select:focus,
+body.psm-dark #wpbody-content select:hover,
+body.psm-dark #wpbody-content select:focus {
+	background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%206l5%205%205-5%202%201-7%207-7-7%202-1z%22%20fill%3D%22%2338bdf8%22%2F%3E%3C%2Fsvg%3E") !important;
+}
+
+body.psm-dark .alternate,
+body.psm-dark .striped > tbody > :nth-child(odd),
+body.psm-dark ul.striped > :nth-child(odd) {
+	background-color: var(--psm-bg-row-alt);
+}
+
+/* Headings & Profile Administration Color Scheme picker follow --psm-accent */
+body.psm-dark :is(h1, h2, h3) {
+	color: var(--psm-accent);
+}
+
+body.psm-dark .color-option {
+	border: 1px solid transparent;
+	border-radius: var(--psm-radius-sm);
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+body.psm-dark .color-option:hover {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border-strong);
+}
+
+body.psm-dark .color-option.selected {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-accent);
 }
 
 /* Consistent focus rings & selection */
@@ -41,12 +171,6 @@ body.psm-dark :is(a, button, input, select, textarea, .button):focus-visible {
 body.psm-dark ::selection {
 	background: var(--psm-accent);
 	color: #0b1014;
-}
-
-/* Dark scrollbars (Firefox + Chromium/Edge) */
-body.psm-dark * {
-	scrollbar-color: #4a5966 var(--psm-bg-surface);
-	scrollbar-width: thin;
 }
 
 /* --------------------------------------------------------------------------
@@ -109,6 +233,7 @@ body.psm-dark .widefat tfoot td {
 body.psm-dark .widefat td,
 body.psm-dark .widefat th {
 	color: var(--psm-text);
+	border-bottom: 0;
 }
 
 body.psm-dark .widefat tbody tr:hover {
@@ -249,6 +374,19 @@ body.psm-dark .notice-info {
 	border-left-color: var(--psm-accent);
 }
 
+body.psm-dark .notice .notice-dismiss::before,
+body.psm-dark div.error .notice-dismiss::before,
+body.psm-dark div.updated .notice-dismiss::before {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark .notice .notice-dismiss:hover::before,
+body.psm-dark .notice .notice-dismiss:focus::before,
+body.psm-dark div.error .notice-dismiss:hover::before,
+body.psm-dark div.updated .notice-dismiss:hover::before {
+	color: var(--psm-text-strong);
+}
+
 /* --------------------------------------------------------------------------
  * Block Editor / Gutenberg Chrome (leaves post canvas readable)
  * -------------------------------------------------------------------------- */
@@ -301,15 +439,15 @@ body.psm-dark textarea::placeholder {
 	color: var(--psm-text-muted);
 }
 
-body.psm-dark .wp-core-ui .button-secondary,
-body.psm-dark .wp-core-ui .button:not(.button-primary):not(.button-link) {
+body.psm-dark.wp-core-ui .button-secondary,
+body.psm-dark.wp-core-ui .button:not(.button-primary):not(.button-link) {
 	background: var(--psm-bg-elevated);
 	border-color: var(--psm-border-strong);
 	color: var(--psm-text);
 }
 
-body.psm-dark .wp-core-ui .button-secondary:hover,
-body.psm-dark .wp-core-ui .button:not(.button-primary):not(.button-link):hover {
+body.psm-dark.wp-core-ui .button-secondary:hover,
+body.psm-dark.wp-core-ui .button:not(.button-primary):not(.button-link):hover {
 	background: var(--psm-bg-hover);
 	border-color: var(--psm-accent);
 	color: var(--psm-text-strong);
@@ -327,9 +465,12 @@ body.psm-dark div.error,
 body.psm-dark div.updated,
 body.psm-dark #update-nag,
 body.psm-dark .update-nag,
-body.psm-dark .widefat,
-body.psm-dark table.wp-list-table {
+body.psm-dark .widefat:not(.wp-list-table) {
 	border-radius: var(--psm-radius-md);
+}
+
+body.psm-dark table.wp-list-table {
+	border-radius: 0;
 }
 
 body.psm-dark .media-modal-content,
@@ -384,9 +525,9 @@ body.psm-dark ul.add-menu-item-tabs li.tabs {
 	border-radius: var(--psm-radius-sm) var(--psm-radius-sm) 0 0;
 }
 
-body.psm-dark .wp-core-ui .button,
-body.psm-dark .wp-core-ui .button-primary,
-body.psm-dark .wp-core-ui .button-secondary,
+body.psm-dark.wp-core-ui .button,
+body.psm-dark.wp-core-ui .button-primary,
+body.psm-dark.wp-core-ui .button-secondary,
 body.psm-dark .page-title-action {
 	border-radius: var(--psm-radius-sm);
 }
@@ -445,6 +586,252 @@ body.psm-dark .wp-switch-editor {
 body.psm-dark .tmce-active .switch-tmce,
 body.psm-dark .html-active .switch-html {
 	background: var(--psm-bg-elevated) !important;
+	border-color: var(--psm-border-strong) !important;
+	color: var(--psm-text-strong) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * Site Health & Privacy Settings (overrides WP site-health.css)
+ * -------------------------------------------------------------------------- */
+body.psm-dark .health-check-header,
+body.psm-dark .privacy-settings-header {
+	background: var(--psm-bg-surface) !important;
+	border-bottom: 1px solid var(--psm-border) !important;
+	color: var(--psm-text) !important;
+}
+
+body.psm-dark .health-check-tab,
+body.psm-dark .privacy-settings-tab {
+	color: var(--psm-text-muted) !important;
+}
+
+body.psm-dark .health-check-tab:hover,
+body.psm-dark .health-check-tab.active,
+body.psm-dark .privacy-settings-tab:hover,
+body.psm-dark .privacy-settings-tab.active {
+	color: var(--psm-text-strong) !important;
+	box-shadow: inset 0 -3px var(--psm-accent) !important;
+}
+
+body.psm-dark .health-check-accordion,
+body.psm-dark .privacy-settings-accordion {
+	background: var(--psm-bg-surface) !important;
+	border: 1px solid var(--psm-border) !important;
+	border-radius: var(--psm-radius-md);
+	overflow: hidden;
+}
+
+body.psm-dark .health-check-accordion-heading,
+body.psm-dark .privacy-settings-accordion-heading {
+	border-top: 1px solid var(--psm-border) !important;
+}
+
+body.psm-dark .health-check-accordion-trigger,
+body.psm-dark .privacy-settings-accordion-trigger {
+	background: var(--psm-bg-surface) !important;
+	color: var(--psm-text-strong) !important;
+}
+
+body.psm-dark .health-check-accordion-trigger:hover,
+body.psm-dark .health-check-accordion-trigger:focus,
+body.psm-dark .health-check-accordion-trigger[aria-expanded="true"],
+body.psm-dark .privacy-settings-accordion-trigger:hover,
+body.psm-dark .privacy-settings-accordion-trigger:focus,
+body.psm-dark .privacy-settings-accordion-trigger[aria-expanded="true"] {
+	background: var(--psm-bg-elevated) !important;
+	color: var(--psm-text-strong) !important;
+}
+
+body.psm-dark .health-check-accordion-trigger .badge,
+body.psm-dark .privacy-settings-accordion-trigger .badge {
+	background: var(--psm-bg-elevated) !important;
+	border-color: var(--psm-border-strong) !important;
+	color: var(--psm-text) !important;
+}
+
+body.psm-dark .health-check-accordion-trigger .icon::after,
+body.psm-dark .privacy-settings-accordion-trigger .icon::after {
+	border-color: var(--psm-text-muted) !important;
+}
+
+body.psm-dark .health-check-accordion-panel,
+body.psm-dark .privacy-settings-accordion-panel {
+	background: var(--psm-bg-row-alt) !important;
+	color: var(--psm-text) !important;
+	border-top: 1px solid var(--psm-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * WordPress 7.x Boot / Admin-UI Pages (Connectors, Font Library, etc.)
+ * Overrides inline page-wp-admin.php styles & @wordpress/theme WPDS tokens.
+ * -------------------------------------------------------------------------- */
+body.psm-dark.js {
+	background-color: var(--psm-bg-canvas) !important;
+	color: var(--psm-text);
+}
+
+body.psm-dark ul#adminmenu a.wp-has-current-submenu::after,
+body.psm-dark ul#adminmenu > li.current > a.current::after {
+	border-inline-end-color: var(--psm-bg-canvas) !important;
+}
+
+body.psm-dark .boot-layout-container {
+	background-color: var(--psm-bg-canvas);
+	color: var(--psm-text);
+	color-scheme: dark;
+}
+
+:root[data-wpds-root-provider],
+body.psm-dark .boot-layout-container [data-wpds-corner-radius] {
+	/* Neutral surfaces */
+	--wpds-color-background-surface-neutral: var(--psm-bg-canvas) !important;
+	--wpds-color-background-surface-neutral-weak: var(--psm-bg-row-alt) !important;
+	--wpds-color-background-surface-neutral-strong: var(--psm-bg-surface) !important;
+	--wpds-color-background-surface-brand: color-mix(in srgb, var(--psm-theme) 16%, var(--psm-bg-surface)) !important;
+
+	/* Semantic surfaces */
+	--wpds-color-background-surface-info-weak: color-mix(in srgb, var(--psm-accent) 12%, var(--psm-bg-surface)) !important;
+	--wpds-color-background-surface-info: color-mix(in srgb, var(--psm-accent) 18%, var(--psm-bg-surface)) !important;
+	--wpds-color-background-surface-success-weak: color-mix(in srgb, var(--psm-success) 14%, var(--psm-bg-surface)) !important;
+	--wpds-color-background-surface-success: color-mix(in srgb, var(--psm-success) 20%, var(--psm-bg-surface)) !important;
+	--wpds-color-background-surface-warning-weak: color-mix(in srgb, var(--psm-warning) 14%, var(--psm-bg-surface)) !important;
+	--wpds-color-background-surface-warning: color-mix(in srgb, var(--psm-warning) 20%, var(--psm-bg-surface)) !important;
+	--wpds-color-background-surface-error-weak: color-mix(in srgb, var(--psm-danger) 14%, var(--psm-bg-surface)) !important;
+	--wpds-color-background-surface-error: color-mix(in srgb, var(--psm-danger) 20%, var(--psm-bg-surface)) !important;
+
+	/* Foregrounds */
+	--wpds-color-foreground-content-neutral: var(--psm-text-strong) !important;
+	--wpds-color-foreground-content-neutral-weak: var(--psm-text-muted) !important;
+	--wpds-color-foreground-content-info: var(--psm-accent) !important;
+	--wpds-color-foreground-content-info-weak: var(--psm-text) !important;
+	--wpds-color-foreground-content-success: #86efac !important;
+	--wpds-color-foreground-content-warning: #fcd34d !important;
+	--wpds-color-foreground-content-error: #fca5a5 !important;
+
+	/* Interactive backgrounds & foregrounds */
+	--wpds-color-background-interactive-neutral: var(--psm-bg-elevated) !important;
+	--wpds-color-background-interactive-neutral-active: var(--psm-bg-hover) !important;
+	--wpds-color-background-interactive-neutral-weak-active: var(--psm-bg-hover) !important;
+	--wpds-color-background-interactive-neutral-disabled: var(--psm-bg-surface) !important;
+	--wpds-color-background-interactive-brand-weak-active: color-mix(in srgb, var(--psm-accent) 16%, transparent) !important;
+	--wpds-color-foreground-interactive-neutral: var(--psm-text) !important;
+	--wpds-color-foreground-interactive-neutral-weak: var(--psm-text-muted) !important;
+	--wpds-color-foreground-interactive-neutral-active: var(--psm-text-strong) !important;
+	--wpds-color-foreground-interactive-neutral-weak-active: var(--psm-text-strong) !important;
+	--wpds-color-foreground-interactive-brand: var(--psm-accent) !important;
+	--wpds-color-foreground-interactive-brand-active: var(--psm-accent-hover) !important;
+	--wpds-color-foreground-interactive-error: #fca5a5 !important;
+	--wpds-color-foreground-interactive-error-active: #fecaca !important;
+
+	/* Strokes & borders */
+	--wpds-color-stroke-surface-neutral: var(--psm-border) !important;
+	--wpds-color-stroke-surface-neutral-weak: var(--psm-border) !important;
+	--wpds-color-stroke-surface-neutral-strong: var(--psm-border-strong) !important;
+	--wpds-color-stroke-interactive-neutral: var(--psm-border-strong) !important;
+	--wpds-color-stroke-interactive-neutral-active: var(--psm-accent) !important;
+	--wpds-color-stroke-interactive-neutral-strong: var(--psm-text-muted) !important;
+	--wpds-color-stroke-interactive-brand: var(--psm-accent) !important;
+	--wpds-color-stroke-interactive-brand-active: var(--psm-accent-hover) !important;
+	--wpds-color-stroke-focus: var(--psm-accent) !important;
+	--wpds-color-stroke-surface-info: color-mix(in srgb, var(--psm-accent) 40%, var(--psm-border)) !important;
+	--wpds-color-stroke-surface-error: color-mix(in srgb, var(--psm-danger) 45%, var(--psm-border)) !important;
+
+	/* Legacy @wordpress/components aliases */
+	--wp-components-color-background: var(--psm-bg-surface) !important;
+	--wp-components-color-foreground: var(--psm-text-strong) !important;
+	--wp-components-color-foreground-inverted: var(--psm-bg-canvas) !important;
+	--wp-components-color-gray-100: var(--psm-bg-elevated) !important;
+	--wp-components-color-gray-200: var(--psm-border) !important;
+	--wp-components-color-gray-300: var(--psm-border-strong) !important;
+	--wp-components-color-gray-400: var(--psm-border-strong) !important;
+	--wp-components-color-gray-600: var(--psm-text-muted) !important;
+	--wp-components-color-gray-700: var(--psm-text-muted) !important;
+	--wp-components-color-gray-800: var(--psm-text-strong) !important;
+	--wp-components-color-accent: var(--psm-accent) !important;
+	--wp-components-color-accent-darker-10: var(--psm-accent-hover) !important;
+	--wp-components-color-accent-darker-20: var(--psm-theme) !important;
+}
+
+/* --------------------------------------------------------------------------
+ * Settings -> Connectors (wp-admin/options-connectors.php)
+ * Overrides hardcoded light styles injected by routes/connectors-home.
+ * -------------------------------------------------------------------------- */
+body.psm-dark .connectors-page .components-item {
+	background: var(--psm-bg-surface) !important;
+	border: 1px solid var(--psm-border) !important;
+	border-radius: var(--psm-radius-md);
+	color: var(--psm-text);
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+body.psm-dark .connectors-page .components-item:hover {
+	border-color: var(--psm-border-strong) !important;
+}
+
+body.psm-dark .connectors-page .components-item .components-button.is-secondary {
+	background: var(--psm-bg-elevated);
+	color: var(--psm-accent);
+	box-shadow: inset 0 0 0 1px var(--psm-border-strong);
+	border-radius: var(--psm-radius-sm);
+}
+
+body.psm-dark .connectors-page .components-item .components-button.is-secondary:hover:not(:disabled) {
+	background: var(--psm-bg-hover);
+	color: var(--psm-text-strong);
+	box-shadow: inset 0 0 0 1px var(--psm-accent);
+}
+
+body.psm-dark .connectors-page .ai-plugin-callout {
+	background-color: #1c1828 !important;
+	background-image:
+		radial-gradient(ellipse 70% 120% at 18% 115%, rgba(139, 92, 246, 0.24) 0, rgba(139, 92, 246, 0) 60%),
+		radial-gradient(ellipse 55% 110% at 92% -15%, rgba(168, 85, 247, 0.22) 0, rgba(168, 85, 247, 0) 65%),
+		radial-gradient(ellipse 40% 85% at 58% -10%, rgba(99, 102, 241, 0.18) 0, rgba(99, 102, 241, 0) 70%) !important;
+	border: 1px solid color-mix(in srgb, #a855f7 32%, var(--psm-border));
+	border-radius: var(--psm-radius-md);
+	color: var(--psm-text);
+}
+
+body.psm-dark .connectors-page .ai-plugin-callout__content p {
+	color: var(--psm-text);
+}
+
+body.psm-dark .connectors-page .ai-plugin-callout__content strong {
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .connectors-page .ai-plugin-callout__content a {
+	color: var(--psm-accent);
+}
+
+body.psm-dark .connectors-page .ai-plugin-callout__content a:hover {
+	color: var(--psm-accent-hover);
+}
+
+body.psm-dark .connectors-page .ai-plugin-callout__decoration image {
+	mix-blend-mode: screen !important;
+	filter: invert(1) brightness(1.1);
+	opacity: 0.72;
+}
+
+body.psm-dark .connectors-page__help-text {
+	color: var(--psm-text-muted) !important;
+}
+
+body.psm-dark .connectors-page__help-text a {
+	color: var(--psm-accent);
+}
+
+body.psm-dark .connectors-page__help-text a:hover {
+	color: var(--psm-accent-hover);
+}
+
+body.psm-dark .connectors-page .connector-settings__error {
+	color: var(--psm-danger) !important;
+}
+
+body.psm-dark .connectors-page .connector-settings .components-text-control__input {
+	background-color: var(--psm-bg-input) !important;
 	border-color: var(--psm-border-strong) !important;
 	color: var(--psm-text-strong) !important;
 }

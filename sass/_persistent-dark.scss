@@ -1,0 +1,306 @@
+/* ==========================================================================
+ * Persistent Plugin-Agnostic Dark Layer
+ * Universally themes third-party WordPress plugins (current & future) by
+ * targeting shared UI libraries, framework CSS variables, semantic HTML,
+ * ARIA roles, and inline white backgrounds — without per-plugin class hacks.
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1. Framework & Core Component CSS Custom Properties
+ * -------------------------------------------------------------------------- */
+body.psm-dark {
+	/* WordPress @wordpress/components (Gutenberg / modern React settings pages) */
+	--wp-components-color-background: var(--psm-bg-surface);
+	--wp-components-color-foreground: var(--psm-text);
+	--wp-components-color-accent: var(--psm-accent);
+	--wp-components-color-gray-100: var(--psm-bg-elevated);
+	--wp-components-color-gray-200: var(--psm-border);
+	--wp-components-color-gray-300: var(--psm-border-strong);
+	--wp-components-color-gray-400: var(--psm-border-strong);
+	--wp-components-color-gray-600: var(--psm-text-muted);
+	--wp-components-color-gray-700: var(--psm-text);
+	--wp-components-color-gray-900: var(--psm-text-strong);
+
+	/* Bootstrap 5 in-admin plugins (security, cache, analytics dashboards) */
+	--bs-body-bg: var(--psm-bg-canvas);
+	--bs-body-color: var(--psm-text);
+	--bs-secondary-bg: var(--psm-bg-surface);
+	--bs-tertiary-bg: var(--psm-bg-elevated);
+	--bs-border-color: var(--psm-border);
+	--bs-card-bg: var(--psm-bg-surface);
+	--bs-card-cap-bg: var(--psm-bg-elevated);
+	--bs-card-border-color: var(--psm-border);
+	--bs-modal-bg: var(--psm-bg-surface);
+	--bs-modal-border-color: var(--psm-border-strong);
+	--bs-table-bg: var(--psm-bg-surface);
+	--bs-table-color: var(--psm-text);
+	--bs-table-striped-bg: var(--psm-bg-row-alt);
+	--bs-table-hover-bg: var(--psm-bg-hover);
+	--bs-table-border-color: var(--psm-border);
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Shared Embedded Libraries (Select2 & forks, jQuery UI, Colorbox/Modals)
+ * -------------------------------------------------------------------------- */
+
+/* Select2 & plugin-prefixed forks (e.g. .select2-*, .wfselect2-*, .wc-select2-*) */
+body.psm-dark [class*="select2-container"] [class*="select2-selection--single"],
+body.psm-dark [class*="select2-container"] [class*="select2-selection--multiple"] {
+	background-color: var(--psm-bg-input);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark [class*="select2-container"] [class*="select2-selection__rendered"] {
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark [class*="select2-container"] [class*="select2-selection__choice"] {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark [class*="select2-dropdown"],
+body.psm-dark [class*="select2-results__options"] {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+body.psm-dark [class*="select2-results__option--highlighted"],
+body.psm-dark [class*="select2-results__option"][aria-selected="true"] {
+	background-color: var(--psm-bg-hover);
+	color: var(--psm-text-strong);
+}
+
+/* jQuery UI Widgets (Tabs, Accordions, Datepickers, Autocomplete, Menus) */
+body.psm-dark .ui-widget-content {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark .ui-widget-header {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .ui-state-default,
+body.psm-dark .ui-widget-content .ui-state-default,
+body.psm-dark .ui-widget-header .ui-state-default {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+body.psm-dark .ui-state-hover,
+body.psm-dark .ui-state-focus,
+body.psm-dark .ui-widget-content .ui-state-hover {
+	background: var(--psm-bg-hover);
+	border-color: var(--psm-accent);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .ui-state-active,
+body.psm-dark .ui-tabs-active,
+body.psm-dark .ui-widget-content .ui-state-active {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-accent);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .ui-state-active a,
+body.psm-dark .ui-tabs-active a {
+	color: var(--psm-text-strong);
+}
+
+/* Colorbox, Native <dialog>, & Generic Modals */
+body.psm-dark [id*="cboxContent"],
+body.psm-dark [id*="cboxLoadedContent"],
+body.psm-dark dialog,
+body.psm-dark [role="dialog"]:not(.components-popover):not(.mce-window),
+body.psm-dark #wpbody-content [class*="modal-content"] {
+	background-color: var(--psm-bg-surface);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content [class*="modal-header"],
+body.psm-dark #wpbody-content [class*="modal-footer"] {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Universal Semantic HTML Primitives inside #wpbody-content
+ *    (Excludes Gutenberg / Classic editor writing canvas & color pickers)
+ * -------------------------------------------------------------------------- */
+body.psm-dark #wpbody-content :where(fieldset, details):not(.form-table fieldset) {
+	background-color: var(--psm-bg-surface);
+	border: 1px solid var(--psm-border);
+	border-radius: var(--psm-radius-sm);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content :where(legend, summary) {
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark #wpbody-content :where(pre, code, kbd, samp):not(.editor-styles-wrapper *) {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark #wpbody-content blockquote:not(.editor-styles-wrapper *) {
+	background-color: var(--psm-bg-elevated);
+	border-left: 3px solid var(--psm-accent);
+	color: var(--psm-text);
+}
+
+/* Generic Tables across any plugin screen (excludes WP .form-table layout tables) */
+body.psm-dark #wpbody-content table:not(.editor-styles-wrapper *):not(.mceLayout):not(.form-table) {
+	background-color: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content table:not(.editor-styles-wrapper *):not(.form-table) :where(thead, tfoot) :where(th, td) {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark #wpbody-content table:not(.editor-styles-wrapper *):not(.form-table) tbody tr:nth-child(odd) {
+	background-color: var(--psm-bg-row-alt);
+}
+
+body.psm-dark #wpbody-content table:not(.editor-styles-wrapper *):not(.form-table) tbody tr:hover {
+	background-color: var(--psm-bg-hover);
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Universal ARIA Tabs, Alerts & WordPress React Component Surfaces
+ * -------------------------------------------------------------------------- */
+body.psm-dark #wpbody-content [role="tablist"] {
+	border-color: var(--psm-border);
+}
+
+body.psm-dark #wpbody-content [role="tab"] {
+	background-color: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark #wpbody-content [role="tab"][aria-selected="true"] {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-accent);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark #wpbody-content [role="tabpanel"] {
+	background-color: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content .components-card,
+body.psm-dark #wpbody-content .components-surface {
+	background-color: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content .components-card__header,
+body.psm-dark #wpbody-content .components-card__footer {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Neutralize Hardcoded Inline White Backgrounds on Legacy Plugins
+ *    (Safely excludes editor canvas & color picker swatches)
+ * -------------------------------------------------------------------------- */
+body.psm-dark #wpbody-content :where(
+	[style*="background:#fff"],
+	[style*="background: #fff"],
+	[style*="background:#ffffff"],
+	[style*="background: #ffffff"],
+	[style*="background:white"],
+	[style*="background: white"],
+	[style*="background-color:#fff"],
+	[style*="background-color: #fff"],
+	[style*="background-color:#ffffff"],
+	[style*="background-color: #ffffff"],
+	[style*="background-color:white"],
+	[style*="background-color: white"],
+	[style*="rgb(255, 255, 255)"]
+):not(.editor-styles-wrapper):not(.editor-styles-wrapper *):not(.wp-color-result):not(.iris-picker):not(.iris-picker *) {
+	background-color: var(--psm-bg-surface) !important;
+	color: var(--psm-text);
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Pure-CSS Semantic Markup & Structural Controls (Zero JS, Zero Flash)
+ *    Targets standard HTML5 containers (<section>, <article>, <header>,
+ *    <footer>, card lists) and pagination/toggle lists used by modern plugins.
+ * -------------------------------------------------------------------------- */
+body.psm-dark #wpbody-content :is(section, article, aside):not(.editor-styles-wrapper *):not(.block-editor-writing-flow *) {
+	background-color: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content :is(section, article) > header {
+	background-color: var(--psm-bg-elevated);
+	border-color: var(--psm-border);
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark #wpbody-content :is(section, article) > header :is(h1, h2, h3, h4) {
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark #wpbody-content :is(section, article) > footer {
+	background-color: var(--psm-bg-row-alt);
+	border-color: var(--psm-border);
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark #wpbody-content :is(section, article) > ul > li {
+	background-color: var(--psm-bg-surface);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content :is(section, article) > ul > li:is([class*="high"], [class*="urgent"], [class*="warning"], [class*="alert"]) {
+	background-color: var(--psm-bg-elevated);
+}
+
+body.psm-dark #wpbody-content :is(section, article) :is(p, time) {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark #wpbody-content :is(section, article) a:not(.button):not(.button-primary):not([class*="-btn"]) {
+	color: var(--psm-accent);
+}
+
+body.psm-dark #wpbody-content :is(section, article) a:not(.button):not(.button-primary):not([class*="-btn"]):hover {
+	color: var(--psm-accent-hover);
+}
+
+/* Generic Pagination & Segmented Toggle Lists (e.g. .wf-pagination, .pagination) */
+body.psm-dark #wpbody-content [class*="pagination"] > li:not([class*="active"]) > :is(a, button, span) {
+	background-color: var(--psm-bg-row-alt);
+	border-color: var(--psm-border);
+	color: var(--psm-text);
+}
+
+body.psm-dark #wpbody-content [class*="pagination"] > li:not([class*="active"]) > :is(a, button):hover {
+	background-color: var(--psm-bg-hover);
+	color: var(--psm-text-strong);
+}

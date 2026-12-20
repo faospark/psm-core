@@ -1,12 +1,66 @@
-.background__grey {
-    background-color: #040404!important;
-}
-.disable__comment__option .title {
-    color: #b5d3ed;
- 
-}
+.background__grey,
 .disablecommentswrap {
-    background: #000000;
-    color: #ffffff;
- 
+	background-color: var(--psm-bg-canvas) !important;
+	color: var(--psm-text) !important;
+}
+
+.disable__comment__nav__wrap {
+	background-color: var(--psm-bg-surface) !important;
+	border: 1px solid var(--psm-border) !important;
+	border-radius: var(--psm-radius-md) !important;
+	overflow: hidden;
+
+	.plugin__version {
+		color: var(--psm-text-muted) !important;
+	}
+}
+
+.disable__comment__option .title {
+	color: var(--psm-accent) !important;
+}
+
+.disable__comment__option .subtitle,
+.disable__option__description,
+.disable_option .description {
+	color: var(--psm-text-muted) !important;
+}
+
+.disablecommentswrap {
+	.dc-text__block,
+	.disable_option,
+	.sidebar__widget__wrap > div {
+		background-color: var(--psm-bg-surface) !important;
+		border: 1px solid var(--psm-border) !important;
+		border-radius: var(--psm-radius-md) !important;
+		color: var(--psm-text) !important;
+		box-shadow: none !important;
+	}
+
+	.disable_option label,
+	.disable_option label strong,
+	.dc-tutorials h3,
+	.sidebar__widget__wrap h3,
+	.sidebar__widget__wrap h4 {
+		color: var(--psm-text-strong) !important;
+	}
+
+	.tutorial__item {
+		border-color: var(--psm-border) !important;
+
+		a {
+			color: var(--psm-accent) !important;
+
+			&:hover {
+				color: var(--psm-accent-hover) !important;
+			}
+		}
+
+		.icon {
+			background-color: var(--psm-bg-elevated) !important;
+
+			svg {
+				fill: var(--psm-text-muted) !important;
+			}
+		}
+	}
 }

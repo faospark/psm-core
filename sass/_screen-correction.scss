@@ -77,34 +77,14 @@
 				margin: 0 8px 0 -2px !important;
 			}
 
-			.ab-icon {
-				height: 2rem;
-				width: 2rem;
-				padding: 0 !important;
-				margin-right: 0 !important;
-
-				&::before {
-					margin-right: 0 !important;
-					text-indent: 0;
-					font-size: 2rem !important;
-					text-align: center;
-					display: block;
-					top: 0 !important;
-				}
-
-			}
-
 			.ab-label {
-				display: none
+				line-height: 1;
 			}
 
 			.quicklinks > ul > li > a {
-				display: block;
-				height: 4rem;
 				position: relative;
 				text-overflow: clip !important;
 				white-space: nowrap;
-				align-content: center;
 			}
 		}
 	}
@@ -303,5 +283,5 @@
 	}
 
 	#wp-admin-bar-autoptimize-cache-info {
-		height: 5rem !important;
+		height: 4rem !important;
 	}

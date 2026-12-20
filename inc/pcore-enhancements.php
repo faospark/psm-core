@@ -162,21 +162,26 @@ function new_mail_from_name($old) {
 	return 'PSM Domain';
 }
 
-// Send WordPress mail through Google SMTP (Gmail / Google Workspace).
-// Define PSM_SMTP_USER and PSM_SMTP_PASS (Google App Password) in wp-config.php.
+// Send WordPress mail through Google SMTP (matches working CodeIgniter config).
+// Define PSM_SMTP_USER and PSM_SMTP_PASS in wp-config.php.
+// Falls back to local Postfix sendmail if SMTP constants are not configured.
 add_action('phpmailer_init', function ($phpmailer) {
 	if (!defined('PSM_SMTP_USER') || !defined('PSM_SMTP_PASS')) {
+		if (file_exists('/usr/sbin/sendmail.postfix')) {
+			$phpmailer->isSendmail();
+			$phpmailer->Sendmail = '/usr/sbin/sendmail.postfix';
+		}
 		return;
 	}
-	$smtp_user = PSM_SMTP_USER;
-	$smtp_pass = PSM_SMTP_PASS;
 	$phpmailer->isSMTP();
 	$phpmailer->Host       = 'smtp.gmail.com';
 	$phpmailer->Port       = 587;
 	$phpmailer->SMTPAuth   = true;
 	$phpmailer->SMTPSecure = 'tls';
-	$phpmailer->Username   = $smtp_user;
-	$phpmailer->Password   = $smtp_pass;
+	$phpmailer->Timeout    = 30;
+	$phpmailer->CharSet    = 'UTF-8';
+	$phpmailer->Username   = PSM_SMTP_USER;
+	$phpmailer->Password   = PSM_SMTP_PASS;
 });
 
 add_action('admin_head', function () {

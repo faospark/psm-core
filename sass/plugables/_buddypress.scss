@@ -1,0 +1,263 @@
+// BuddyPress admin dark theme compatibility (PSM Core)
+
+body.psm-dark {
+	// Hello / What's New Thickbox modal
+	#TB_window.plugin-details-modal {
+		background-color: var(--psm-bg-surface) !important;
+		color: var(--psm-text);
+		color-scheme: dark;
+
+		#plugin-information-scrollable {
+			background-color: var(--psm-bg-surface) !important;
+			color: var(--psm-text);
+		}
+
+		#plugin-information-tabs {
+			background-color: var(--psm-bg-chrome) !important;
+			border-bottom: 1px solid var(--psm-border);
+
+			a {
+				color: var(--psm-text-muted);
+				background-color: transparent;
+				border-color: transparent;
+
+				&:hover,
+				&:focus {
+					color: var(--psm-text-strong);
+				}
+
+				&.current {
+					background-color: var(--psm-bg-surface) !important;
+					color: var(--psm-text-strong) !important;
+					border-color: var(--psm-border);
+					border-bottom-color: var(--psm-bg-surface);
+					box-shadow: inset 0 -2px 0 var(--psm-accent);
+				}
+			}
+		}
+
+		.bp-hello-content {
+			background-color: var(--psm-bg-surface) !important;
+			color: var(--psm-text);
+
+			h1,
+			h2,
+			h3,
+			h4 {
+				color: var(--psm-accent);
+			}
+
+			p,
+			li,
+			dd,
+			dt {
+				color: var(--psm-text) !important;
+			}
+
+			a {
+				color: var(--psm-accent);
+
+				&:hover,
+				&:focus {
+					color: var(--psm-accent-hover);
+				}
+			}
+
+			code,
+			pre {
+				background-color: var(--psm-bg-chrome);
+				color: var(--psm-text-strong);
+				border: 1px solid var(--psm-border);
+			}
+
+			.bp-hello-divider {
+				border-top: 1px solid var(--psm-border);
+			}
+		}
+
+		#plugin-information-footer {
+			background-color: var(--psm-bg-chrome) !important;
+			border-top: 1px solid var(--psm-border);
+			color: var(--psm-text);
+
+			a {
+				color: var(--psm-accent);
+
+				&:hover,
+				&:focus {
+					color: var(--psm-text-strong);
+				}
+			}
+		}
+
+		.bp-hello-social li a:before {
+			color: var(--psm-text);
+		}
+
+		.bp-hello-social li a:hover:before,
+		.bp-hello-social li a:focus:before {
+			color: var(--psm-accent);
+		}
+	}
+
+	// Tabbed BuddyPress admin screens (Settings, Components, URLs, Options, Credits)
+	.buddypress-header {
+		background: var(--psm-bg-chrome) !important;
+		border-bottom-color: var(--psm-border) !important;
+		color: var(--psm-text);
+
+		h1 {
+			color: var(--psm-text-strong);
+		}
+	}
+
+	.buddypress-tabs-wrapper {
+		.buddypress-nav-tab {
+			color: var(--psm-text-muted);
+
+			&:hover,
+			&:focus {
+				color: var(--psm-text-strong);
+			}
+
+			&.active {
+				color: var(--psm-text-strong);
+				box-shadow: inset 0 -3px var(--psm-accent);
+			}
+		}
+	}
+
+	.buddypress-body {
+		.form-table {
+			background-color: var(--psm-bg-surface) !important;
+			border-color: var(--psm-border) !important;
+			color: var(--psm-text);
+
+			th,
+			td {
+				color: var(--psm-text);
+			}
+		}
+	}
+
+	.settings_page_bp-rewrites .bp-directory-url {
+		background-color: var(--psm-bg-input) !important;
+		border-color: var(--psm-border-strong) !important;
+		color: var(--psm-text-strong) !important;
+	}
+
+	.settings_page_bp-credits code,
+	.index_page_bp-about code {
+		background-color: var(--psm-bg-chrome);
+		color: var(--psm-text-strong);
+	}
+
+	// Welcome panel, site notices, tools & feedback
+	.buddypress .bp-welcome-panel,
+	.bp-new-notice-panel {
+		background: var(--psm-bg-surface) !important;
+		border-color: var(--psm-border) !important;
+		color: var(--psm-text);
+	}
+
+	.buddypress .bp-welcome-panel-close:before {
+		color: var(--psm-text-muted);
+	}
+
+	#bp-no-group-members .bp-feedback.info {
+		background: var(--psm-bg-surface) !important;
+		border-left-color: var(--psm-accent);
+		color: var(--psm-text);
+	}
+
+	&.tools-php .bp-tools dt {
+		color: var(--psm-accent);
+	}
+
+	// Activity & Groups admin boxes
+	.activitybox,
+	.groupbox {
+		background: var(--psm-bg-surface) !important;
+		border-color: var(--psm-border) !important;
+		color: var(--psm-text);
+	}
+
+	#bp_activity_action td.mceIframeContainer,
+	#bp_activity_content td.mceIframeContainer {
+		background-color: var(--psm-bg-surface) !important;
+	}
+
+	#bp-groups-permalink-box,
+	.bp-group-admin-pagination-viewing {
+		color: var(--psm-text-muted);
+	}
+
+	.bp-group-admin-pagination-links {
+		.page-numbers {
+			background: var(--psm-bg-elevated);
+			border-color: var(--psm-border-strong);
+			color: var(--psm-text-strong);
+		}
+
+		.page-numbers.current,
+		.page-numbers.dots {
+			background: var(--psm-bg-chrome);
+			border-color: var(--psm-border);
+			color: var(--psm-text-muted);
+		}
+	}
+
+	// xProfile admin
+	ul#field-group-tabs {
+		li a.ui-tab {
+			background-color: var(--psm-bg-elevated);
+			border-color: var(--psm-border);
+			color: var(--psm-text-muted);
+		}
+
+		li.ui-state-active a.ui-tab {
+			background-color: var(--psm-bg-surface);
+			border-color: var(--psm-border);
+			border-bottom-color: var(--psm-bg-surface);
+			color: var(--psm-text-strong);
+		}
+
+		li.ui-state-hover a.ui-tab {
+			color: var(--psm-accent);
+		}
+	}
+
+	.tab-toolbar,
+	.field-group {
+		background: var(--psm-bg-surface) !important;
+		border-color: var(--psm-border) !important;
+		color: var(--psm-text);
+	}
+
+	.field-group fieldset,
+	div.bp-option {
+		background: var(--psm-bg-elevated) !important;
+		border-color: var(--psm-border) !important;
+		color: var(--psm-text);
+	}
+
+	.field-group div.actions {
+		border-top-color: var(--psm-border);
+	}
+
+	.bp-options-box .ui-sortable-placeholder,
+	.field-group fieldset.ui-sortable-placeholder {
+		background-color: var(--psm-bg-chrome);
+		border-color: var(--psm-border-strong);
+	}
+
+	span.desc,
+	span.signup-description {
+		color: var(--psm-text-muted);
+	}
+
+	&.users_page_bp-profile-setup th a {
+		background: var(--psm-bg-elevated);
+		color: var(--psm-accent);
+	}
+}

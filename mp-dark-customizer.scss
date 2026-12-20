@@ -1,3 +1,7 @@
+html {
+	color-scheme: dark;
+}
+
 .wp-full-overlay-sidebar .wp-full-overlay-header {
 	background-color: #0e1314 !important;
 
@@ -61,13 +65,6 @@
 	border-top: 1px solid #000;
 	border-bottom: 1px solid #000;
 
-}
-
-#customize-outer-theme-controls .accordion-section-title, #customize-theme-controls .accordion-section-title {
-	color: #9aa8b7;
-	background-color: #0e1314;
-	border-bottom: 1px solid #000;
-	border-left: 4px solid #000;
 }
 
 .customize-panel-back, .customize-section-back {

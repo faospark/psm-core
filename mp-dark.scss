@@ -1,7 +1,6 @@
 //@use "sass/base-wordpress/pcore-dashboard";
 
 @use "sass/base";
-@use "sass/components/wavesjs";
 
 //@use "sass/compat";
 @use "sass/components/tinymce";
@@ -25,6 +24,7 @@
 @use "sass/viewspages/view-editor";
 @use "sass/viewspages/view-settings-page";
 @use "sass/viewspages/view-about-pages";
+@use "sass/viewspages/view-widgets-page";
 
 
 //adminize support
@@ -73,8 +73,12 @@
 @use "sass/plugables/opcache";
 // Neste Pages
 @use "sass/plugables/nestedpage";
+// BuddyPress
+@use "sass/plugables/buddypress";
 // Persistent dark mode & modern WordPress (6.x) coverage
 @use "sass/wp-modern-dark";
+@use "sass/persistent-dark";
+@use "sass/components/notifications-drawer";
 
 @keyframes fadeIn {
 	from {

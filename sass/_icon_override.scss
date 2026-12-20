@@ -1,31 +1,15 @@
 #wpadminbar {
-	#wp-admin-bar-site-name>.ab-item:before {
-		content: "\f11e" !important;
-	}
-
-	#wp-admin-bar-new-content .ab-icon:before {
-		content: "\f543";
-	}
-
-	#wp-admin-bar-updates .ab-icon:before {
-		content: "\f113";
-
-	}
-
 	.menupop .menupop>.ab-item .wp-admin-bar-arrow:before {
 		top: .4rem;
 		right: 10px;
 		padding: 4px 0;
-		//content: '\f054' !important;
 		color: inherit;
-		//font-family: FontAwesome, sans-serif !important;
 	}
 
 	.yoast-logo.svg {
-		background-size: 1.8rem;
-		background-position-y: 1px;
+		background-size: 1.5rem;
+		background-position-y: center;
 	}
-
 }
 
 li#toplevel_page_Wordfence .wp-menu-image::before {
@@ -64,35 +48,10 @@ li#wp-admin-bar-autoptimize-cache-info {
 }
 
 #wp-admin-bar-top-secondary {
-
-	.ab-icon::before,
-	.ab-item::before {
-		font-family: FontAwesome, sans-serif;
-		font-size: 1.6rem !important;
-	}
-
-	#wp-admin-bar-wp-heart-throb .ab-icon:before {
-		content: '\f004' !important;
-		color: #E91E63 !important;
-		top: -.3rem !important;
-	}
-
-	#wp-admin-bar-my-account:first-child>.ab-item::before {
-		font-family: FontAwesome, sans-serif !important;
-		content: '\f4fb' !important;
-		color: #03A9F4 !important;
-	}
-
-	#wp-admin-bar-clear-cache>.ab-item::before {
-		content: '\f753' !important;
-		color: #03A9F4 !important;
-	}
-
 	#ab-pending-notifications {
 		background: #246eca91 !important;
 		border-radius: 1rem !important;
 		font-size: .7rem !important;
-
 	}
 }
 
@@ -418,22 +377,6 @@ span.w3tc-icon.ab-icon {
 	}
 }
 
-#wp-admin-bar-my-account:first-child {
-	>.ab-item {
-		&::before {
-			display: block;
-			text-indent: 0 !important;
-			font-family: dashicons, sans-serif !important;
-			content: '\f110' !important;
-			margin-left: 0;
-		}
-
-		img {
-			display: none !important;
-		}
-	}
-}
-
 #wp-admin-bar-itsec_admin_bar_menu {
 	>.ab-item::before {
 		content: '\f105';
@@ -451,14 +394,6 @@ span.w3tc-icon.ab-icon {
 	content: '\f487';
 	color: #E91E63 !important;
 	top: -.2rem !important;
-}
-
-#wp-admin-bar-archive>.ab-item:before {
-	content: '\f115';
-}
-
-#wp-admin-bar-view>.ab-item:before {
-	content: '\f177';
 }
 
 td .dashicons {

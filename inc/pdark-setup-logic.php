@@ -14,29 +14,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'admin_enqueue_scripts', 'mpdark_style', 999 );
 function mpdark_style() {
-	wp_enqueue_script( 'DCore-waves', PCORE_URL . 'js/waves.min.js', null, 'v1.9.0' );
-	wp_enqueue_script( 'DCore-o', PCORE_URL . 'js/mp-dark.min.js', null, 'v1.9.0' );
+	if ( is_customize_preview() ) {
+		return;
+	}
+	$fa_css_path = PCORE_DIR . 'css/faf-icons.css';
+	$fa_css_ver  = file_exists( $fa_css_path ) ? (string) filemtime( $fa_css_path ) : '2026.12';
+	wp_enqueue_style( 'DCore-fa-icons', PCORE_URL . 'css/faf-icons.css', [], $fa_css_ver );
+
 	$dark_css_path = PCORE_DIR . 'mp-dark.css';
 	$dark_css_ver  = file_exists( $dark_css_path ) ? (string) filemtime( $dark_css_path ) : '2023.02';
+	wp_register_style( 'DCore-dark-styles', PCORE_URL . 'mp-dark.css', [ 'wp-admin', 'common', 'DCore-fa-icons' ], $dark_css_ver );
+	wp_enqueue_style( 'DCore-dark-styles' );
+
+	$notices_js_path = PCORE_DIR . 'js/psm-notices.js';
+	$notices_js_ver  = file_exists( $notices_js_path ) ? (string) filemtime( $notices_js_path ) : '2026.12';
+	wp_enqueue_script( 'DCore-notices', PCORE_URL . 'js/psm-notices.js', [], $notices_js_ver, true );
+}
+
+add_action( 'customize_controls_enqueue_scripts', 'mpdark_customizer_style', 999 );
+function mpdark_customizer_style() {
 	$cust_css_path = PCORE_DIR . 'mp-dark-customizer.css';
 	$cust_css_ver  = file_exists( $cust_css_path ) ? (string) filemtime( $cust_css_path ) : '2023.02';
-	wp_register_style( 'DCore-dark-customizer', PCORE_URL . 'mp-dark-customizer.css', [ 'wp-admin' ], $cust_css_ver );
-	wp_register_style( 'DCore-dark-styles', PCORE_URL . 'mp-dark.css', [ 'wp-admin', 'common' ], $dark_css_ver );
-
-
-	if ( ! is_customize_preview() ) {
-		wp_enqueue_style( 'DCore-dark-styles' );
-	}
-	if ( is_customize_preview() ) {
-		wp_enqueue_style( 'DCore-dark-customizer' );
-	}
-
-	$current_screen = get_current_screen();
-	if ( $current_screen && $current_screen->id === 'toplevel_page_pcore-dashboard' ) {
-		wp_enqueue_script( 'thickbox' );
-	}
-	
-
+	wp_register_style( 'DCore-dark-customizer', PCORE_URL . 'mp-dark-customizer.css', [ 'customize-controls' ], $cust_css_ver );
+	wp_enqueue_style( 'DCore-dark-customizer' );
 }
 add_filter('admin_body_class','add_admin_body_class', 110);
 function add_admin_body_class( $classes ) {
@@ -84,18 +84,18 @@ function newadd_admin_menu_class()
 
 add_action( 'admin_enqueue_scripts', 'mpdash_style', 99 );
 function mpdash_style() {
-	wp_register_style( 'psm-dashboard', PCORE_URL . 'css/psm-dash.css' );
 	$current_screen = get_current_screen();
 	if ( ! $current_screen ) {
 		return;
 	}
-	if ( $current_screen->id === 'toplevel_page_pcore-dashboard' ) {
-		wp_enqueue_script( 'thickbox' );
-	}
-	if ( $current_screen->id === 'toplevel_page_pcore-dashboard'||
+	if ( $current_screen->id === 'toplevel_page_pcore-dashboard' ||
 	     $current_screen->id === 'toplevel_page_pcore-dashboard-network' ) {
-		wp_enqueue_style('psm-dashboard');
-		wp_enqueue_script( 'psm-dashjs', PCORE_URL . 'js/psm-dash.min.js', [ 'jquery' ], '2020.4', true );
+		$dash_css_path = PCORE_DIR . 'css/psm-dash.css';
+		$dash_css_ver  = file_exists( $dash_css_path ) ? (string) filemtime( $dash_css_path ) : '2026.12';
+		$dash_js_path  = PCORE_DIR . 'js/psm-dash.min.js';
+		$dash_js_ver   = file_exists( $dash_js_path ) ? (string) filemtime( $dash_js_path ) : '2026.12';
+		wp_enqueue_style( 'psm-dashboard', PCORE_URL . 'css/psm-dash.css', [ 'DCore-dark-styles' ], $dash_css_ver );
+		wp_enqueue_script( 'psm-dashjs', PCORE_URL . 'js/psm-dash.min.js', [], $dash_js_ver, true );
 	}
 
 }
@@ -163,25 +163,7 @@ function script_pcore_inline() {
 jQuery('.page-title-action').addClass('fa').text('\\uf067');
 jQuery('#delete_all').addClass('fa').val('\\uf2ed');
 jQuery('.search-form input[type=search]').attr('placeholder', 'Search');
-var modal = document.getElementById('myModal');
-var btn = document.getElementById('myBtn');
-var span = document.getElementsByClassName('close')[0];
-if (modal && btn && span) {
-	btn.onclick = function() { modal.style.display = 'block'; };
-	span.onclick = function() { modal.style.display = 'none'; };
-	window.onclick = function(event) {
-		if (event.target === modal) { modal.style.display = 'none'; }
-	};
-}
 </script> ";
 
-}
-if ( ! function_exists('Pdark_poly_font') ) {
-	add_action( 'admin_print_styles', 'Plocal_poly_font', 1, 2 );
-	function Plocal_poly_font(){
-		?>
-		<script src="/fa/js/all.min.js"></script>
-		<?php
-	}
 }
 

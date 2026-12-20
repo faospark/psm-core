@@ -150,43 +150,370 @@
 //}
 
 
-.yst-root .yst-introduction-gradient{
-    backdrop-filter: invert(1);
+// ==========================================================================
+// Yoast SEO Dark Mode Support (Metabox, Tabs, Collapsibles, Google Preview)
+// ==========================================================================
+
+.yst-root .yst-introduction-gradient {
+  backdrop-filter: invert(1);
 }
 
 .notice-yoast {
-    background: #000;
-    border: 1px solid #000000;
-    border-left: 4px solid var(--yoast-color-primary);
-    box-shadow: none;
-    margin: 20px 0 15px;
-    padding: 1px 12px;
+  background: #0f1520;
+  border: 1px solid #243044;
+  border-left: 4px solid var(--yoast-color-primary);
+  box-shadow: none;
+  color: #e2e8f0;
+  margin: 20px 0 15px;
+  padding: 1px 12px;
 }
+
+// Metabox container & outer postbox
+#wpseo_meta {
+  --yoast-color-white: #0f1520;
+  --yoast-color-default: #e2e8f0;
+  --yoast-color-label-help: #94a3b8;
+  --yoast-border-default: 1px solid #243044;
+
+  background-color: #0f1520 !important;
+  border-color: #243044 !important;
+  color: #e2e8f0;
+
+  .postbox-header {
+    background-color: #131b29 !important;
+    border-bottom: 1px solid #243044 !important;
+  }
+
+  .inside,
+  .wpseo-metabox-content {
+    background-color: #0f1520 !important;
+    color: #e2e8f0;
+  }
+}
+
+// Metabox tab bar (SEO / Readability / Schema / Social)
 .wpseo-metabox-menu {
-  background-color: #000;
+  background-color: #0b1018 !important;
+
+  ul li {
+    background-color: #141d2b !important;
+    border-color: #243044 !important;
+    box-shadow: none !important;
+
+    a {
+      border-color: #243044 !important;
+      color: #94a3b8 !important;
+
+      &:hover,
+      &:focus {
+        color: #f1f5f9 !important;
+      }
+    }
+
+    &.active {
+      background-color: #0f1520 !important;
+      border-top: 2px solid #a4286a !important;
+
+      a {
+        color: #ffffff !important;
+        border-bottom-color: #0f1520 !important;
+      }
+    }
+  }
 }
 
-.wpseo-metabox-menu ul li.active {
-  background-color: #000;
-  a{color:#fff}
+// Active tab panels & legacy wpseotab
+.wpseo-meta-section,
+.wpseo-meta-section-react,
+.wpseo-meta-section-react.active,
+.wpseo-meta-section.active,
+.wpseotab {
+  background-color: #0f1520 !important;
+  border-color: #243044 !important;
+  color: #e2e8f0 !important;
+}
 
-}
-.wpseo-metabox-menu ul li {
-  background-color: #000;
+// React metabox root (Yoast SEO modern metabox)
+#wpseo-metabox-root,
+.wpseo-metabox-root {
+  background-color: #0f1520 !important;
+  color: #e2e8f0 !important;
 
+  // Direct container sections & styled containers (avoid blanket div !important)
+  > div,
+  > div > div,
+  section {
+    background-color: #0f1520;
+    border-color: #243044;
+    color: #e2e8f0;
+  }
+
+  // Collapsible section headers (Focus keyphrase, Search appearance, etc.)
+  h2 button,
+  h3 button,
+  button[aria-expanded],
+  .yoast-collapsible__trigger {
+    background-color: #162030 !important;
+    border-top: 1px solid #243044 !important;
+    border-bottom: 1px solid #243044 !important;
+    color: #f1f5f9 !important;
+
+    &:hover,
+    &:focus,
+    &:active {
+      background-color: #1d2a40 !important;
+      color: #ffffff !important;
+    }
+
+    span,
+    div {
+      color: #f1f5f9 !important;
+    }
+
+    // Lighten neutral chevron/toggle SVGs while keeping score icons intact
+    svg:not([class*="score"]):not([fill="#7ad03a"]):not([fill="#ee7c1b"]):not([fill="#dc3232"]):not([fill="#1e8cbe"]) {
+      fill: #cbd5e1;
+      color: #cbd5e1;
+    }
+  }
+
+  // Typography, labels, descriptions & lists
+  h1,
+  h2,
+  h3,
+  h4,
+  label,
+  legend {
+    color: #f1f5f9 !important;
+  }
+
+  p,
+  li,
+  .yoast-metabox__description {
+    color: #cbd5e1 !important;
+  }
+
+  a {
+    color: #60a5fa !important;
+
+    &:hover,
+    &:focus {
+      color: #93c5fd !important;
+    }
+  }
+
+  hr {
+    border-color: #243044 !important;
+  }
+
+  // Override Yoast Tailwind light surfaces & dark slate text inside metabox
+  .yst-bg-white,
+  .yst-bg-slate-50,
+  .yst-bg-slate-100,
+  .yst-bg-gray-50 {
+    background-color: #141d2b !important;
+  }
+
+  .yst-border-slate-200,
+  .yst-border-slate-300,
+  .yst-border-gray-200,
+  .yst-border-gray-300 {
+    border-color: #2a3952 !important;
+  }
+
+  .yst-text-slate-900,
+  .yst-text-slate-800,
+  .yst-text-slate-700,
+  .yst-text-gray-900,
+  .yst-text-gray-700 {
+    color: #f1f5f9 !important;
+  }
+
+  .yst-text-slate-600,
+  .yst-text-slate-500,
+  .yst-text-gray-600,
+  .yst-text-gray-500 {
+    color: #cbd5e1 !important;
+  }
+
+  // Inputs, selects, textareas & Draft.js snippet fields
+  input[type="text"],
+  input[type="search"],
+  input[type="url"],
+  input[type="email"],
+  input[type="number"],
+  textarea,
+  select {
+    background-color: #1b2838 !important;
+    border: 1px solid #334863 !important;
+    border-radius: 4px;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+
+    &::placeholder {
+      color: #94a3b8 !important;
+      -webkit-text-fill-color: #94a3b8 !important;
+    }
+
+    &:focus {
+      border-color: #60a5fa !important;
+      box-shadow: 0 0 0 1px #60a5fa !important;
+    }
+  }
+
+  // Outer styled-component field wrappers around Draft.js (SEO title / Meta description) & Slug input
+  div:has(> .DraftEditor-root),
+  div:has(> input[id^="yoast-google-preview-"]),
+  [id^="yoast-google-preview-title"],
+  [id^="yoast-google-preview-description"] {
+    background-color: #1b2838 !important;
+    border: 1px solid #334863 !important;
+    border-radius: 4px !important;
+    color: #f8fafc !important;
+
+    &:focus-within {
+      border-color: #60a5fa !important;
+      box-shadow: 0 0 0 1px #60a5fa !important;
+    }
+  }
+
+  // Remove double-box styling inside the field wrappers
+  .DraftEditor-root,
+  input[id^="yoast-google-preview-"] {
+    background-color: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+
+  .DraftEditor-editorContainer,
+  .public-DraftEditor-content,
+  .public-DraftStyleDefault-block,
+  .DraftEditor-root span[data-text="true"] {
+    background-color: transparent !important;
+    color: #f8fafc !important;
+  }
+
+  .public-DraftEditorPlaceholder-root {
+    color: #94a3b8 !important;
+  }
+
+  // Progress bars under SEO title & Meta description
+  progress {
+    background-color: #1e293b !important;
+    border-radius: 4px;
+    overflow: hidden;
+
+    &::-webkit-progress-bar {
+      background-color: #1e293b !important;
+    }
+  }
+
+  // Replacement variable pills & autocomplete menu
+  .m6zwb4v {
+    background-color: #243b55 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .mnw6qvm {
+    background-color: #162030 !important;
+    border-color: #2a3952 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+    color: #e2e8f0 !important;
+  }
+
+  .myz2dw1,
+  .mtiwdxc:hover {
+    background-color: #243b55 !important;
+    color: #ffffff !important;
+  }
+
+  // Secondary/utility buttons & AI Generate buttons inside metabox
+  button:not([role="switch"]):not([aria-expanded]):not(.yst-button--primary):not(.yst-toggle),
+  .yst-root button.yst-border-gradient,
+  button.yst-border-gradient {
+    background-color: #1c293d !important;
+    border-color: #334863 !important;
+    color: #e2e8f0 !important;
+
+    span {
+      color: #e2e8f0 !important;
+    }
+
+    &:hover,
+    &:focus {
+      background-color: #253650 !important;
+      color: #ffffff !important;
+    }
+  }
+
+  .yst-root button.yst-border-gradient,
+  button.yst-border-gradient {
+    border-color: #8b5cf6 !important;
+  }
+
+  .emoji-select-button,
+  .yoast-add-block-button {
+    background-color: #1c293d !important;
+    border-color: #334863 !important;
+    color: #e2e8f0 !important;
+  }
+
+  // Google SERP preview card (dark-mode Google style)
+  .yoast-snippet-preview-section {
+    background-color: transparent !important;
+  }
+
+  #yoast-snippet-preview-container,
+  .yoast-snippet-preview-container {
+    background-color: #161d29 !important;
+    border: 1px solid #2b384e !important;
+    border-radius: 8px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+    color: #bdc1c6 !important;
+
+    // Site name & breadcrumb URL
+    span {
+      color: #9aa0a6 !important;
+    }
+
+    // Site title / meta description text
+    div {
+      color: #bdc1c6 !important;
+    }
+
+    // Favicon circle container
+    img {
+      border-radius: 50%;
+    }
+
+    // Google SEO title preview (follows the 2nd .screen-reader-text inside the first PartContainer)
+    > div:first-of-type > .screen-reader-text ~ .screen-reader-text + div,
+    > div:first-of-type > .screen-reader-text ~ .screen-reader-text + div div,
+    > div:first-of-type > div:last-of-type,
+    > div:first-of-type > div:last-of-type div {
+      color: #8ab4f8 !important;
+    }
+  }
+
+  // Search appearance labels (SEO title, Slug, Meta description, Mobile/Desktop)
+  [id="yoast-snippet-editor-metabox"] {
+    label,
+    span,
+    [id$="-label"],
+    div[id]:not(#yoast-snippet-preview-container):not([id^="yoast-google-preview-"]) {
+      color: #e2e8f0 !important;
+    }
+  }
 }
-.wpseo-meta-section-react.active, .wpseo-meta-section.active {
-  background: #000;
-}
-.wpseo-metabox-root div{
-  background-color: rgba(0, 10, 26, 0.5) !important;
-}
+
 #wp-admin-bar-wpseo-menu .ab-item > .yoast-issue-counter {
   border-radius: 50%;
   color: #fff !important;
   display: grid;
   place-items: center;
-  padding: 0 Important;
+  padding: 0 !important;
   position: absolute;
   right: 0;
   top: 0;
@@ -194,7 +521,6 @@
   height: 24px;
   width: 24px;
   text-indent: 0;
-  /* padding: 0; */
   vertical-align: baseline;
   line-height: 0;
 }

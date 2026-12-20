@@ -71,3 +71,119 @@
     background: #040404;
   }
 }
+
+/* ==========================================================================
+ * SCF / ACF 6.x Modern Admin UI Dark Mode Overrides
+ * ========================================================================== */
+body.psm-dark .acf-headerbar,
+body.psm-dark .acf-headerbar-field-editor,
+.acf-admin-page .acf-headerbar,
+.acf-admin-page .acf-headerbar-field-editor {
+  background: var(--psm-bg-surface, #171d26) !important;
+  border-bottom: 1px solid var(--psm-border, #242e3b) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  .acf-page-title,
+  h1,
+  h2,
+  h3 {
+    color: var(--psm-text-strong, #f0f4f7) !important;
+  }
+
+  .acf-headerbar-title-field {
+    background-color: var(--psm-bg-body, #0f141b) !important;
+    color: var(--psm-text-strong, #f0f4f7) !important;
+    border-color: var(--psm-border, #242e3b) !important;
+
+    &::placeholder {
+      color: var(--psm-text-muted, #9eb0bc);
+    }
+  }
+}
+
+.acf-admin-page,
+body.psm-dark {
+  .acf-admin-toolbar {
+    background-color: var(--psm-bg-elevated, #1d2530);
+    border-bottom: 1px solid var(--psm-border, #242e3b);
+
+    .acf-more ul {
+      background-color: var(--psm-bg-elevated, #1d2530) !important;
+      border: 1px solid var(--psm-border, #242e3b);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+      li a {
+        color: var(--psm-text, #cbd5e1);
+
+        &:hover,
+        &.is-active {
+          background-color: var(--psm-bg-hover, #222c3a);
+          color: var(--psm-text-strong, #f0f4f7);
+        }
+      }
+    }
+  }
+}
+
+.acf-internal-post-type {
+  .wp-list-table {
+    background-color: var(--psm-bg-surface, #171d26) !important;
+    border-color: var(--psm-border, #242e3b) !important;
+
+    tbody tr,
+    tbody tr.no-items,
+    tbody tr.no-items td,
+    tbody tr.no-items:hover,
+    tbody tr.no-items:hover td {
+      background-color: var(--psm-bg-surface, #171d26) !important;
+    }
+
+    thead th,
+    thead td,
+    tfoot th,
+    tfoot td {
+      background-color: var(--psm-bg-elevated, #1d2530) !important;
+      border-color: var(--psm-border, #242e3b) !important;
+      color: var(--psm-text-strong, #f0f4f7);
+    }
+
+    tbody th,
+    tbody td {
+      border-color: var(--psm-border, #242e3b) !important;
+      color: var(--psm-text, #cbd5e1);
+    }
+  }
+
+  .subsubsub li a {
+    background-color: var(--psm-bg-elevated, #1d2530);
+    border-color: var(--psm-border, #242e3b);
+    color: var(--psm-text-muted, #9eb0bc);
+
+    &.current,
+    &:hover {
+      background-color: var(--psm-bg-surface, #171d26);
+      color: var(--psm-text-strong, #f0f4f7);
+    }
+  }
+}
+
+.acf-no-field-groups-wrapper,
+.acf-no-taxonomies-wrapper,
+.acf-no-post-types-wrapper,
+.acf-no-options-pages-wrapper,
+.acf-options-preview-wrapper {
+  background-color: var(--psm-bg-surface, #171d26) !important;
+
+  h2 {
+    color: var(--psm-text-strong, #f0f4f7) !important;
+  }
+
+  p {
+    color: var(--psm-text-muted, #9eb0bc) !important;
+  }
+
+  img {
+    filter: brightness(0.95);
+    opacity: 0.9;
+  }
+}

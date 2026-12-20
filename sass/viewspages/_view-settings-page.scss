@@ -11,7 +11,9 @@
 			flex-wrap: wrap;
 			margin-bottom: 0rem !important;
 			padding: 1rem;
-			background-color: #0f1315;
+			background-color: var(--psm-bg-surface);
+			border: 1px solid var(--psm-border);
+			border-radius: var(--psm-radius-md);
 			box-shadow: 0 3px 5px rgba(0,0,0,0.2);
 		}
 		th[scope="row"] {
@@ -62,6 +64,8 @@
 .options-reading-php , .options-writing-php, .options-permalink-php {
 	form {
 		padding: 1rem 2rem;
-		background-color: #0f1315;
+		background-color: var(--psm-bg-surface);
+		border: 1px solid var(--psm-border);
+		border-radius: var(--psm-radius-md);
 	}
 }

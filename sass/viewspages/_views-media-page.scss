@@ -13,9 +13,42 @@
 }
 
 .attachments-wrapper {
-	background-color: black;
+	background-color: var(--psm-bg-canvas);
 }
 
 .more-loaded .attachment:not(.found-media) {
-	background: black !important;
+	background: transparent !important;
+}
+
+body.psm-dark .attachments-browser .attachment-preview,
+body.psm-dark .media-modal .attachment-preview {
+	background: var(--psm-bg-surface);
+	box-shadow: inset 0 0 0 1px var(--psm-border);
+	border-radius: var(--psm-radius-sm);
+	overflow: hidden;
+}
+
+body.psm-dark .attachments-browser .attachment .thumbnail::after,
+body.psm-dark .media-modal .attachment .thumbnail::after {
+	box-shadow: inset 0 0 0 1px var(--psm-border);
+}
+
+body.psm-dark .attachments-browser .attachment .filename,
+body.psm-dark .media-modal .attachment .filename {
+	background: rgba(11, 15, 20, 0.88);
+	color: var(--psm-text-strong);
+	box-shadow: inset 0 1px 0 var(--psm-border);
+	font-weight: 500;
+}
+
+body.psm-dark .attachments-browser .attachment .thumbnail img.icon,
+body.psm-dark .media-modal .attachment .thumbnail img.icon {
+	filter: invert(0.85) hue-rotate(180deg);
+}
+
+body.psm-dark .attachments-browser .attachment.selected,
+body.psm-dark .attachments-browser .attachment:focus,
+body.psm-dark .media-modal .attachment.selected,
+body.psm-dark .media-modal .attachment:focus {
+	box-shadow: inset 0 0 0 3px var(--psm-bg-canvas), inset 0 0 0 6px var(--psm-accent);
 }

@@ -41,6 +41,20 @@ function Pcore_admin_menu()
 
 add_action('admin_menu', 'Pcore_admin_menu');
 
+/**
+ * Land on Quick Actions (pcore-dashboard) on login for users who can access it,
+ * while keeping the original WordPress Dashboard (/wp-admin/index.php) intact.
+ */
+add_filter('login_redirect', 'pcore_login_redirect_to_dashboard', 10, 3);
+function pcore_login_redirect_to_dashboard($redirect_to, $requested_redirect_to, $user)
+{
+	if ($user instanceof WP_User && user_can($user, 'manage_options')) {
+		return admin_url('admin.php?page=pcore-dashboard');
+	}
+
+	return $redirect_to;
+}
+
 function pcore_admin_page_contents() {
 
 ?>

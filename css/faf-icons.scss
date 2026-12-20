@@ -1,0 +1,19 @@
+@use "../sass/font-context";
+
+@font-face {
+	// FontAwesome Brands (loaded first so Solid takes precedence on overlap, matching legacy behavior)
+	font-family: 'FontAwesome';
+	font-display: swap;
+	src: url('../fonts/fa-brands.woff2') format('woff2');
+	font-weight: normal;
+	font-style: normal;
+}
+
+@font-face {
+	// FontAwesome Solid
+	font-family: 'FontAwesome';
+	font-display: swap;
+	src: url('../fonts/fa-solid.woff2') format('woff2');
+	font-weight: normal;
+	font-style: normal;
+}

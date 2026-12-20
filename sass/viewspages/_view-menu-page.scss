@@ -266,40 +266,6 @@ table.fixed {
 	clear: both
 }
 
-.widefat {
-	background: #191e23 !important;
-	border: none !important;
-	font-size: .8rem !important;
-
-	a {
-		color: #FF8C55
-	}
-
-	thead {
-
-		td,
-		th {
-			border-bottom: 1px solid #607D8B
-		}
-	}
-
-	td,
-	th {
-		color: #90A4AE
-	}
-
-	ul,
-	ol,
-	p,
-	tfoot tr td,
-	tfoot tr th,
-	thead tr td,
-	thead tr th {
-		color: #c3c9cd;
-	}
-
-}
-
 @media only screen and (min-width: 783px) {
 	@supports (position:sticky) and (scroll-margin-bottom:130px) {
 		#nav-menu-footer {
