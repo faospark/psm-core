@@ -258,18 +258,6 @@ function pcore_filter_ui_words($buffer) {
 add_filter('use_widgets_block_editor', '__return_false');
 
 /**
- * Disable Gutenberg Block Editor globally (replaces Disable Gutenberg plugin)
- */
-add_filter('use_block_editor_for_post', '__return_false', 10);
-add_filter('use_block_editor_for_post_type', '__return_false', 10);
-add_action('wp_enqueue_scripts', 'pcore_disable_gutenberg_styles', 100);
-function pcore_disable_gutenberg_styles() {
-	wp_dequeue_style('wp-block-library');
-	wp_dequeue_style('wp-block-library-theme');
-	wp_dequeue_style('classic-theme-styles');
-}
-
-/**
  * Duplicate Post / Page / CPT (replaces Duplicate Page plugin)
  */
 add_filter('post_row_actions', 'pcore_duplicate_post_link', 10, 2);
