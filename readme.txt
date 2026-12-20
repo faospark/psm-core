@@ -4,7 +4,7 @@ Tags: admin, core-functionality, dark-mode, custom-login, dashboard, optimizatio
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 2026.12.3
+Stable tag: 2026.12.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,6 +18,13 @@ What is this Plugin again ?
 This is a core functionality plugin that is needed to maximize the tardigrade theme specifically made for Philsocmicro
 
 == Changelog ==
+= 2026.12.4 =
+* Added Philsoc SVG Icons showcase page (`pcore-icons`) loading all 113 symbols from `add-ons/icons.svg` with search filter, Copy `[ic]`, Copy ID, Copy SVG buttons, and usage guide
+* Added Flush Search button (`admin_post_pcore_rebuild_search_index`) to rebuild the theme's local Lunr search index
+* Moved Flush Search and OPcache tiles into the main Actions grid in Quick Actions
+* Added Warning: Redundant Plugins Active section with Deactivate buttons to the Plugin Report page
+* Fixed dark-mode CodeMirror editor background, gutter, and scrollbar filler styling
+
 = 2026.12.3 =
 * Added OPcache dashboard submenu page (`psm-opcache`) and Quick Actions tile for `PSM_OPcache_Dashboard`
 * Improved Relative URL Scanner to ignore bare home URLs (without a path after the domain slash)

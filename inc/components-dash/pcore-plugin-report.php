@@ -73,6 +73,29 @@ foreach ( $dropins_raw as $file => $data ) {
 	];
 }
 
+$redundant_plugins_map = [
+	'classic-widgets'  => __( 'Replaced by Classic Widgets filter in psm-core (inc/pcore-enhancements.php).', 'psm-core' ),
+	'duplicate-page'   => __( 'Replaced by built-in Duplicate Post/Page action in psm-core (inc/pcore-enhancements.php).', 'psm-core' ),
+	'disable-comments' => __( 'Replaced by built-in Disable Comments module in psm-core (inc/pcore-disable-comments.php).', 'psm-core' ),
+	'psm-opcache'      => __( 'Replaced by built-in OPcache Dashboard in psm-core (inc/pcore-opcache.php).', 'psm-core' ),
+	'opcache'          => __( 'Replaced by built-in OPcache Dashboard in psm-core (inc/pcore-opcache.php).', 'psm-core' ),
+	'psm-dark'         => __( 'Merged into psm-core (dark admin theme, custom login, and Quick Actions dashboard).', 'psm-core' ),
+	'psm-classi-dark'  => __( 'Merged into psm-core (dark admin theme, custom login, and Quick Actions dashboard).', 'psm-core' ),
+	'psm-dark-lgacy'   => __( 'Merged into psm-core (dark admin theme, custom login, and Quick Actions dashboard).', 'psm-core' ),
+	'psm-dash-lgacy'   => __( 'Merged into psm-core (Quick Actions dashboard).', 'psm-core' ),
+];
+
+$redundant_active = [];
+foreach ( $active_plugins as $plugin ) {
+	$slug_lower = strtolower( $plugin['slug'] );
+	if ( isset( $redundant_plugins_map[ $slug_lower ] ) ) {
+		$redundant_active[] = array_merge(
+			$plugin,
+			[ 'reason' => $redundant_plugins_map[ $slug_lower ] ]
+		);
+	}
+}
+
 $theme       = wp_get_theme();
 $parent      = $theme->parent();
 $mysql_ver   = $wpdb ? (string) $wpdb->get_var( 'SELECT VERSION()' ) : '';
@@ -93,9 +116,10 @@ $env_summary = [
 		'version' => $theme->get( 'Version' ),
 		'parent'  => $parent ? $parent->get( 'Name' ) . ' ' . $parent->get( 'Version' ) : null,
 	],
-	'active_plugins' => $active_plugins,
-	'mu_plugins'     => $mu_plugins,
-	'dropins'        => $dropins,
+	'active_plugins'    => $active_plugins,
+	'redundant_plugins' => $redundant_active,
+	'mu_plugins'        => $mu_plugins,
+	'dropins'           => $dropins,
 ];
 
 $md_lines = [
@@ -236,6 +260,61 @@ $json_report     = wp_json_encode( $env_summary, JSON_PRETTY_PRINT | JSON_UNESCA
 			</tbody>
 		</table>
 	</section>
+
+	<?php if ( ! empty( $redundant_active ) ) : ?>
+	<section class="pcore-side-card" style="margin-bottom:18px;border-left:4px solid #f59e0b;background:rgba(245,158,11,0.08);">
+		<h3 style="color:#fbbf24;margin-top:0;">
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %d: number of redundant active plugins */
+					__( 'Warning: Redundant Plugins Active (%d)', 'psm-core' ),
+					count( $redundant_active )
+				)
+			);
+			?>
+		</h3>
+		<p style="margin-top:0;">
+			<?php esc_html_e( 'These active plugins duplicate functionality already built into PSM Core and can be deactivated.', 'psm-core' ); ?>
+		</p>
+		<table class="widefat striped Pcore-table">
+			<thead>
+				<tr>
+					<th><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
+					<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
+					<th><?php esc_html_e( 'Reason', 'psm-core' ); ?></th>
+					<th><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $redundant_active as $plugin ) : ?>
+					<?php
+					$deactivate_url = wp_nonce_url(
+						add_query_arg(
+							[
+								'action' => 'deactivate',
+								'plugin' => $plugin['file'],
+							],
+							admin_url( 'plugins.php' )
+						),
+						'deactivate-plugin_' . $plugin['file']
+					);
+					?>
+					<tr>
+						<td><strong><?php echo esc_html( $plugin['name'] ); ?></strong></td>
+						<td><code><?php echo esc_html( $plugin['file'] ); ?></code></td>
+						<td><?php echo esc_html( $plugin['reason'] ); ?></td>
+						<td>
+							<a class="button button-small" href="<?php echo esc_url( $deactivate_url ); ?>">
+								<?php esc_html_e( 'Deactivate', 'psm-core' ); ?>
+							</a>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+	</section>
+	<?php endif; ?>
 
 	<section class="pcore-side-card" style="margin-bottom:18px;">
 		<h3><?php echo esc_html( sprintf( __( 'Active Plugins (%d)', 'psm-core' ), count( $active_plugins ) ) ); ?></h3>

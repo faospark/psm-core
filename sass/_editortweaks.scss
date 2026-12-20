@@ -1,0 +1,41 @@
+// Dark mode styling for WordPress CodeMirror editors (Custom HTML widget, Theme/Plugin File Editor, Additional CSS)
+.CodeMirror {
+	background: var(--psm-bg-input, #12161f) !important;
+	color: var(--psm-text, #d8dee9) !important;
+	border-color: var(--psm-border, #2b3446) !important;
+
+	.CodeMirror-scroll,
+	.CodeMirror-sizer,
+	.CodeMirror-lines,
+	.CodeMirror-code,
+	.CodeMirror-scrollbar-filler,
+	.CodeMirror-gutter-filler {
+		background: transparent !important;
+	}
+
+	.CodeMirror-gutters {
+		background: var(--psm-bg-chrome, #0f131b) !important;
+		border-right: 1px solid var(--psm-border, #2b3446) !important;
+	}
+
+	.CodeMirror-linenumber {
+		color: var(--psm-text-muted, #6b7689) !important;
+	}
+
+	.CodeMirror-cursor {
+		border-left-color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	.CodeMirror-activeline-background {
+		background: rgba(255, 255, 255, 0.05) !important;
+	}
+
+	.CodeMirror-selected,
+	.CodeMirror-focused .CodeMirror-selected {
+		background: rgba(56, 189, 248, 0.25) !important;
+	}
+
+	.CodeMirror-matchingtag {
+		background: rgba(56, 189, 248, 0.18) !important;
+	}
+}

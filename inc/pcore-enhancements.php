@@ -342,3 +342,27 @@ function pcore_duplicate_post_handler() {
 	wp_safe_redirect(admin_url('post.php?action=edit&post=' . $new_post_id));
 	exit;
 }
+
+/**
+ * Rebuild / flush the theme's local Lunr search index from Quick Actions.
+ */
+add_action('admin_post_pcore_rebuild_search_index', 'pcore_rebuild_search_index_handler');
+function pcore_rebuild_search_index_handler() {
+	if (!current_user_can('manage_options')) {
+		wp_die(esc_html__('You do not have permission to rebuild the search index.', 'psm-core'));
+	}
+
+	check_admin_referer('pcore_rebuild_search_index');
+
+	$ok = function_exists('philsoc_search_build_index') ? (bool) philsoc_search_build_index() : false;
+	wp_safe_redirect(
+		add_query_arg(
+			[
+				'page'           => 'pcore-dashboard',
+				'search_rebuilt' => $ok ? '1' : '0',
+			],
+			admin_url('admin.php')
+		)
+	);
+	exit;
+}
