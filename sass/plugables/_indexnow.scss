@@ -1,0 +1,90 @@
+// IndexNow Plugin (indexnow-url-submission) dark mode compatibility
+body.toplevel_page_indexnow,
+body.psm-dark.toplevel_page_indexnow {
+	#wpcontent,
+	#wpbody-content,
+	.bwt-indexnow-root,
+	#indexnow-root,
+	[class*="indexnow"] {
+		background-color: var(--psm-bg-panel, #0b101e);
+		color: var(--psm-text, #c9d1d9);
+	}
+
+	// Main content wrapper & white card surfaces (Fluent UI / MS fabric containers)
+	.ms-Fabric,
+	.bwt-card,
+	.card,
+	[class*="Card"],
+	[class*="card"],
+	[class*="Dashboard"],
+	[class*="dashboard"] {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		border-color: var(--psm-border, #232a3a) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	// Headings & labels inside cards
+	h1,
+	h2,
+	h3,
+	h4,
+	label,
+	[class*="title"],
+	[class*="Title"],
+	[class*="header"] {
+		color: var(--psm-text-strong, #f0f4f8);
+	}
+
+	// Links
+	a {
+		color: var(--psm-accent, #5b8cff);
+
+		&:hover,
+		&:focus {
+			color: var(--psm-text-strong, #ffffff);
+		}
+	}
+
+	// URLs submitted table (fix low-contrast date/status cells)
+	table,
+	.ms-DetailsList,
+	.ms-DetailsHeader,
+	.ms-DetailsRow {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+		border-color: var(--psm-border, #232a3a) !important;
+	}
+
+	table th,
+	table td,
+	.ms-DetailsHeader-cell,
+	.ms-DetailsRow-cell {
+		color: var(--psm-text, #c9d1d9) !important;
+		border-color: var(--psm-border, #232a3a) !important;
+	}
+
+	table tbody tr:hover,
+	.ms-DetailsRow:hover {
+		background-color: rgba(255, 255, 255, 0.04) !important;
+	}
+
+	// Buttons
+	.ms-Button--default,
+	button.button {
+		background-color: var(--psm-bg-panel, #182032) !important;
+		border-color: var(--psm-border, #2d3748) !important;
+		color: var(--psm-text-strong, #f0f4f8) !important;
+
+		&:hover {
+			background-color: var(--psm-accent, #5b8cff) !important;
+			border-color: var(--psm-accent, #5b8cff) !important;
+			color: #fff !important;
+		}
+	}
+
+	// Icons (info buttons, overflow menus, refresh icons)
+	.ms-Icon,
+	i[data-icon-name] {
+		color: var(--psm-text, #c9d1d9);
+	}
+}

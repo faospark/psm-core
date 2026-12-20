@@ -36,6 +36,20 @@ function Pcore_admin_menu()
 		'dashicons-schedule',
 		1
 	);
+
+	add_submenu_page(
+		'pcore-dashboard',
+		__('Active Plugins Report', 'psm-core'),
+		__('Plugin Report', 'psm-core'),
+		'manage_options',
+		'pcore-plugin-report',
+		'pcore_plugin_report_page_contents'
+	);
+}
+
+function pcore_plugin_report_page_contents()
+{
+	require_once __DIR__ . '/components-dash/pcore-plugin-report.php';
 }
 
 

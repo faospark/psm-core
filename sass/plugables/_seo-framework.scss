@@ -1,0 +1,85 @@
+// The SEO Framework (autodescription) dark mode compatibility
+.tsf-nav-tab-wrapper {
+	border-bottom: 1px solid var(--psm-border, #272d37) !important;
+	background: transparent !important;
+
+	.tsf-nav-tab-label {
+		background: var(--psm-bg-chrome, #0b0d10) !important;
+		border: 1px solid var(--psm-border, #272d37) !important;
+		border-bottom: none !important;
+		color: var(--psm-text-muted, #8b95a5) !important;
+
+		&:hover,
+		&:focus {
+			background: var(--psm-bg-hover, #252b34) !important;
+			color: var(--psm-text-strong, #f1f5f9) !important;
+		}
+	}
+
+	.tsf-nav-tab-radio:checked + .tsf-nav-tab-label,
+	.tsf-nav-tab-label.tsf-nav-tab-active,
+	.nav-tab-active {
+		background: var(--psm-bg-surface, #181c22) !important;
+		border-color: var(--psm-border, #272d37) !important;
+		border-top: 2px solid var(--psm-accent, #38bdf8) !important;
+		color: var(--psm-text-strong, #f1f5f9) !important;
+	}
+}
+
+.tsf-metabox-tabs-content {
+	background: var(--psm-bg-surface, #181c22);
+	color: var(--psm-text, #cbd5e1);
+}
+
+// Post editor SEO Settings metabox (#tsf-inpost-box)
+#tsf-inpost-box,
+.tsf-flex {
+	background: var(--psm-bg-surface, #181c22) !important;
+	color: var(--psm-text, #cbd5e1) !important;
+
+	.inside,
+	.tsf-flex-inside-wrap,
+	.tsf-flex-setting,
+	.tsf-flex-setting-label,
+	.tsf-flex-setting-input {
+		background-color: var(--psm-bg-surface, #181c22) !important;
+		border-color: var(--psm-border, #272d37) !important;
+		color: var(--psm-text, #cbd5e1) !important;
+	}
+
+	.tsf-flex-setting-label {
+		background-color: var(--psm-bg-chrome, #0b0d10) !important;
+	}
+
+	.tsf-flex-nav-tab-wrapper,
+	.tsf-is-block-editor .tsf-flex-nav-tab-wrapper,
+	.tsf-flex-tabs-content-no-js {
+		background-color: var(--psm-bg-chrome, #0b0d10) !important;
+		border-bottom-color: var(--psm-border, #272d37) !important;
+	}
+
+	.tsf-flex-nav-tab-label {
+		color: var(--psm-text-muted, #8b95a5) !important;
+		border-color: var(--psm-border, #272d37) !important;
+
+		&:hover,
+		&:focus {
+			background-color: var(--psm-bg-hover, #252b34) !important;
+			color: var(--psm-text-strong, #f1f5f9) !important;
+		}
+	}
+
+	.tsf-flex-nav-tab .tsf-flex-nav-tab-radio:checked + .tsf-flex-nav-tab-label,
+	.tsf-flex-nav-tab-radio:checked + .tsf-flex-nav-tab-label,
+	.tsf-flex-nav-tab-label.tsf-flex-nav-tab-active {
+		background-color: var(--psm-bg-surface, #181c22) !important;
+		color: var(--psm-accent, #38bdf8) !important;
+		box-shadow: 0 -2px 0 0 var(--psm-accent, #38bdf8) inset !important;
+	}
+
+	label,
+	.tsf-flex-setting-label-inner-wrap,
+	.tsf-flex-setting-label-item {
+		color: var(--psm-text-strong, #f1f5f9) !important;
+	}
+}

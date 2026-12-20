@@ -60,6 +60,7 @@ $primary_links = array_merge( $primary_links, [
 	[ 'href' => admin_url( 'nav-menus.php' ), 'icon' => 'fa-sort-amount-down', 'label' => __( 'Menus', 'psm-core' ), 'color' => '#e879f9' ],
 	[ 'href' => admin_url( 'widgets.php' ), 'icon' => 'fa-th-list', 'label' => __( 'Widgets', 'psm-core' ), 'color' => '#c084fc' ],
 	[ 'href' => admin_url( 'plugins.php' ), 'icon' => 'fa-plug', 'label' => __( 'Plugins', 'psm-core' ), 'color' => '#fbbf24' ],
+	[ 'href' => admin_url( 'admin.php?page=pcore-plugin-report' ), 'icon' => 'fa-robot', 'label' => __( 'Plugin Report', 'psm-core' ), 'color' => '#38bdf8' ],
 	[ 'href' => admin_url( 'themes.php' ), 'icon' => 'fa-clone', 'label' => __( 'Themes', 'psm-core' ), 'color' => '#fb7185' ],
 	[ 'href' => admin_url( 'users.php' ), 'icon' => 'fa-users', 'label' => __( 'Users', 'psm-core' ), 'color' => '#2dd4bf' ],
 	[ 'href' => admin_url( 'site-health.php' ), 'icon' => 'fa-briefcase-medical', 'label' => __( 'Site Health', 'psm-core' ), 'color' => '#4ade80' ],
