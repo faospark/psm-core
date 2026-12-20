@@ -82,7 +82,8 @@ $redundant_plugins_map = [
 	'psm-dark'         => __( 'Merged into psm-core (dark admin theme, custom login, and Quick Actions dashboard).', 'psm-core' ),
 	'psm-classi-dark'  => __( 'Merged into psm-core (dark admin theme, custom login, and Quick Actions dashboard).', 'psm-core' ),
 	'psm-dark-lgacy'   => __( 'Merged into psm-core (dark admin theme, custom login, and Quick Actions dashboard).', 'psm-core' ),
-	'psm-dash-lgacy'   => __( 'Merged into psm-core (Quick Actions dashboard).', 'psm-core' ),
+	'psm-dash-lgacy'             => __( 'Merged into psm-core (Quick Actions dashboard).', 'psm-core' ),
+	'super-progressive-web-apps' => __( 'Replaced by built-in Progressive Web App module in psm-core (inc/pcore-pwa.php).', 'psm-core' ),
 ];
 
 $redundant_active = [];
@@ -198,10 +199,8 @@ $json_report     = wp_json_encode( $env_summary, JSON_PRETTY_PRINT | JSON_UNESCA
 ?>
 
 <div class="wrap pcore-plugin-report">
-	<div class="container-fluid col-g-fix">
-		<div class="pcore-side-card" style="padding:18px 20px;">
-			<h1 style="margin:0 0 14px;"><?php esc_html_e( 'Active Plugins Report', 'psm-core' ); ?></h1>
-			<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;">
+	<h1 style="margin:0 0 14px;"><?php esc_html_e( 'Active Plugins Report', 'psm-core' ); ?></h1>
+	<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;">
 		<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
 			&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
 		</a>
@@ -405,10 +404,8 @@ $json_report     = wp_json_encode( $env_summary, JSON_PRETTY_PRINT | JSON_UNESCA
 	</section>
 	<?php endif; ?>
 
-	<textarea id="pcoreMarkdownSource" class="screen-reader-text" readonly><?php echo esc_textarea( $markdown_report ); ?></textarea>
-	<textarea id="pcoreJsonSource" class="screen-reader-text" readonly><?php echo esc_textarea( $json_report ); ?></textarea>
-		</div>
-	</div>
+	<textarea id="pcoreMarkdownSource" class="screen-reader-text" readonly hidden><?php echo esc_textarea( $markdown_report ); ?></textarea>
+	<textarea id="pcoreJsonSource" class="screen-reader-text" readonly hidden><?php echo esc_textarea( $json_report ); ?></textarea>
 </div>
 
 <script>

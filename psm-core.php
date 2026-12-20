@@ -42,3 +42,4 @@ require_once PCORE_DIR . '/inc/pdark-notifications.php';
 require_once PCORE_DIR . '/inc/pcore-opcache.php';
 require_once PCORE_DIR . '/inc/components-dash/pcore-icons-showcase.php';
 require_once PCORE_DIR . '/inc/pcore-search-admin.php';
+require_once PCORE_DIR . '/inc/pcore-pwa.php';
