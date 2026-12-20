@@ -4,7 +4,7 @@ Tags: admin, core-functionality, dark-mode, custom-login, dashboard, optimizatio
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 2026.12
+Stable tag: 2026.12.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -18,6 +18,17 @@ What is this Plugin again ?
 This is a core functionality plugin that is needed to maximize the tardigrade theme specifically made for Philsocmicro
 
 == Changelog ==
+= 2026.12.1 =
+* Added instant client-side search filter for Installed Plugins (replaces slow admin-ajax.php search) and unpaginated admin list tables
+* Fixed icon button replacement to handle both `<input>` and `<button>` elements for bulk actions (e.g. Apply)
+* Adjusted `#plugin-information-footer` height and flex alignment so the Install Now button is no longer clipped
+* Updated About page wrappers, dark theme tab navigation colors, and column padding overrides
+
+= 2026.12 =
+* Merged dark admin theme, custom login, and quick-actions dashboard from psm-dark
+* Added Google SMTP configuration via `phpmailer_init` (with Postfix sendmail fallback)
+* Added dark theme support for various WordPress components and plugins
+
 = 2022.02 =
 * Added remove attachments pages 
 

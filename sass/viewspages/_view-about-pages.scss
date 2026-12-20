@@ -42,22 +42,54 @@
 
 	.wp-credits-list {
 		text-align: justify;
-		background: white;
+		background: var(--psm-bg-chrome, #0f1420);
+		border: 1px solid var(--psm-border, #232a3a);
+		color: var(--psm-text, #c9d1d9);
 		padding: 25px;
 	}
 }
 
-.about-php #wpcontent, .credits-php #wpcontent, .freedoms-php #wpcontent, .privacy-php #wpcontent {
+.about-php #wpcontent,
+.credits-php #wpcontent,
+.freedoms-php #wpcontent,
+.privacy-php #wpcontent,
+.contribute-php #wpcontent {
 	background: transparent;
 }
 
-.about__section {
-	background: #0B101E !important;
+.about__container {
+	background: var(--psm-bg-panel, #0b101e);
+	color: var(--psm-text, #c9d1d9);
 
+	h1,
+	h2,
+	h3,
+	h4 {
+		color: var(--psm-text-strong, #f0f4f8);
+	}
+
+	path {
+		fill: white !important;
+	}
+}
+
+.about__section {
+	background: var(--psm-bg-panel, #0b101e) !important;
+	color: var(--psm-text, #c9d1d9);
+	padding: 24px 32px;
+	box-sizing: border-box;
+
+	.column.is-left-padding-zero {
+		padding-left: var(--gap, 2rem);
+	}
+
+	.column.is-right-padding-zero {
+		padding-right: var(--gap, 2rem);
+	}
 }
 
 .about__container .has-subtle-background-color {
-	background-color: #282D3A !important;
+	background-color: var(--psm-bg-chrome, #161c2c) !important;
 }
 
 .about__section.has-1-column {
@@ -68,15 +100,31 @@
 		margin-right: auto;
 		max-width: 36em;
 	}
-
 }
 
-.about__container {
-	path {
-		fill: white !important
-	}
-
-}
 .about__header {
-	filter:invert(1);
+	filter: invert(1);
+}
+
+.about__header-navigation {
+	background: var(--psm-bg-chrome, #111622) !important;
+	border-bottom: 1px solid var(--psm-border, #232a3a) !important;
+
+	.nav-tab {
+		background: transparent !important;
+		border: none !important;
+		color: var(--psm-text, #b0bac9) !important;
+
+		&:hover,
+		&:focus {
+			background: rgba(255, 255, 255, 0.05) !important;
+			color: var(--psm-text-strong, #fff) !important;
+		}
+
+		&.nav-tab-active {
+			background: transparent !important;
+			color: var(--psm-accent, #5b8cff) !important;
+			border-bottom: 3px solid var(--psm-accent, #5b8cff) !important;
+		}
+	}
 }

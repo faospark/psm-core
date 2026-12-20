@@ -203,7 +203,7 @@ function pcore_filter_ui_words($buffer) {
 	$buffer = str_replace('page-title-action">Add User', 'page-title-action pcore-button"> + <span class="screen-reader-text">Add User</span>', $buffer);
 	$buffer = str_replace('page-title-action">Add Link', 'page-title-action pcore-button"> + <span class="screen-reader-text">Add Link</span>', $buffer);
 
-	// Convert circular list-table submit <input> buttons to icon <button>s (any attribute order/spacing)
+	// Convert circular list-table submit <input> or <button> elements to icon <button>s (any attribute order/spacing)
 	$icon_map = [
 		'doaction'          => ['dashicons-yes', 'Apply'],
 		'doaction2'         => ['dashicons-yes', 'Apply'],
@@ -225,6 +225,23 @@ function pcore_filter_ui_words($buffer) {
 			}
 			// Keep type="submit", id, name, class, value, etc. so form handlers still work
 			$attrs = preg_replace('/\btype=["\'][^"\']*["\']/i', 'type="submit"', $attrs);
+			$safe_label = esc_attr($label);
+			return '<button' . $attrs . ' title="' . $safe_label . '" aria-label="' . $safe_label . '"><span class="dashicons ' . $icon . '" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html($label) . '</span></button>';
+		},
+		$buffer
+	);
+
+	$buffer = preg_replace_callback(
+		'/<button\b([^>]*\bid=["\'](doaction|doaction2|post-query-submit|changeit|changeit2|search-submit)["\'][^>]*)>(.*?)<\/button>/is',
+		function ($m) use ($icon_map) {
+			if (strpos($m[3], 'dashicons') !== false) {
+				return $m[0];
+			}
+			$attrs = $m[1];
+			$id    = strtolower($m[2]);
+			[$icon, $fallback] = $icon_map[$id];
+			$text  = trim(wp_strip_all_tags($m[3]));
+			$label = $text !== '' ? $text : $fallback;
 			$safe_label = esc_attr($label);
 			return '<button' . $attrs . ' title="' . $safe_label . '" aria-label="' . $safe_label . '"><span class="dashicons ' . $icon . '" aria-hidden="true"></span><span class="screen-reader-text">' . esc_html($label) . '</span></button>';
 		},

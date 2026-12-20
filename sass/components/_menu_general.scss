@@ -22,7 +22,7 @@
 	}
 }
 
-#wpadminbar .quicklinks .menupop ul li a:hover {
+#wpadminbar .quicklinks .menupop ul:not(#wp-admin-bar-query-monitor-default) li a:hover {
 	background-color: #191919
 }
 
@@ -33,10 +33,10 @@
 	border-radius: 0 !important;
 }
 
-#wpadminbar .ab-top-menu>li.hover>.ab-item,
-#wpadminbar.nojq .quicklinks .ab-top-menu>li>.ab-item:focus,
-#wpadminbar:not(.mobile) .ab-top-menu>li:hover>.ab-item,
-#wpadminbar:not(.mobile) .ab-top-menu>li>.ab-item:focus {
+#wpadminbar .ab-top-menu>li:not(#wp-admin-bar-query-monitor).hover>.ab-item,
+#wpadminbar.nojq .quicklinks .ab-top-menu>li:not(#wp-admin-bar-query-monitor)>.ab-item:focus,
+#wpadminbar:not(.mobile) .ab-top-menu>li:not(#wp-admin-bar-query-monitor):hover>.ab-item,
+#wpadminbar:not(.mobile) .ab-top-menu>li:not(#wp-admin-bar-query-monitor)>.ab-item:focus {
 	background-color: var(--psm-bg-hover);
 	color: var(--psm-accent);
 }
