@@ -61,6 +61,7 @@ $primary_links = array_merge( $primary_links, [
 	[ 'href' => admin_url( 'widgets.php' ), 'icon' => 'fa-th-list', 'label' => __( 'Widgets', 'psm-core' ), 'color' => '#c084fc' ],
 	[ 'href' => admin_url( 'plugins.php' ), 'icon' => 'fa-plug', 'label' => __( 'Plugins', 'psm-core' ), 'color' => '#fbbf24' ],
 	[ 'href' => admin_url( 'admin.php?page=pcore-plugin-report' ), 'icon' => 'fa-robot', 'label' => __( 'Plugin Report', 'psm-core' ), 'color' => '#38bdf8' ],
+	[ 'href' => admin_url( 'admin.php?page=pcore-relative-url-scanner' ), 'icon' => 'fa-link', 'label' => __( 'Relative URLs', 'psm-core' ), 'color' => '#2dd4bf' ],
 	[ 'href' => admin_url( 'themes.php' ), 'icon' => 'fa-clone', 'label' => __( 'Themes', 'psm-core' ), 'color' => '#fb7185' ],
 	[ 'href' => admin_url( 'users.php' ), 'icon' => 'fa-users', 'label' => __( 'Users', 'psm-core' ), 'color' => '#2dd4bf' ],
 	[ 'href' => admin_url( 'site-health.php' ), 'icon' => 'fa-briefcase-medical', 'label' => __( 'Site Health', 'psm-core' ), 'color' => '#4ade80' ],
@@ -82,7 +83,9 @@ if ( defined( 'SIMPLE_LINKS_VERSION' ) ) {
 if ( defined( 'TRIBE_EVENTS_FILE' ) ) {
 	$more_links[] = [ 'href' => admin_url( 'edit.php?post_type=tribe_events' ), 'icon' => 'fa-calendar-alt', 'label' => __( 'Events', 'psm-core' ), 'color' => '#f472b6' ];
 }
-if ( class_exists( 'OPcache_dashboard' ) ) {
+if ( class_exists( 'PSM_OPcache_Dashboard' ) ) {
+	$more_links[] = [ 'href' => admin_url( 'admin.php?page=psm-opcache' ), 'icon' => 'fa-circle-notch', 'label' => __( 'OPcache', 'psm-core' ), 'color' => '#4ade80' ];
+} elseif ( class_exists( 'OPcache_dashboard' ) ) {
 	$more_links[] = [ 'href' => admin_url( 'admin.php?page=opcache' ), 'icon' => 'fa-circle-notch', 'label' => __( 'OPcache', 'psm-core' ), 'color' => '#4ade80' ];
 }
 if ( defined( 'W3TC' ) ) {

@@ -58,7 +58,7 @@
 		}
 
 		function wireNotice(el, moveIntoDrawer) {
-			if (!el || el.nodeType !== 1 || el.id === 'psm-notice-empty') return;
+			if (!el || el.nodeType !== 1 || el.id === 'psm-notice-empty' || el.classList.contains('psm-notice-history')) return;
 			if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') return;
 			if (el.closest('.hide-if-js, .hidden, [hidden], noscript')) return;
 			if (el.style && el.style.display === 'none') return;
@@ -90,8 +90,40 @@
 
 			if (moveIntoDrawer) {
 				drawerBody.insertBefore(el, emptyState);
+				logNotice(el);
 			}
 			showToast(el);
+		}
+
+		function logNotice(el) {
+			var drawer = document.getElementById('psm-notice-drawer');
+			if (!drawer || !drawer.dataset.ajaxUrl || !drawer.dataset.logNonce) return;
+			var text = getNoticeText(el);
+			if (!text) return;
+
+			var type = 'info';
+			if (el.classList.contains('notice-error') || el.classList.contains('error')) {
+				type = 'error';
+			} else if (el.classList.contains('notice-warning')) {
+				type = 'warning';
+			} else if (el.classList.contains('notice-success') || el.classList.contains('updated')) {
+				type = 'success';
+			}
+
+			var body = new URLSearchParams({
+				action: 'psm_log_notification',
+				nonce: drawer.dataset.logNonce,
+				type: type,
+				message: text.slice(0, 300),
+				page: window.location.pathname + window.location.search
+			});
+
+			fetch(drawer.dataset.ajaxUrl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				keepalive: true,
+				body: body
+			}).catch(function () {});
 		}
 
 		function sweep() {

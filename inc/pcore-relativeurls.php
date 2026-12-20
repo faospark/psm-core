@@ -123,3 +123,489 @@ function Pcore_admin_relative() {
 	add_filter('script_loader_src', 'wp_make_link_relative');
 	add_filter('get_site_icon_url', 'wp_make_link_relative');
 }
+
+/**
+ * Relative URL Scanner & Converter (Tools -> Relative URL Scanner)
+ * Scans post_content and post_excerpt for posts and pages, previews matches,
+ * and converts selected items to root-relative URLs.
+ */
+function pcore_relurl_get_domain(): string {
+	$default = (string) parse_url( home_url(), PHP_URL_HOST );
+	$default = preg_replace( '#^www\.#i', '', $default );
+	if ( $default === '' ) {
+		$default = 'psm.org.ph';
+	}
+
+	$saved = get_option( 'pcore_relurl_domain', $default );
+	return pcore_relurl_normalize_domain( is_string( $saved ) ? $saved : $default, $default );
+}
+
+function pcore_relurl_normalize_domain( string $input, string $fallback = 'psm.org.ph' ): string {
+	$domain = trim( $input );
+	$domain = preg_replace( '#^https?://#i', '', $domain );
+	$domain = preg_replace( '#^www\.#i', '', $domain );
+	$domain = explode( '/', $domain )[0];
+	$domain = explode( '?', $domain )[0];
+	$domain = explode( '#', $domain )[0];
+	$domain = strtolower( trim( $domain ) );
+
+	if ( $domain === '' || ! preg_match( '/^[a-z0-9.-]+$/', $domain ) ) {
+		return $fallback;
+	}
+
+	return $domain;
+}
+
+function pcore_relurl_pattern(): string {
+	$quoted = preg_quote( pcore_relurl_get_domain(), '#' );
+	return '#https?://(?:www\.)?' . $quoted . '/(?=[^\s"\'<>\#?,/])#i';
+}
+
+function pcore_relurl_convert_string( string $text, int &$count = 0 ): string {
+	$result = preg_replace( pcore_relurl_pattern(), '/', $text, -1, $count );
+	return is_string( $result ) ? $result : $text;
+}
+
+function pcore_relurl_find_urls( string $text ): array {
+	$matches = [];
+	$quoted  = preg_quote( pcore_relurl_get_domain(), '~' );
+	if ( preg_match_all( '~https?://(?:www\.)?' . $quoted . '/[^\s"\'<>#?,/][^\s"\'<>#,]*~i', $text, $found ) ) {
+		$matches = array_values( array_unique( $found[0] ) );
+	}
+	return $matches;
+}
+
+function pcore_relurl_convert_recursive( $value, int &$count = 0, ?array &$urls = null ) {
+	if ( is_string( $value ) ) {
+		if ( is_array( $urls ) ) {
+			$found = pcore_relurl_find_urls( $value );
+			if ( ! empty( $found ) ) {
+				$urls = array_merge( $urls, $found );
+			}
+		}
+		$c = 0;
+		$converted = pcore_relurl_convert_string( $value, $c );
+		$count += $c;
+		return $converted;
+	}
+
+	if ( is_array( $value ) ) {
+		foreach ( $value as $k => $v ) {
+			$value[ $k ] = pcore_relurl_convert_recursive( $v, $count, $urls );
+		}
+		return $value;
+	}
+
+	return $value;
+}
+
+function pcore_relurl_scan_widgets(): array {
+	global $wpdb;
+
+	$option_names = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name ASC",
+			$wpdb->esc_like( 'widget_' ) . '%'
+		)
+	);
+
+	if ( empty( $option_names ) ) {
+		return [];
+	}
+
+	$results = [];
+	foreach ( $option_names as $option_name ) {
+		$value = get_option( $option_name );
+		if ( empty( $value ) || ( ! is_string( $value ) && ! is_array( $value ) ) ) {
+			continue;
+		}
+
+		$count = 0;
+		$urls  = [];
+		pcore_relurl_convert_recursive( $value, $count, $urls );
+
+		if ( $count === 0 ) {
+			continue;
+		}
+
+		$results[] = [
+			'option_name' => $option_name,
+			'count'       => $count,
+			'urls'        => array_values( array_unique( $urls ) ),
+		];
+	}
+
+	return $results;
+}
+
+function pcore_relurl_scan_posts(): array {
+	global $wpdb;
+
+	$statuses = [ 'publish', 'draft', 'pending', 'private', 'future' ];
+	$status_placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
+
+	$domain = pcore_relurl_get_domain();
+	$like   = '%' . $wpdb->esc_like( $domain ) . '%';
+
+	$sql = $wpdb->prepare(
+		"SELECT ID, post_title, post_type, post_status, post_content, post_excerpt
+		 FROM {$wpdb->posts}
+		 WHERE post_type IN ('post', 'page')
+		   AND post_status IN ($status_placeholders)
+		   AND ( post_content LIKE %s OR post_excerpt LIKE %s )
+		 ORDER BY post_type ASC, ID ASC",
+		array_merge( $statuses, [ $like, $like ] )
+	);
+
+	$rows = $wpdb->get_results( $sql );
+	if ( empty( $rows ) ) {
+		return [];
+	}
+
+	$results = [];
+	foreach ( $rows as $row ) {
+		$content_count = 0;
+		$excerpt_count = 0;
+		pcore_relurl_convert_string( (string) $row->post_content, $content_count );
+		pcore_relurl_convert_string( (string) $row->post_excerpt, $excerpt_count );
+
+		if ( $content_count === 0 && $excerpt_count === 0 ) {
+			continue;
+		}
+
+		$results[] = [
+			'id'            => (int) $row->ID,
+			'title'         => $row->post_title !== '' ? $row->post_title : '(no title)',
+			'type'          => $row->post_type,
+			'status'        => $row->post_status,
+			'content_count' => $content_count,
+			'excerpt_count' => $excerpt_count,
+			'urls'          => array_values(
+				array_unique(
+					array_merge(
+						pcore_relurl_find_urls( (string) $row->post_content ),
+						pcore_relurl_find_urls( (string) $row->post_excerpt )
+					)
+				)
+			),
+		];
+	}
+
+	return $results;
+}
+
+add_action( 'admin_menu', 'pcore_relurl_register_admin_page', 20 );
+function pcore_relurl_register_admin_page(): void {
+	add_submenu_page(
+		'pcore-dashboard',
+		__( 'Relative URL Scanner', 'psm-core' ),
+		__( 'Relative URLs', 'psm-core' ),
+		'manage_options',
+		'pcore-relative-url-scanner',
+		'pcore_relurl_render_admin_page'
+	);
+}
+
+function pcore_relurl_render_admin_page(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You do not have permission to access this page.', 'psm-core' ) );
+	}
+
+	global $wpdb;
+	$notice = '';
+
+	if ( isset( $_POST['pcore_relurl_save_domain'] ) ) {
+		check_admin_referer( 'pcore_relurl_domain_action', 'pcore_relurl_domain_nonce' );
+		$raw_domain = isset( $_POST['pcore_relurl_domain'] ) ? sanitize_text_field( wp_unslash( $_POST['pcore_relurl_domain'] ) ) : '';
+		$normalized = pcore_relurl_normalize_domain( $raw_domain, pcore_relurl_get_domain() );
+		update_option( 'pcore_relurl_domain', $normalized );
+		$notice = sprintf(
+			/* translators: %s: saved domain */
+			esc_html__( 'Target domain updated to %s.', 'psm-core' ),
+			$normalized
+		);
+	}
+
+	if ( isset( $_POST['pcore_relurl_execute'] ) ) {
+		check_admin_referer( 'pcore_relurl_execute_action', 'pcore_relurl_nonce' );
+
+		$raw_ids = isset( $_POST['post_ids'] ) ? (array) wp_unslash( $_POST['post_ids'] ) : [];
+		$post_ids = array_values( array_filter( array_map( 'absint', $raw_ids ) ) );
+
+		$raw_widgets    = isset( $_POST['widget_options'] ) ? (array) wp_unslash( $_POST['widget_options'] ) : [];
+		$widget_options = array_values( array_filter( array_map( 'sanitize_key', $raw_widgets ) ) );
+
+		$updated_posts      = 0;
+		$updated_widgets    = 0;
+		$total_replacements = 0;
+
+		foreach ( $post_ids as $post_id ) {
+			$post = get_post( $post_id );
+			if ( ! $post || ! in_array( $post->post_type, [ 'post', 'page' ], true ) ) {
+				continue;
+			}
+
+			$c_count = 0;
+			$e_count = 0;
+			$new_content = pcore_relurl_convert_string( (string) $post->post_content, $c_count );
+			$new_excerpt = pcore_relurl_convert_string( (string) $post->post_excerpt, $e_count );
+
+			if ( $c_count === 0 && $e_count === 0 ) {
+				continue;
+			}
+
+			$updated = $wpdb->update(
+				$wpdb->posts,
+				[
+					'post_content' => $new_content,
+					'post_excerpt' => $new_excerpt,
+				],
+				[ 'ID' => $post_id ],
+				[ '%s', '%s' ],
+				[ '%d' ]
+			);
+
+			if ( $updated !== false ) {
+				clean_post_cache( $post_id );
+				$updated_posts++;
+				$total_replacements += $c_count + $e_count;
+			}
+		}
+
+		foreach ( $widget_options as $option_name ) {
+			if ( strpos( $option_name, 'widget_' ) !== 0 ) {
+				continue;
+			}
+
+			$value = get_option( $option_name );
+			if ( empty( $value ) || ( ! is_string( $value ) && ! is_array( $value ) ) ) {
+				continue;
+			}
+
+			$w_count   = 0;
+			$new_value = pcore_relurl_convert_recursive( $value, $w_count );
+
+			if ( $w_count === 0 ) {
+				continue;
+			}
+
+			if ( update_option( $option_name, $new_value ) ) {
+				$updated_widgets++;
+				$total_replacements += $w_count;
+			}
+		}
+
+		$notice = sprintf(
+			/* translators: 1: number of updated posts, 2: number of updated widget options, 3: number of replaced URLs */
+			esc_html__( 'Updated %1$d post(s)/page(s) and %2$d widget option(s); converted %3$d URL(s) to relative paths.', 'psm-core' ),
+			$updated_posts,
+			$updated_widgets,
+			$total_replacements
+		);
+	}
+
+	$scanned = true;
+	if ( isset( $_POST['pcore_relurl_scan'] ) ) {
+		check_admin_referer( 'pcore_relurl_scan_action', 'pcore_relurl_scan_nonce' );
+	}
+	$items   = pcore_relurl_scan_posts();
+	$widgets = pcore_relurl_scan_widgets();
+	$target_domain = pcore_relurl_get_domain();
+	?>
+	<div class="wrap">
+		<h1><?php esc_html_e( 'Relative URL Scanner', 'psm-core' ); ?></h1>
+		<p>
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %s: target domain */
+					__( 'Scans post content, excerpt (posts and pages), and widgets containing absolute %s URLs so you can review and convert them to root-relative paths.', 'psm-core' ),
+					$target_domain
+				)
+			);
+			?>
+		</p>
+
+		<?php if ( $notice !== '' ) : ?>
+			<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $notice ); ?></p></div>
+		<?php endif; ?>
+
+		<form method="post" style="margin: 1em 0; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+			<?php wp_nonce_field( 'pcore_relurl_domain_action', 'pcore_relurl_domain_nonce' ); ?>
+			<label for="pcore-relurl-domain"><strong><?php esc_html_e( 'Target domain:', 'psm-core' ); ?></strong></label>
+			<input type="text" id="pcore-relurl-domain" name="pcore_relurl_domain" value="<?php echo esc_attr( $target_domain ); ?>" placeholder="psm.org.ph" class="regular-text" style="max-width:260px;" />
+			<button type="submit" name="pcore_relurl_save_domain" class="button">
+				<?php esc_html_e( 'Save Domain', 'psm-core' ); ?>
+			</button>
+		</form>
+
+		<form method="post" style="margin: 1em 0;">
+			<?php wp_nonce_field( 'pcore_relurl_scan_action', 'pcore_relurl_scan_nonce' ); ?>
+			<button type="submit" name="pcore_relurl_scan" class="button button-primary">
+				<?php esc_html_e( 'Re-analyze Posts, Pages & Widgets', 'psm-core' ); ?>
+			</button>
+		</form>
+
+		<?php if ( $scanned ) : ?>
+			<?php if ( empty( $items ) && empty( $widgets ) ) : ?>
+				<div class="pcore-relurl-empty" style="margin: 1em 0; padding: 12px 16px; background: rgba(56, 189, 248, 0.08); border-left: 3px solid #38bdf8; border-radius: 4px;">
+					<p style="margin: 0;">
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %s: target domain */
+								__( 'No absolute %s URLs found in post content, excerpt, or widgets.', 'psm-core' ),
+								$target_domain
+							)
+						);
+						?>
+					</p>
+				</div>
+			<?php else : ?>
+				<form method="post">
+					<?php wp_nonce_field( 'pcore_relurl_execute_action', 'pcore_relurl_nonce' ); ?>
+					<?php if ( ! empty( $items ) ) : ?>
+					<h2><?php esc_html_e( 'Posts & Pages', 'psm-core' ); ?></h2>
+					<p>
+						<strong>
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %d: number of matching posts/pages */
+									__( 'Found %d post(s)/page(s) with absolute psm.org.ph URLs.', 'psm-core' ),
+									count( $items )
+								)
+							);
+							?>
+						</strong>
+					</p>
+					<table class="widefat striped">
+						<thead>
+							<tr>
+								<td class="manage-column column-cb check-column">
+									<input type="checkbox" id="pcore-relurl-select-all" checked />
+								</td>
+								<th><?php esc_html_e( 'ID', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Title', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Type', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Status', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Content', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Excerpt', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Matched URLs', 'psm-core' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $items as $item ) : ?>
+								<tr>
+									<th scope="row" class="check-column">
+										<input type="checkbox" name="post_ids[]" value="<?php echo esc_attr( (string) $item['id'] ); ?>" checked />
+									</th>
+									<td><?php echo esc_html( (string) $item['id'] ); ?></td>
+									<td>
+										<a href="<?php echo esc_url( get_edit_post_link( $item['id'] ) ?? '' ); ?>" target="_blank" rel="noopener noreferrer">
+											<?php echo esc_html( $item['title'] ); ?>
+										</a>
+									</td>
+									<td><?php echo esc_html( $item['type'] ); ?></td>
+									<td><?php echo esc_html( $item['status'] ); ?></td>
+									<td><?php echo esc_html( (string) $item['content_count'] ); ?></td>
+									<td><?php echo esc_html( (string) $item['excerpt_count'] ); ?></td>
+									<td>
+										<ul style="margin: 0;">
+											<?php foreach ( array_slice( $item['urls'], 0, 5 ) as $url ) : ?>
+												<li><code><?php echo esc_html( $url ); ?></code> &rarr; <code><?php echo esc_html( pcore_relurl_convert_string( $url ) ); ?></code></li>
+											<?php endforeach; ?>
+											<?php if ( count( $item['urls'] ) > 5 ) : ?>
+												<li><em><?php echo esc_html( sprintf( __( '…and %d more', 'psm-core' ), count( $item['urls'] ) - 5 ) ); ?></em></li>
+											<?php endif; ?>
+										</ul>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+					<?php endif; ?>
+
+					<?php if ( ! empty( $widgets ) ) : ?>
+					<h2 style="margin-top: 1.5em;"><?php esc_html_e( 'Widgets', 'psm-core' ); ?></h2>
+					<p>
+						<strong>
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %d: number of matching widget options */
+									__( 'Found %d widget option(s) with absolute psm.org.ph URLs.', 'psm-core' ),
+									count( $widgets )
+								)
+							);
+							?>
+						</strong>
+					</p>
+					<table class="widefat striped">
+						<thead>
+							<tr>
+								<td class="manage-column column-cb check-column">
+									<input type="checkbox" id="pcore-relurl-select-all-widgets" checked />
+								</td>
+								<th><?php esc_html_e( 'Option Name', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Matches', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Matched URLs', 'psm-core' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $widgets as $widget ) : ?>
+								<tr>
+									<th scope="row" class="check-column">
+										<input type="checkbox" name="widget_options[]" value="<?php echo esc_attr( $widget['option_name'] ); ?>" checked />
+									</th>
+									<td><code><?php echo esc_html( $widget['option_name'] ); ?></code></td>
+									<td><?php echo esc_html( (string) $widget['count'] ); ?></td>
+									<td>
+										<ul style="margin: 0;">
+											<?php foreach ( array_slice( $widget['urls'], 0, 5 ) as $url ) : ?>
+												<li><code><?php echo esc_html( $url ); ?></code> &rarr; <code><?php echo esc_html( pcore_relurl_convert_string( $url ) ); ?></code></li>
+											<?php endforeach; ?>
+											<?php if ( count( $widget['urls'] ) > 5 ) : ?>
+												<li><em><?php echo esc_html( sprintf( __( '…and %d more', 'psm-core' ), count( $widget['urls'] ) - 5 ) ); ?></em></li>
+											<?php endif; ?>
+										</ul>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+					<?php endif; ?>
+
+					<p style="margin-top: 1em;">
+						<button type="submit" name="pcore_relurl_execute" class="button button-primary">
+							<?php esc_html_e( 'Convert Selected to Relative URLs', 'psm-core' ); ?>
+						</button>
+					</p>
+				</form>
+				<script>
+					(function () {
+						var selectAll = document.getElementById('pcore-relurl-select-all');
+						if (selectAll) {
+							selectAll.addEventListener('change', function () {
+								var boxes = document.querySelectorAll('input[name="post_ids[]"]');
+								for (var i = 0; i < boxes.length; i++) {
+									boxes[i].checked = selectAll.checked;
+								}
+							});
+						}
+						var selectAllWidgets = document.getElementById('pcore-relurl-select-all-widgets');
+						if (selectAllWidgets) {
+							selectAllWidgets.addEventListener('change', function () {
+								var boxes = document.querySelectorAll('input[name="widget_options[]"]');
+								for (var i = 0; i < boxes.length; i++) {
+									boxes[i].checked = selectAllWidgets.checked;
+								}
+							});
+						}
+					})();
+				</script>
+			<?php endif; ?>
+		<?php endif; ?>
+	</div>
+	<?php
+}

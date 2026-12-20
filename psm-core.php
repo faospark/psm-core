@@ -4,7 +4,7 @@
  * Plugin Name: PSM Core
  * Plugin URI: https://www.psm.org.ph
  * Description: Core functionality, optimizations, dark admin theme, custom login, and quick-actions dashboard for WordPress.
- * Version: 2026.12.2
+ * Version: 2026.12.3
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: Kenneth Guinto (faospark)
@@ -39,3 +39,4 @@ require_once PCORE_DIR . '/inc/pdark-setup-logic.php';
 require_once PCORE_DIR . '/inc/pdark-custom-login.php';
 require_once PCORE_DIR . '/inc/pdark-dashboard.php';
 require_once PCORE_DIR . '/inc/pdark-notifications.php';
+require_once PCORE_DIR . '/inc/pcore-opcache.php';

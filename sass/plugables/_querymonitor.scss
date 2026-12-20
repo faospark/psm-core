@@ -1,4 +1,4 @@
- /*
+ d/*
 Copyright 2009-2017 John Blackbourn
 
 This program is free software; you can redistribute it and/or modify
@@ -203,9 +203,7 @@ li#wp-admin-bar-query-monitor{
 	bottom: 0;
 	left: 0;
 	right: 0;
-	height: 0;
 	z-index: 99990;
-	transform: translateZ(0);
 }
 
 @media screen and (min-width: 782px) {

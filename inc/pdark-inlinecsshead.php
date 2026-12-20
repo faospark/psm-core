@@ -72,3 +72,48 @@ function Dcore_inline_iconoveride() {
 #toplevel_page_sucuriscan img { display: none !important; }
 </style>';
 }
+
+/**
+ * Align Query Monitor 4.x open Shadow DOM panel flush with the 200px psm-core sidebar
+ * without setting transform on #query-monitor-container (which breaks QM's open/close).
+ */
+add_action( 'admin_footer', 'pcore_align_query_monitor_shadow_dom', 9999 );
+function pcore_align_query_monitor_shadow_dom(): void {
+	if ( ! class_exists( 'QueryMonitor' ) ) {
+		return;
+	}
+	?>
+	<script>
+		(function () {
+			function inject(host) {
+				if (!host || !host.shadowRoot || host.shadowRoot.getElementById('psm-qm-align')) {
+					return !! (host && host.shadowRoot);
+				}
+				var style = document.createElement('style');
+				style.id = 'psm-qm-align';
+				style.textContent = '@media screen and (min-width: 782px) { #query-monitor-main:not(.qm-show-right).wp-admin { left: unset; width: calc(100% - 200px) !important; } }';
+				host.shadowRoot.appendChild(style);
+				return true;
+			}
+
+			function run() {
+				var host = document.getElementById('query-monitor-container');
+				if (inject(host)) return;
+				var tries = 0;
+				var timer = setInterval(function () {
+					host = document.getElementById('query-monitor-container');
+					if (inject(host) || ++tries >= 40) {
+						clearInterval(timer);
+					}
+				}, 100);
+			}
+
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', run, { once: true });
+			} else {
+				run();
+			}
+		})();
+	</script>
+	<?php
+}
