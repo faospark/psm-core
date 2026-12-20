@@ -173,10 +173,10 @@ $markdown_report = implode( "\n", $md_lines ) . "\n";
 $json_report     = wp_json_encode( $env_summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 ?>
 
-<div class="Pcore-title"><?php esc_html_e( 'Active Plugins Report', 'psm-core' ); ?></div>
 <div class="wrap pcore-plugin-report">
 	<div class="container-fluid col-g-fix">
 		<div class="pcore-side-card" style="padding:18px 20px;">
+			<h1 style="margin:0 0 14px;"><?php esc_html_e( 'Active Plugins Report', 'psm-core' ); ?></h1>
 			<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;">
 		<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
 			&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
