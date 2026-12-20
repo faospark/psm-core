@@ -251,3 +251,106 @@ function pcore_filter_ui_words($buffer) {
 	$buffer = str_replace('</a> |</li>', '</a></li>', $buffer);
 	return $buffer;
 }
+
+/**
+ * Classic Widgets (replaces Classic Widgets plugin)
+ */
+add_filter('use_widgets_block_editor', '__return_false');
+
+/**
+ * Disable Gutenberg Block Editor globally (replaces Disable Gutenberg plugin)
+ */
+add_filter('use_block_editor_for_post', '__return_false', 10);
+add_filter('use_block_editor_for_post_type', '__return_false', 10);
+add_action('wp_enqueue_scripts', 'pcore_disable_gutenberg_styles', 100);
+function pcore_disable_gutenberg_styles() {
+	wp_dequeue_style('wp-block-library');
+	wp_dequeue_style('wp-block-library-theme');
+	wp_dequeue_style('classic-theme-styles');
+}
+
+/**
+ * Duplicate Post / Page / CPT (replaces Duplicate Page plugin)
+ */
+add_filter('post_row_actions', 'pcore_duplicate_post_link', 10, 2);
+add_filter('page_row_actions', 'pcore_duplicate_post_link', 10, 2);
+function pcore_duplicate_post_link($actions, $post) {
+	if (!current_user_can('edit_posts') || !current_user_can('edit_post', $post->ID)) {
+		return $actions;
+	}
+	$url = wp_nonce_url(
+		add_query_arg(
+			[
+				'action' => 'pcore_duplicate_post',
+				'post'   => $post->ID,
+			],
+			admin_url('admin.php')
+		),
+		'pcore_duplicate_post_' . $post->ID
+	);
+	$actions['pcore_duplicate'] = '<a href="' . esc_url($url) . '" title="' . esc_attr__('Duplicate this item', 'psm-core') . '">' . esc_html__('Duplicate', 'psm-core') . '</a>';
+	return $actions;
+}
+
+add_action('admin_action_pcore_duplicate_post', 'pcore_duplicate_post_handler');
+function pcore_duplicate_post_handler() {
+	$post_id = isset($_GET['post']) ? absint($_GET['post']) : 0;
+	if (!$post_id) {
+		wp_die(esc_html__('No post to duplicate has been supplied.', 'psm-core'));
+	}
+
+	check_admin_referer('pcore_duplicate_post_' . $post_id);
+
+	if (!current_user_can('edit_post', $post_id)) {
+		wp_die(esc_html__('You do not have permission to duplicate this item.', 'psm-core'));
+	}
+
+	$post = get_post($post_id);
+	if (!$post) {
+		wp_die(esc_html__('Post not found.', 'psm-core'));
+	}
+
+	$current_user = wp_get_current_user();
+	$new_post_id  = wp_insert_post([
+		'comment_status' => $post->comment_status,
+		'ping_status'    => $post->ping_status,
+		'post_author'    => $current_user->ID,
+		'post_content'   => $post->post_content,
+		'post_excerpt'   => $post->post_excerpt,
+		'post_name'      => $post->post_name,
+		'post_parent'    => $post->post_parent,
+		'post_password'  => $post->post_password,
+		'post_status'    => 'draft',
+		'post_title'     => $post->post_title . ' (Copy)',
+		'post_type'      => $post->post_type,
+		'to_ping'        => $post->to_ping,
+		'menu_order'     => $post->menu_order,
+	]);
+
+	if (is_wp_error($new_post_id) || !$new_post_id) {
+		wp_die(esc_html__('Failed to duplicate post.', 'psm-core'));
+	}
+
+	// Copy taxonomies
+	$taxonomies = get_object_taxonomies($post->post_type);
+	foreach ($taxonomies as $taxonomy) {
+		$terms = wp_get_object_terms($post_id, $taxonomy, ['fields' => 'slugs']);
+		if (!is_wp_error($terms)) {
+			wp_set_object_terms($new_post_id, $terms, $taxonomy, false);
+		}
+	}
+
+	// Copy post meta
+	$post_meta = get_post_meta($post_id);
+	foreach ($post_meta as $meta_key => $meta_values) {
+		if (in_array($meta_key, ['_edit_lock', '_edit_last'], true)) {
+			continue;
+		}
+		foreach ($meta_values as $meta_value) {
+			add_post_meta($new_post_id, $meta_key, maybe_unserialize($meta_value));
+		}
+	}
+
+	wp_safe_redirect(admin_url('post.php?action=edit&post=' . $new_post_id));
+	exit;
+}

@@ -91,7 +91,41 @@ function Pcore_head_cleanup()
 	add_filter('use_default_gallery_style', '__return_false');
 	add_filter('emoji_svg_url', '__return_false');
 	add_filter('show_recent_comments_widget_style', '__return_false');
+
+	// Finish disabling Emojis (TinyMCE)
+	add_filter('tiny_mce_plugins', 'pcore_disable_emojis_tinymce');
+
+	// Finish disabling Embeds
+	remove_action('rest_api_init', 'wp_oembed_register_route');
+	add_filter('embed_oembed_discover', '__return_false');
+	remove_filter('oembed_dataparse', 'wp_filter_oembed_result', 10);
+	add_filter('tiny_mce_plugins', 'pcore_disable_embeds_tinymce');
+	add_filter('rewrite_rules_array', 'pcore_disable_embeds_rewrites');
 }
+
+function pcore_disable_emojis_tinymce($plugins)
+{
+	return is_array($plugins) ? array_diff($plugins, ['wpemoji']) : [];
+}
+
+function pcore_disable_embeds_tinymce($plugins)
+{
+	return is_array($plugins) ? array_diff($plugins, ['wpembed']) : [];
+}
+
+function pcore_disable_embeds_rewrites($rules)
+{
+	foreach ($rules as $rule => $rewrite) {
+		if (false !== strpos($rewrite, 'embed=true')) {
+			unset($rules[$rule]);
+		}
+	}
+	return $rules;
+}
+
+add_action('wp_footer', function () {
+	wp_deregister_script('wp-embed');
+});
 
 
 /**

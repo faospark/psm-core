@@ -102,3 +102,44 @@ function strike_if_past_date_shortcode($atts) {
 	}
 }
 add_shortcode('strike', 'strike_if_past_date_shortcode');
+
+/**
+ * List Pages / Sibling Pages / Child Pages shortcodes
+ * (replaces List Pages Shortcode plugin)
+ */
+add_shortcode('list-pages', 'pcore_list_pages_shortcode');
+add_shortcode('sibling-pages', 'pcore_sibling_pages_shortcode');
+add_shortcode('child-pages', 'pcore_child_pages_shortcode');
+
+function pcore_list_pages_shortcode($atts = []) {
+	$atts = is_array($atts) ? $atts : [];
+	$atts['echo'] = 0;
+	if (!isset($atts['title_li'])) {
+		$atts['title_li'] = '';
+	}
+	$list = wp_list_pages($atts);
+	if (!$list) {
+		return '';
+	}
+	return '<ul class="list-pages-shortcode">' . $list . '</ul>';
+}
+
+function pcore_sibling_pages_shortcode($atts = []) {
+	global $post;
+	if (!$post) {
+		return '';
+	}
+	$atts = is_array($atts) ? $atts : [];
+	$atts['child_of'] = $post->post_parent;
+	return pcore_list_pages_shortcode($atts);
+}
+
+function pcore_child_pages_shortcode($atts = []) {
+	global $post;
+	if (!$post) {
+		return '';
+	}
+	$atts = is_array($atts) ? $atts : [];
+	$atts['child_of'] = $post->ID;
+	return pcore_list_pages_shortcode($atts);
+}

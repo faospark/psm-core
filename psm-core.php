@@ -32,6 +32,7 @@ require_once PCORE_DIR . '/inc/pcore-shortcodes.php';
 require_once PCORE_DIR . '/inc/pcore-plugin-helpers.php';
 require_once PCORE_DIR . '/inc/pcore-instant-filter.php';
 require_once PCORE_DIR . '/inc/pcore-widget-conditions.php';
+require_once PCORE_DIR . '/inc/pcore-disable-comments.php';
 // Dark admin theme, login page, and Quick Actions dashboard (merged from psm-dark)
 require_once PCORE_DIR . '/inc/pdark-inlinecsshead.php';
 require_once PCORE_DIR . '/inc/pdark-setup-logic.php';
