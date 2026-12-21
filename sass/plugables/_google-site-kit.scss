@@ -1,4 +1,4 @@
-o// Google Site Kit plugin dark mode compatibility (PSM Dark tokens)
+// Google Site Kit plugin dark mode compatibility (PSM Dark tokens)
 .googlesitekit-plugin {
 	background-color: var(--psm-bg-panel, #0b101e) !important;
 	color: var(--psm-text, #c9d1d9) !important;
@@ -9,6 +9,66 @@ o// Google Site Kit plugin dark mode compatibility (PSM Dark tokens)
 	.googlesitekit-setup__footer {
 		background-color: var(--psm-bg-panel, #0b101e) !important;
 		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	// Make "Site Kit" wordmark readable on dark header (uses fill="currentColor")
+	.googlesitekit-logo,
+	.googlesitekit-logo__logo-sitekit,
+	.googlesitekit-header__logo-link {
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	// Header URL Search & Add features buttons
+	.googlesitekit-entity-search .mdc-button,
+	.googlesitekit-add-features-button {
+		background-color: var(--psm-bg-panel, #182032) !important;
+		border-color: var(--psm-border, #2d3748) !important;
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	// Overlay discovery card / popover ("Unlock more Site Kit features")
+	.googlesitekit-overlay-card,
+	.googlesitekit-overlay-card__body,
+	.googlesitekit-overlay-card__actions,
+	.googlesitekit-feature-discovery-callout {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	.googlesitekit-overlay-card__title {
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	.googlesitekit-overlay-card__description {
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	// Error metric tiles (.googlesitekit-cta--error inside --error tile)
+	.googlesitekit-cta--error,
+	.googlesitekit-cta--error .googlesitekit-cta__header,
+	.googlesitekit-cta--error .googlesitekit-cta__body {
+		background-color: var(--psm-bg-panel, #182032) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	.googlesitekit-cta__header_text,
+	.googlesitekit-cta__title {
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	// Traffic overview figure & panel
+	.googlesitekit-traffic-overview__panel,
+	.googlesitekit-traffic-overview__total-visitors-figure span,
+	.googlesitekit-traffic-overview__total-visitors-title,
+	.googlesitekit-traffic-overview__breakdown-heading,
+	.googlesitekit-traffic-overview__breakdown-column-heading,
+	.googlesitekit-traffic-overview__breakdown-row-label,
+	.googlesitekit-traffic-overview__breakdown-row-percentage {
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	.googlesitekit-traffic-overview__panel {
+		background-color: var(--psm-bg-chrome, #111622) !important;
 	}
 
 	// Make "Site Kit" wordmark readable on dark header while keeping the G icon colors

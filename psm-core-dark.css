@@ -8424,199 +8424,245 @@ body.settings_page_cloudflare .Select-option.is-focused,
   background: var(--psm-text-strong, #f0f4f8);
 }
 
-o .googlesitekit-plugin {
+.googlesitekit-plugin {
   background-color: var(--psm-bg-panel, #0b101e) !important;
   color: var(--psm-text, #c9d1d9) !important;
 }
-o .googlesitekit-plugin .googlesitekit-splash,
-o .googlesitekit-plugin .googlesitekit-setup,
-o .googlesitekit-plugin .googlesitekit-setup__wrapper,
-o .googlesitekit-plugin .googlesitekit-setup__footer {
+.googlesitekit-plugin .googlesitekit-splash,
+.googlesitekit-plugin .googlesitekit-setup,
+.googlesitekit-plugin .googlesitekit-setup__wrapper,
+.googlesitekit-plugin .googlesitekit-setup__footer {
   background-color: var(--psm-bg-panel, #0b101e) !important;
   color: var(--psm-text, #c9d1d9) !important;
 }
-o .googlesitekit-plugin .googlesitekit-logo__logo-g + svg,
-o .googlesitekit-plugin .googlesitekit-logo svg path[fill="#5F6368"],
-o .googlesitekit-plugin .googlesitekit-logo svg path[fill="#5f6368"],
-o .googlesitekit-plugin .googlesitekit-logo svg path[fill="#3C4043"],
-o .googlesitekit-plugin .googlesitekit-logo svg path[fill="#3c4043"],
-o .googlesitekit-plugin .googlesitekit-logo svg path[fill="#161B18"],
-o .googlesitekit-plugin .googlesitekit-logo svg path[fill="#161b18"] {
+.googlesitekit-plugin .googlesitekit-logo,
+.googlesitekit-plugin .googlesitekit-logo__logo-sitekit,
+.googlesitekit-plugin .googlesitekit-header__logo-link {
+  color: var(--psm-text-strong, #f0f4f8) !important;
+}
+.googlesitekit-plugin .googlesitekit-entity-search .mdc-button,
+.googlesitekit-plugin .googlesitekit-add-features-button {
+  background-color: var(--psm-bg-panel, #182032) !important;
+  border-color: var(--psm-border, #2d3748) !important;
+  color: var(--psm-text-strong, #f0f4f8) !important;
+}
+.googlesitekit-plugin .googlesitekit-overlay-card,
+.googlesitekit-plugin .googlesitekit-overlay-card__body,
+.googlesitekit-plugin .googlesitekit-overlay-card__actions,
+.googlesitekit-plugin .googlesitekit-feature-discovery-callout {
+  background-color: var(--psm-bg-chrome, #111622) !important;
+  color: var(--psm-text, #c9d1d9) !important;
+}
+.googlesitekit-plugin .googlesitekit-overlay-card__title {
+  color: var(--psm-text-strong, #f0f4f8) !important;
+}
+.googlesitekit-plugin .googlesitekit-overlay-card__description {
+  color: var(--psm-text, #c9d1d9) !important;
+}
+.googlesitekit-plugin .googlesitekit-cta--error,
+.googlesitekit-plugin .googlesitekit-cta--error .googlesitekit-cta__header,
+.googlesitekit-plugin .googlesitekit-cta--error .googlesitekit-cta__body {
+  background-color: var(--psm-bg-panel, #182032) !important;
+  color: var(--psm-text, #c9d1d9) !important;
+}
+.googlesitekit-plugin .googlesitekit-cta__header_text,
+.googlesitekit-plugin .googlesitekit-cta__title {
+  color: var(--psm-text-strong, #f0f4f8) !important;
+}
+.googlesitekit-plugin .googlesitekit-traffic-overview__panel,
+.googlesitekit-plugin .googlesitekit-traffic-overview__total-visitors-figure span,
+.googlesitekit-plugin .googlesitekit-traffic-overview__total-visitors-title,
+.googlesitekit-plugin .googlesitekit-traffic-overview__breakdown-heading,
+.googlesitekit-plugin .googlesitekit-traffic-overview__breakdown-column-heading,
+.googlesitekit-plugin .googlesitekit-traffic-overview__breakdown-row-label,
+.googlesitekit-plugin .googlesitekit-traffic-overview__breakdown-row-percentage {
+  color: var(--psm-text-strong, #f0f4f8) !important;
+}
+.googlesitekit-plugin .googlesitekit-traffic-overview__panel {
+  background-color: var(--psm-bg-chrome, #111622) !important;
+}
+.googlesitekit-plugin .googlesitekit-logo__logo-g + svg,
+.googlesitekit-plugin .googlesitekit-logo svg path[fill="#5F6368"],
+.googlesitekit-plugin .googlesitekit-logo svg path[fill="#5f6368"],
+.googlesitekit-plugin .googlesitekit-logo svg path[fill="#3C4043"],
+.googlesitekit-plugin .googlesitekit-logo svg path[fill="#3c4043"],
+.googlesitekit-plugin .googlesitekit-logo svg path[fill="#161B18"],
+.googlesitekit-plugin .googlesitekit-logo svg path[fill="#161b18"] {
   fill: var(--psm-text-strong, #f0f4f8) !important;
 }
-o .googlesitekit-plugin .mdc-layout-grid__inner,
-o .googlesitekit-plugin .googlesitekit-header,
-o .googlesitekit-plugin .googlesitekit-widget,
-o .googlesitekit-plugin .googlesitekit-widget-area,
-o .googlesitekit-plugin .googlesitekit-settings-module,
-o .googlesitekit-plugin .googlesitekit-setup-module,
-o .googlesitekit-plugin .googlesitekit-card,
-o .googlesitekit-plugin .googlesitekit-table,
-o .googlesitekit-plugin .googlesitekit-wp-dashboard-stats,
-o .googlesitekit-plugin .googlesitekit-dashboard-sharing-settings,
-o .googlesitekit-plugin .googlesitekit-subheader,
-o .googlesitekit-plugin .googlesitekit-page-header,
-o .googlesitekit-plugin .googlesitekit-entity-header,
-o .googlesitekit-plugin .googlesitekit-module-page,
-o .googlesitekit-plugin .googlesitekit-publisher-wins,
-o .googlesitekit-plugin .mdc-card,
-o .googlesitekit-plugin .mdc-dialog__surface,
-o .googlesitekit-plugin .mdc-menu-surface,
-o .googlesitekit-plugin .mdc-data-table,
-o .googlesitekit-plugin .mdc-data-table__header-cell,
-o .googlesitekit-plugin .mdc-data-table__cell,
-o .googlesitekit-plugin .mdc-tab-bar,
-o .googlesitekit-plugin .mdc-select__anchor,
-o .googlesitekit-plugin .mdc-text-field--outlined,
-o .googlesitekit-plugin .mdc-text-field--filled {
+.googlesitekit-plugin .mdc-layout-grid__inner,
+.googlesitekit-plugin .googlesitekit-header,
+.googlesitekit-plugin .googlesitekit-widget,
+.googlesitekit-plugin .googlesitekit-widget-area,
+.googlesitekit-plugin .googlesitekit-settings-module,
+.googlesitekit-plugin .googlesitekit-setup-module,
+.googlesitekit-plugin .googlesitekit-card,
+.googlesitekit-plugin .googlesitekit-table,
+.googlesitekit-plugin .googlesitekit-wp-dashboard-stats,
+.googlesitekit-plugin .googlesitekit-dashboard-sharing-settings,
+.googlesitekit-plugin .googlesitekit-subheader,
+.googlesitekit-plugin .googlesitekit-page-header,
+.googlesitekit-plugin .googlesitekit-entity-header,
+.googlesitekit-plugin .googlesitekit-module-page,
+.googlesitekit-plugin .googlesitekit-publisher-wins,
+.googlesitekit-plugin .mdc-card,
+.googlesitekit-plugin .mdc-dialog__surface,
+.googlesitekit-plugin .mdc-menu-surface,
+.googlesitekit-plugin .mdc-data-table,
+.googlesitekit-plugin .mdc-data-table__header-cell,
+.googlesitekit-plugin .mdc-data-table__cell,
+.googlesitekit-plugin .mdc-tab-bar,
+.googlesitekit-plugin .mdc-select__anchor,
+.googlesitekit-plugin .mdc-text-field--outlined,
+.googlesitekit-plugin .mdc-text-field--filled {
   background-color: var(--psm-bg-chrome, #111622) !important;
   border-color: var(--psm-border, #232a3a) !important;
   color: var(--psm-text, #c9d1d9) !important;
 }
-o .googlesitekit-plugin h1,
-o .googlesitekit-plugin h2,
-o .googlesitekit-plugin h3,
-o .googlesitekit-plugin h4,
-o .googlesitekit-plugin h5,
-o .googlesitekit-plugin h6,
-o .googlesitekit-plugin .googlesitekit-heading-1,
-o .googlesitekit-plugin .googlesitekit-heading-2,
-o .googlesitekit-plugin .googlesitekit-heading-3,
-o .googlesitekit-plugin .googlesitekit-heading-4,
-o .googlesitekit-plugin .googlesitekit-widget__header-title,
-o .googlesitekit-plugin .googlesitekit-data-block__datapoint,
-o .googlesitekit-plugin .googlesitekit-data-block__title,
-o .googlesitekit-plugin .mdc-tab__text-label,
-o .googlesitekit-plugin .mdc-list-item__text,
-o .googlesitekit-plugin .mdc-dialog__title {
+.googlesitekit-plugin h1,
+.googlesitekit-plugin h2,
+.googlesitekit-plugin h3,
+.googlesitekit-plugin h4,
+.googlesitekit-plugin h5,
+.googlesitekit-plugin h6,
+.googlesitekit-plugin .googlesitekit-heading-1,
+.googlesitekit-plugin .googlesitekit-heading-2,
+.googlesitekit-plugin .googlesitekit-heading-3,
+.googlesitekit-plugin .googlesitekit-heading-4,
+.googlesitekit-plugin .googlesitekit-widget__header-title,
+.googlesitekit-plugin .googlesitekit-data-block__datapoint,
+.googlesitekit-plugin .googlesitekit-data-block__title,
+.googlesitekit-plugin .mdc-tab__text-label,
+.googlesitekit-plugin .mdc-list-item__text,
+.googlesitekit-plugin .mdc-dialog__title {
   color: var(--psm-text-strong, #f0f4f8) !important;
 }
-o .googlesitekit-plugin p,
-o .googlesitekit-plugin .googlesitekit-data-block__subtext,
-o .googlesitekit-plugin .googlesitekit-table__body-row,
-o .googlesitekit-plugin .mdc-dialog__content,
-o .googlesitekit-plugin .mdc-dialog__content p,
-o .googlesitekit-plugin .mdc-dialog__content span,
-o .googlesitekit-plugin .mdc-dialog__content li,
-o .googlesitekit-plugin .mdc-typography--body1,
-o .googlesitekit-plugin .mdc-typography--body2,
-o .googlesitekit-plugin .mdc-typography--caption {
+.googlesitekit-plugin p,
+.googlesitekit-plugin .googlesitekit-data-block__subtext,
+.googlesitekit-plugin .googlesitekit-table__body-row,
+.googlesitekit-plugin .mdc-dialog__content,
+.googlesitekit-plugin .mdc-dialog__content p,
+.googlesitekit-plugin .mdc-dialog__content span,
+.googlesitekit-plugin .mdc-dialog__content li,
+.googlesitekit-plugin .mdc-typography--body1,
+.googlesitekit-plugin .mdc-typography--body2,
+.googlesitekit-plugin .mdc-typography--caption {
   color: var(--psm-text, #c9d1d9) !important;
 }
-o .googlesitekit-plugin .mdc-dialog__surface {
+.googlesitekit-plugin .mdc-dialog__surface {
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55) !important;
 }
-o .googlesitekit-plugin .mdc-button--raised.mdc-button--danger,
-o .googlesitekit-plugin .mdc-button--danger {
+.googlesitekit-plugin .mdc-button--raised.mdc-button--danger,
+.googlesitekit-plugin .mdc-button--danger {
   background-color: #be123c !important;
   color: #fff !important;
 }
-o .googlesitekit-plugin .googlesitekit-navigation,
-o .googlesitekit-plugin .googlesitekit-chip-tab-group,
-o .googlesitekit-plugin .googlesitekit-chip-tab-group__tab-items,
-o .googlesitekit-plugin .googlesitekit-chip-tab-group__tab-items-row,
-o .googlesitekit-plugin .mdc-chip-set {
+.googlesitekit-plugin .googlesitekit-navigation,
+.googlesitekit-plugin .googlesitekit-chip-tab-group,
+.googlesitekit-plugin .googlesitekit-chip-tab-group__tab-items,
+.googlesitekit-plugin .googlesitekit-chip-tab-group__tab-items-row,
+.googlesitekit-plugin .mdc-chip-set {
   background-color: var(--psm-bg-panel, #0b101e) !important;
 }
-o .googlesitekit-plugin .googlesitekit-chip,
-o .googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item,
-o .googlesitekit-plugin .mdc-chip {
+.googlesitekit-plugin .googlesitekit-chip,
+.googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item,
+.googlesitekit-plugin .mdc-chip {
   background-color: var(--psm-bg-chrome, #111622) !important;
   color: var(--psm-text, #c9d1d9) !important;
   box-shadow: inset 0 0 0 1px var(--psm-border, #232a3a) !important;
 }
-o .googlesitekit-plugin .googlesitekit-chip .mdc-chip__text,
-o .googlesitekit-plugin .googlesitekit-chip .mdc-chip__icon,
-o .googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item .mdc-chip__text,
-o .googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item .mdc-chip__icon,
-o .googlesitekit-plugin .mdc-chip .mdc-chip__text,
-o .googlesitekit-plugin .mdc-chip .mdc-chip__icon {
+.googlesitekit-plugin .googlesitekit-chip .mdc-chip__text,
+.googlesitekit-plugin .googlesitekit-chip .mdc-chip__icon,
+.googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item .mdc-chip__text,
+.googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item .mdc-chip__icon,
+.googlesitekit-plugin .mdc-chip .mdc-chip__text,
+.googlesitekit-plugin .mdc-chip .mdc-chip__icon {
   color: var(--psm-text, #c9d1d9) !important;
 }
-o .googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item--active {
+.googlesitekit-plugin .googlesitekit-chip-tab-group__chip-item--active {
   background-color: var(--psm-accent, #5b8cff) !important;
   color: #fff !important;
 }
-o .googlesitekit-plugin .googlesitekit-tour-tooltip,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content,
-o .googlesitekit-plugin .googlesitekit-popover,
-o .googlesitekit-plugin .react-joyride__tooltip {
+.googlesitekit-plugin .googlesitekit-tour-tooltip,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content,
+.googlesitekit-plugin .googlesitekit-popover,
+.googlesitekit-plugin .react-joyride__tooltip {
   background-color: var(--psm-bg-chrome, #111622) !important;
   color: var(--psm-text, #c9d1d9) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
 }
-o .googlesitekit-plugin .googlesitekit-tour-tooltip h1, o .googlesitekit-plugin .googlesitekit-tour-tooltip h2, o .googlesitekit-plugin .googlesitekit-tour-tooltip h3, o .googlesitekit-plugin .googlesitekit-tour-tooltip h4,
-o .googlesitekit-plugin .googlesitekit-tour-tooltip .googlesitekit-tooltip-title,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content h1,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content h2,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content h3,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content h4,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content .googlesitekit-tooltip-title,
-o .googlesitekit-plugin .googlesitekit-popover h1,
-o .googlesitekit-plugin .googlesitekit-popover h2,
-o .googlesitekit-plugin .googlesitekit-popover h3,
-o .googlesitekit-plugin .googlesitekit-popover h4,
-o .googlesitekit-plugin .googlesitekit-popover .googlesitekit-tooltip-title,
-o .googlesitekit-plugin .react-joyride__tooltip h1,
-o .googlesitekit-plugin .react-joyride__tooltip h2,
-o .googlesitekit-plugin .react-joyride__tooltip h3,
-o .googlesitekit-plugin .react-joyride__tooltip h4,
-o .googlesitekit-plugin .react-joyride__tooltip .googlesitekit-tooltip-title {
+.googlesitekit-plugin .googlesitekit-tour-tooltip h1, .googlesitekit-plugin .googlesitekit-tour-tooltip h2, .googlesitekit-plugin .googlesitekit-tour-tooltip h3, .googlesitekit-plugin .googlesitekit-tour-tooltip h4,
+.googlesitekit-plugin .googlesitekit-tour-tooltip .googlesitekit-tooltip-title,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content h1,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content h2,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content h3,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content h4,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content .googlesitekit-tooltip-title,
+.googlesitekit-plugin .googlesitekit-popover h1,
+.googlesitekit-plugin .googlesitekit-popover h2,
+.googlesitekit-plugin .googlesitekit-popover h3,
+.googlesitekit-plugin .googlesitekit-popover h4,
+.googlesitekit-plugin .googlesitekit-popover .googlesitekit-tooltip-title,
+.googlesitekit-plugin .react-joyride__tooltip h1,
+.googlesitekit-plugin .react-joyride__tooltip h2,
+.googlesitekit-plugin .react-joyride__tooltip h3,
+.googlesitekit-plugin .react-joyride__tooltip h4,
+.googlesitekit-plugin .react-joyride__tooltip .googlesitekit-tooltip-title {
   color: var(--psm-text-strong, #f0f4f8) !important;
 }
-o .googlesitekit-plugin .googlesitekit-tour-tooltip p,
-o .googlesitekit-plugin .googlesitekit-tour-tooltip .googlesitekit-tooltip-content,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content p,
-o .googlesitekit-plugin .googlesitekit-info-tooltip__content .googlesitekit-tooltip-content,
-o .googlesitekit-plugin .googlesitekit-popover p,
-o .googlesitekit-plugin .googlesitekit-popover .googlesitekit-tooltip-content,
-o .googlesitekit-plugin .react-joyride__tooltip p,
-o .googlesitekit-plugin .react-joyride__tooltip .googlesitekit-tooltip-content {
+.googlesitekit-plugin .googlesitekit-tour-tooltip p,
+.googlesitekit-plugin .googlesitekit-tour-tooltip .googlesitekit-tooltip-content,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content p,
+.googlesitekit-plugin .googlesitekit-info-tooltip__content .googlesitekit-tooltip-content,
+.googlesitekit-plugin .googlesitekit-popover p,
+.googlesitekit-plugin .googlesitekit-popover .googlesitekit-tooltip-content,
+.googlesitekit-plugin .react-joyride__tooltip p,
+.googlesitekit-plugin .react-joyride__tooltip .googlesitekit-tooltip-content {
   color: var(--psm-text, #c9d1d9) !important;
 }
-o .googlesitekit-plugin .googlesitekit-km-widget-tile,
-o .googlesitekit-plugin .googlesitekit-km-widget-tile--error,
-o .googlesitekit-plugin .googlesitekit-km-add-metric-cta-tile,
-o .googlesitekit-plugin .googlesitekit-km-add-metric-cta-tile__icon,
-o .googlesitekit-plugin .googlesitekit-km-connect-module-cta-tile,
-o .googlesitekit-plugin .googlesitekit-km-connect-module-cta-tile__ghost-card,
-o .googlesitekit-plugin .googlesitekit-analytics-cta,
-o .googlesitekit-plugin .googlesitekit-entity-search,
-o .googlesitekit-plugin .googlesitekit-entity-search__actions {
+.googlesitekit-plugin .googlesitekit-km-widget-tile,
+.googlesitekit-plugin .googlesitekit-km-widget-tile--error,
+.googlesitekit-plugin .googlesitekit-km-add-metric-cta-tile,
+.googlesitekit-plugin .googlesitekit-km-add-metric-cta-tile__icon,
+.googlesitekit-plugin .googlesitekit-km-connect-module-cta-tile,
+.googlesitekit-plugin .googlesitekit-km-connect-module-cta-tile__ghost-card,
+.googlesitekit-plugin .googlesitekit-analytics-cta,
+.googlesitekit-plugin .googlesitekit-entity-search,
+.googlesitekit-plugin .googlesitekit-entity-search__actions {
   background-color: var(--psm-bg-panel, #182032) !important;
   border-color: var(--psm-border, #2d3748) !important;
   color: var(--psm-text, #c9d1d9) !important;
 }
-o .googlesitekit-plugin .googlesitekit-data-block__datapoint,
-o .googlesitekit-plugin .googlesitekit-km-widget-tile__metric,
-o .googlesitekit-plugin .googlesitekit-km-widget-tile__title,
-o .googlesitekit-plugin .googlesitekit-km-widget-tile__table-plain-text,
-o .googlesitekit-plugin .googlesitekit-km-widget-tile__table td,
-o .googlesitekit-plugin .googlesitekit-table__body-row td,
-o .googlesitekit-plugin .googlesitekit-table__body-row span {
+.googlesitekit-plugin .googlesitekit-data-block__datapoint,
+.googlesitekit-plugin .googlesitekit-km-widget-tile__metric,
+.googlesitekit-plugin .googlesitekit-km-widget-tile__title,
+.googlesitekit-plugin .googlesitekit-km-widget-tile__table-plain-text,
+.googlesitekit-plugin .googlesitekit-km-widget-tile__table td,
+.googlesitekit-plugin .googlesitekit-table__body-row td,
+.googlesitekit-plugin .googlesitekit-table__body-row span {
   color: var(--psm-text-strong, #f0f4f8) !important;
 }
-o .googlesitekit-plugin .googlesitekit-table__head-item,
-o .googlesitekit-plugin .mdc-data-table__header-row {
+.googlesitekit-plugin .googlesitekit-table__head-item,
+.googlesitekit-plugin .mdc-data-table__header-row {
   background-color: var(--psm-bg-panel, #182032) !important;
   color: var(--psm-text-strong, #f0f4f8) !important;
 }
-o .googlesitekit-plugin .googlesitekit-table__body-row:hover,
-o .googlesitekit-plugin .mdc-data-table__row:hover {
+.googlesitekit-plugin .googlesitekit-table__body-row:hover,
+.googlesitekit-plugin .mdc-data-table__row:hover {
   background-color: rgba(255, 255, 255, 0.04) !important;
 }
-o .googlesitekit-plugin .mdc-notched-outline__leading,
-o .googlesitekit-plugin .mdc-notched-outline__notch,
-o .googlesitekit-plugin .mdc-notched-outline__trailing {
+.googlesitekit-plugin .mdc-notched-outline__leading,
+.googlesitekit-plugin .mdc-notched-outline__notch,
+.googlesitekit-plugin .mdc-notched-outline__trailing {
   border-color: var(--psm-border, #2d3748) !important;
 }
-o .googlesitekit-plugin input,
-o .googlesitekit-plugin select,
-o .googlesitekit-plugin textarea,
-o .googlesitekit-plugin .mdc-text-field__input {
+.googlesitekit-plugin input,
+.googlesitekit-plugin select,
+.googlesitekit-plugin textarea,
+.googlesitekit-plugin .mdc-text-field__input {
   color: var(--psm-text-strong, #f0f4f8) !important;
 }
-o .googlesitekit-plugin a:not(.mdc-button) {
+.googlesitekit-plugin a:not(.mdc-button) {
   color: var(--psm-accent, #5b8cff);
 }
 
