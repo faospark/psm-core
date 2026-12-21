@@ -835,3 +835,103 @@ body.psm-dark .connectors-page .connector-settings .components-text-control__inp
 	border-color: var(--psm-border-strong) !important;
 	color: var(--psm-text-strong) !important;
 }
+
+/* --------------------------------------------------------------------------
+ * WordPress Command Palette / Dashboard Search (Ctrl+K / Cmd+K)
+ * Overrides wp-includes/css/dist/commands/style.css across all admin screens.
+ * -------------------------------------------------------------------------- */
+body.psm-dark .commands-command-menu,
+body.psm-dark .commands-command-menu .components-modal__content {
+	background: var(--psm-bg-surface);
+	color: var(--psm-text);
+	border-radius: var(--psm-radius-md);
+}
+
+body.psm-dark .commands-command-menu {
+	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--psm-border-strong);
+}
+
+body.psm-dark .commands-command-menu__header-search-icon,
+body.psm-dark .commands-command-menu__header-search-icon svg {
+	color: var(--psm-text-muted);
+	fill: currentColor;
+}
+
+body.psm-dark .commands-command-menu__header .components-button {
+	background: var(--psm-bg-elevated);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-input] {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-input]:focus,
+body.psm-dark .commands-command-menu__container [cmdk-input]:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-input]::placeholder {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-root] > [cmdk-list]:has([cmdk-group-items]:not(:empty)),
+body.psm-dark .commands-command-menu__container [cmdk-root] > [cmdk-list]:has([cmdk-empty]) {
+	border-top-color: var(--psm-border);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-root] > [cmdk-list] [cmdk-list-sizer] > [cmdk-group] > [cmdk-group-heading] {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item] {
+	color: var(--psm-text);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item] svg {
+	fill: var(--psm-text-muted);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item][aria-disabled="true"] {
+	color: var(--psm-text-muted);
+	opacity: 0.55;
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item][aria-selected="true"] > div,
+body.psm-dark .commands-command-menu__container [cmdk-item]:active > div {
+	background: var(--psm-theme);
+	color: #fff;
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item][aria-selected="true"] > div svg,
+body.psm-dark .commands-command-menu__container [cmdk-item]:active > div svg {
+	fill: #fff;
+}
+
+body.psm-dark .commands-command-menu__item-category {
+	color: var(--psm-text-muted);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item][aria-selected="true"] .commands-command-menu__item-category,
+body.psm-dark .commands-command-menu__container [cmdk-item]:active .commands-command-menu__item-category {
+	color: rgba(255, 255, 255, 0.85);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item] mark {
+	color: var(--psm-text-strong);
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-item][aria-selected="true"] mark,
+body.psm-dark .commands-command-menu__container [cmdk-item]:active mark {
+	color: inherit;
+}
+
+body.psm-dark .commands-command-menu__container [cmdk-empty],
+body.psm-dark .commands-command-menu__container [cmdk-loading] {
+	color: var(--psm-text-muted);
+}
