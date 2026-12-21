@@ -1,7 +1,26 @@
 // Google Site Kit plugin dark mode compatibility (PSM Dark tokens)
 .googlesitekit-plugin {
-	background-color: var(--psm-bg-panel, #0b101e);
-	color: var(--psm-text, #c9d1d9);
+	background-color: var(--psm-bg-panel, #0b101e) !important;
+	color: var(--psm-text, #c9d1d9) !important;
+
+	.googlesitekit-splash,
+	.googlesitekit-setup,
+	.googlesitekit-setup__wrapper,
+	.googlesitekit-setup__footer {
+		background-color: var(--psm-bg-panel, #0b101e) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	// Make "Site Kit" wordmark readable on dark header while keeping the G icon colors
+	.googlesitekit-logo__logo-g + svg,
+	.googlesitekit-logo svg path[fill="#5F6368"],
+	.googlesitekit-logo svg path[fill="#5f6368"],
+	.googlesitekit-logo svg path[fill="#3C4043"],
+	.googlesitekit-logo svg path[fill="#3c4043"],
+	.googlesitekit-logo svg path[fill="#161B18"],
+	.googlesitekit-logo svg path[fill="#161b18"] {
+		fill: var(--psm-text-strong, #f0f4f8) !important;
+	}
 
 	.mdc-layout-grid__inner,
 	.googlesitekit-header,
@@ -56,9 +75,84 @@
 	.googlesitekit-data-block__subtext,
 	.googlesitekit-table__body-row,
 	.mdc-dialog__content,
+	.mdc-dialog__content p,
+	.mdc-dialog__content span,
+	.mdc-dialog__content li,
+	.mdc-typography--body1,
 	.mdc-typography--body2,
 	.mdc-typography--caption {
-		color: var(--psm-text-muted, #94a3b8);
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	.mdc-dialog__surface {
+		box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55) !important;
+	}
+
+	.mdc-button--raised.mdc-button--danger,
+	.mdc-button--danger {
+		background-color: #be123c !important;
+		color: #fff !important;
+	}
+
+	// Main dashboard sticky navigation bar & chips
+	.googlesitekit-navigation,
+	.googlesitekit-navigation__row,
+	.mdc-chip-set {
+		background-color: var(--psm-bg-panel, #0b101e) !important;
+	}
+
+	.mdc-chip {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+		box-shadow: inset 0 0 0 1px var(--psm-border, #232a3a) !important;
+
+		.mdc-chip__text,
+		.mdc-chip__icon {
+			color: var(--psm-text, #c9d1d9) !important;
+		}
+	}
+
+	// Feature tour / popover tooltip ("Unlock more Site Kit features")
+	.googlesitekit-tour-tooltip,
+	.googlesitekit-popover,
+	.react-joyride__tooltip {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+
+		h1, h2, h3, h4,
+		.googlesitekit-tooltip-title {
+			color: var(--psm-text-strong, #f0f4f8) !important;
+		}
+
+		p,
+		.googlesitekit-tooltip-content {
+			color: var(--psm-text, #c9d1d9) !important;
+		}
+	}
+
+	// Key metrics tiles (error/ghost/add-metric cards) & tables
+	.googlesitekit-km-widget-tile,
+	.googlesitekit-km-widget-tile--error,
+	.googlesitekit-km-add-metric-tile,
+	.googlesitekit-km-widget-tile__add-metric-button,
+	.googlesitekit-analytics-cta,
+	.googlesitekit-entity-search,
+	.googlesitekit-entity-search__input {
+		background-color: var(--psm-bg-panel, #182032) !important;
+		border-color: var(--psm-border, #2d3748) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	// Ensure KPI numbers and table labels stay readable in dark mode
+	.googlesitekit-data-block__datapoint,
+	.googlesitekit-km-widget-tile__metric,
+	.googlesitekit-km-widget-tile__title,
+	.googlesitekit-km-widget-tile__table-row,
+	.googlesitekit-km-widget-tile__table-col,
+	.googlesitekit-table__body-row td,
+	.googlesitekit-table__body-row span {
+		color: var(--psm-text-strong, #f0f4f8) !important;
 	}
 
 	.googlesitekit-table__head-item,
