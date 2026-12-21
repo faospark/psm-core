@@ -18,6 +18,7 @@ function pcore_icons_register_admin_page(): void {
 
 function pcore_icons_get_symbols(): array {
 	$candidates = [
+		get_template_directory() . '/add-ons/icons-source.svg',
 		get_template_directory() . '/add-ons/icons.svg',
 		get_template_directory() . '/add-ons/icons-slim.svg',
 	];
@@ -131,7 +132,7 @@ function pcore_icons_render_admin_page(): void {
 					)
 				);
 			} else {
-				esc_html_e( 'No SVG sprite file (add-ons/icons-slim.svg or add-ons/icons.svg) found in the active theme.', 'psm-core' );
+				esc_html_e( 'No SVG sprite file (add-ons/icons-source.svg, add-ons/icons.svg, or add-ons/icons-slim.svg) found in the active theme.', 'psm-core' );
 			}
 			?>
 		</p>
@@ -147,7 +148,7 @@ function pcore_icons_render_admin_page(): void {
 				<li><?php esc_html_e( 'Click "Copy SVG" on any icon card and paste the full inline <svg> markup directly into your HTML, widget, or template.', 'psm-core' ); ?></li>
 				<li>
 					<?php esc_html_e( 'Or click "Copy ID" to reference it from the sprite:', 'psm-core' ); ?>
-					<code>&lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="&lt;?php echo esc_url( get_template_directory_uri() . '/add-ons/icons.svg' ); ?&gt;#icon-menu"&gt;&lt;/use&gt;&lt;/svg&gt;</code>
+					<code>&lt;svg class="icon" aria-hidden="true"&gt;&lt;use href="&lt;?php echo esc_url( get_template_directory_uri() . '/add-ons/icons-source.svg' ); ?&gt;#icon-menu"&gt;&lt;/use&gt;&lt;/svg&gt;</code>
 				</li>
 			</ul>
 		</div>

@@ -1,0 +1,99 @@
+// Google Site Kit plugin dark mode compatibility (PSM Dark tokens)
+.googlesitekit-plugin {
+	background-color: var(--psm-bg-panel, #0b101e);
+	color: var(--psm-text, #c9d1d9);
+
+	.mdc-layout-grid__inner,
+	.googlesitekit-header,
+	.googlesitekit-widget,
+	.googlesitekit-widget-area,
+	.googlesitekit-settings-module,
+	.googlesitekit-setup-module,
+	.googlesitekit-card,
+	.googlesitekit-table,
+	.googlesitekit-wp-dashboard-stats,
+	.googlesitekit-dashboard-sharing-settings,
+	.googlesitekit-subheader,
+	.googlesitekit-page-header,
+	.googlesitekit-entity-header,
+	.googlesitekit-module-page,
+	.googlesitekit-publisher-wins,
+	.mdc-card,
+	.mdc-dialog__surface,
+	.mdc-menu-surface,
+	.mdc-data-table,
+	.mdc-data-table__header-cell,
+	.mdc-data-table__cell,
+	.mdc-tab-bar,
+	.mdc-select__anchor,
+	.mdc-text-field--outlined,
+	.mdc-text-field--filled {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		border-color: var(--psm-border, #232a3a) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6,
+	.googlesitekit-heading-1,
+	.googlesitekit-heading-2,
+	.googlesitekit-heading-3,
+	.googlesitekit-heading-4,
+	.googlesitekit-widget__header-title,
+	.googlesitekit-data-block__datapoint,
+	.googlesitekit-data-block__title,
+	.mdc-tab__text-label,
+	.mdc-list-item__text,
+	.mdc-dialog__title {
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	p,
+	.googlesitekit-data-block__subtext,
+	.googlesitekit-table__body-row,
+	.mdc-dialog__content,
+	.mdc-typography--body2,
+	.mdc-typography--caption {
+		color: var(--psm-text-muted, #94a3b8);
+	}
+
+	.googlesitekit-table__head-item,
+	.mdc-data-table__header-row {
+		background-color: var(--psm-bg-panel, #182032) !important;
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	.googlesitekit-table__body-row:hover,
+	.mdc-data-table__row:hover {
+		background-color: rgba(255, 255, 255, 0.04) !important;
+	}
+
+	.mdc-notched-outline__leading,
+	.mdc-notched-outline__notch,
+	.mdc-notched-outline__trailing {
+		border-color: var(--psm-border, #2d3748) !important;
+	}
+
+	input,
+	select,
+	textarea,
+	.mdc-text-field__input {
+		color: var(--psm-text-strong, #f0f4f8) !important;
+	}
+
+	a:not(.mdc-button) {
+		color: var(--psm-accent, #5b8cff);
+	}
+}
+
+/* WordPress Dashboard widget */
+#google_dashboard_widget {
+	.googlesitekit-wp-dashboard {
+		background-color: transparent;
+		color: var(--psm-text, #c9d1d9);
+	}
+}

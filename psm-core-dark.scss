@@ -87,6 +87,7 @@
 @use "sass/plugables/autoptimize";
 // SVG Support
 @use "sass/plugables/svg-support";
+@use "sass/plugables/google-site-kit";
 // Persistent dark mode & modern WordPress (6.x) coverage
 @use "sass/wp-modern-dark";
 @use "sass/persistent-dark";

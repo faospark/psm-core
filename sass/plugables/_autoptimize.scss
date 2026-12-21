@@ -3,10 +3,23 @@
 .settings_page_ao_critcss,
 .settings_page_ao_imgopt,
 .settings_page_ao_extra,
-.settings_page_ao_partners {
+.settings_page_ao_partners,
+.settings_page_ao_pro {
+	#ao_settings_form,
+	.ao_settings_div,
 	.itemDetail {
-		background: var(--psm-bg-chrome, #111622);
-		border-color: var(--psm-border, #232a3a);
+		background: var(--psm-bg-chrome, #111622) !important;
+		border-color: var(--psm-border, #232a3a) !important;
+		color: var(--psm-text, #c9d1d9);
+	}
+
+	.itemTitle {
+		color: var(--psm-text-strong, #f0f4f8);
+	}
+
+	// Inline white status box in critcss-inc/admin_settings_key.php
+	div[style*="background-color:white"] {
+		background-color: var(--psm-bg-chrome, #111622) !important;
 		color: var(--psm-text, #c9d1d9);
 	}
 
@@ -28,12 +41,25 @@
 		color: var(--psm-text-muted, #94a3b8);
 	}
 
-	.rules-list {
-		tr.header th {
+	// Tablesorter / rules & queue tables
+	.rules-list,
+	.tablesorter {
+		background-color: var(--psm-bg-chrome, #111622);
+		color: var(--psm-text, #c9d1d9);
+
+		tr.header th,
+		thead tr th,
+		tfoot tr th {
 			background-color: var(--psm-bg-panel, #182032);
 			color: var(--psm-text-strong, #f0f4f8);
 		}
 
+		tbody td {
+			background-color: var(--psm-bg-chrome, #111622);
+			color: var(--psm-text, #c9d1d9);
+		}
+
+		tbody tr.odd td,
 		tbody .rule:nth-child(even) td {
 			background-color: rgba(255, 255, 255, 0.03);
 		}
