@@ -15,7 +15,7 @@ Core functionality plugin for the Philippine Society for Microbiology (PSM) Word
 
 - **Markup & Performance Optimizations** — Clean markup, relative URLs, asset query string removal, and JS handling (`pcore-cleanmarkup.php`, `pcore-relativeurls.php`, `pcore-removestrings.php`, `pcore-javascript.php`).
 - **WordPress Enhancements** — Menu edits, custom shortcodes, plugin helpers, and widget visibility conditions (`pcore-enhancements.php`, `pcore-menuedits.php`, `pcore-shortcodes.php`, `pcore-plugin-helpers.php`, `pcore-widget-conditions.php`).
-- **Dark Admin Theme & Custom Login** — Merged from PSM Dark, including inline CSS, setup logic, custom login styling, and the Quick Actions dashboard (`pdark-inlinecsshead.php`, `pdark-setup-logic.php`, `pdark-custom-login.php`, `pdark-dashboard.php`).
+- **Dark Admin Theme & Custom Login** — Merged from PSM Dark, including inline CSS, setup logic, custom login styling, and the Quick Actions dashboard (`pcore-inlinecsshead.php`, `pcore-setup-logic.php`, `pcore-custom-login.php`, `pcore-dashboard.php`).
 
 ## Installation
 

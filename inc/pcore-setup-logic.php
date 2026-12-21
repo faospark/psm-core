@@ -21,9 +21,9 @@ function mpdark_style() {
 	$fa_css_ver  = file_exists( $fa_css_path ) ? (string) filemtime( $fa_css_path ) : '2026.12';
 	wp_enqueue_style( 'DCore-fa-icons', PCORE_URL . 'css/faf-icons.css', [], $fa_css_ver );
 
-	$dark_css_path = PCORE_DIR . 'mp-dark.css';
+	$dark_css_path = PCORE_DIR . 'psm-core-dark.css';
 	$dark_css_ver  = file_exists( $dark_css_path ) ? (string) filemtime( $dark_css_path ) : '2023.02';
-	wp_register_style( 'DCore-dark-styles', PCORE_URL . 'mp-dark.css', [ 'wp-admin', 'common', 'DCore-fa-icons' ], $dark_css_ver );
+	wp_register_style( 'DCore-dark-styles', PCORE_URL . 'psm-core-dark.css', [ 'wp-admin', 'common', 'DCore-fa-icons' ], $dark_css_ver );
 	wp_enqueue_style( 'DCore-dark-styles' );
 
 	$notices_js_path = PCORE_DIR . 'js/psm-notices.js';
@@ -33,9 +33,9 @@ function mpdark_style() {
 
 add_action( 'customize_controls_enqueue_scripts', 'mpdark_customizer_style', 999 );
 function mpdark_customizer_style() {
-	$cust_css_path = PCORE_DIR . 'mp-dark-customizer.css';
+	$cust_css_path = PCORE_DIR . 'psm-core-dark-customizer.css';
 	$cust_css_ver  = file_exists( $cust_css_path ) ? (string) filemtime( $cust_css_path ) : '2023.02';
-	wp_register_style( 'DCore-dark-customizer', PCORE_URL . 'mp-dark-customizer.css', [ 'customize-controls' ], $cust_css_ver );
+	wp_register_style( 'DCore-dark-customizer', PCORE_URL . 'psm-core-dark-customizer.css', [ 'customize-controls' ], $cust_css_ver );
 	wp_enqueue_style( 'DCore-dark-customizer' );
 }
 add_filter('admin_body_class','add_admin_body_class', 110);

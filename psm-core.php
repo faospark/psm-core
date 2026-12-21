@@ -4,7 +4,7 @@
  * Plugin Name: PSM Core
  * Plugin URI: https://www.psm.org.ph
  * Description: Core functionality, optimizations, dark admin theme, custom login, and quick-actions dashboard for WordPress.
- * Version: 2026.12.6
+ * Version: 2026.12.7
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: Kenneth Guinto (faospark)
@@ -34,11 +34,11 @@ require_once PCORE_DIR . '/inc/pcore-instant-filter.php';
 require_once PCORE_DIR . '/inc/pcore-widget-conditions.php';
 require_once PCORE_DIR . '/inc/pcore-disable-comments.php';
 // Dark admin theme, login page, and Quick Actions dashboard (merged from psm-dark)
-require_once PCORE_DIR . '/inc/pdark-inlinecsshead.php';
-require_once PCORE_DIR . '/inc/pdark-setup-logic.php';
-require_once PCORE_DIR . '/inc/pdark-custom-login.php';
-require_once PCORE_DIR . '/inc/pdark-dashboard.php';
-require_once PCORE_DIR . '/inc/pdark-notifications.php';
+require_once PCORE_DIR . '/inc/pcore-inlinecsshead.php';
+require_once PCORE_DIR . '/inc/pcore-setup-logic.php';
+require_once PCORE_DIR . '/inc/pcore-custom-login.php';
+require_once PCORE_DIR . '/inc/pcore-dashboard.php';
+require_once PCORE_DIR . '/inc/pcore-notifications.php';
 require_once PCORE_DIR . '/inc/pcore-opcache.php';
 require_once PCORE_DIR . '/inc/components-dash/pcore-icons-showcase.php';
 require_once PCORE_DIR . '/inc/pcore-search-admin.php';

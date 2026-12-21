@@ -77,6 +77,12 @@
 @use "sass/plugables/nestedpage";
 // BuddyPress
 @use "sass/plugables/buddypress";
+// WP User Avatars
+@use "sass/plugables/wp-user-avatars";
+// Check Email
+@use "sass/plugables/check-email";
+// Cloudflare
+@use "sass/plugables/cloudflare";
 // Persistent dark mode & modern WordPress (6.x) coverage
 @use "sass/wp-modern-dark";
 @use "sass/persistent-dark";

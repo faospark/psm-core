@@ -1,0 +1,62 @@
+shou// WP User Avatars dark mode compatibility
+.wp-user-avatars-avatar-editor-block {
+	--wp-user-avatars-card-background: var(--psm-bg-chrome, #111622);
+	--wp-user-avatars-card-border-color: var(--psm-border, #232a3a);
+	--wp-user-avatars-card-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+	--wp-user-avatars-button-background: var(--psm-bg-panel, #182032);
+	--wp-user-avatars-button-border-color: var(--psm-border, #2d3748);
+	--wp-user-avatars-button-color: var(--psm-text-strong, #f0f4f8);
+	--wp-user-avatars-button-hover-background: rgba(255, 255, 255, 0.06);
+	--wp-user-avatars-button-hover-border-color: var(--psm-accent, #5b8cff);
+	--wp-user-avatars-button-hover-color: var(--psm-text-strong, #ffffff);
+	--wp-user-avatars-primary-background: var(--psm-accent, #5b8cff);
+	--wp-user-avatars-primary-color: #ffffff;
+	--wp-user-avatars-primary-hover-background: #4176eb;
+	--wp-user-avatars-primary-hover-color: #ffffff;
+	color: var(--psm-text, #c9d1d9);
+}
+
+.wp-user-avatars-frontend-form {
+	input[type="file"] {
+		color: var(--psm-text, #c9d1d9);
+	}
+
+	.wp-user-avatars-notice-error,
+	.wp-user-avatars-feedback {
+		color: #f87171;
+	}
+}
+
+#wp-user-avatars-user-settings,
+#side-sortables #user-avatar,
+#user-avatar {
+	color: var(--psm-text, #c9d1d9);
+
+	h2,
+	h3 {
+		color: var(--psm-text-strong, #f0f4f8);
+		border-bottom-color: var(--psm-border, #232a3a);
+	}
+
+	p.submit {
+		background-color: var(--psm-bg-panel, #0b101e);
+		border-top-color: var(--psm-border, #232a3a);
+	}
+}
+
+@media screen and ( min-width: 1110px ) {
+	#wp-user-avatars-user-settings {
+		background: var(--psm-bg-chrome, #111622);
+		border-color: var(--psm-border, #232a3a);
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+
+		h2 {
+			border-bottom-color: var(--psm-border, #232a3a);
+		}
+
+		p.submit {
+			background-color: var(--psm-bg-panel, #0b101e);
+			border-top-color: var(--psm-border, #232a3a);
+		}
+	}
+}

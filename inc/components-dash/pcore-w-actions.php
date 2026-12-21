@@ -140,6 +140,9 @@ if ( class_exists( 'Jetpack' ) ) {
 if ( class_exists( 'Fragen\\Singleton' ) && current_user_can( 'manage_network_options' ) ) {
 	$more_links[] = [ 'href' => network_admin_url( 'settings.php?page=github-updater' ), 'icon' => 'fa-github-alt', 'label' => __( 'Git Updater', 'psm-core' ), 'color' => '#389ef5' ];
 }
+if ( defined( 'PSM_GHU_VERSION' ) && current_user_can( 'manage_options' ) ) {
+	$more_links[] = [ 'href' => admin_url( 'options-general.php?page=psm-github-updater' ), 'icon' => 'fa-github', 'label' => __( 'GitHub Updater', 'psm-core' ), 'color' => '#38bdf8' ];
+}
 
 $dev_links = [
 	[ 'href' => 'https://developer.wordpress.org/reference/', 'icon' => 'fa-code', 'label' => __( 'Code', 'psm-core' ), 'color' => '#f28021' ],
