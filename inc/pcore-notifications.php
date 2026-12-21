@@ -27,6 +27,11 @@ function pcore_notices_capture_end() {
 		$GLOBALS['pcore_notice_buffering'] = false;
 		$chunk = trim( (string) ob_get_clean() );
 		if ( $chunk !== '' ) {
+			// Pass through full interactive plugin UIs (e.g. Google Site Kit setup/reconnect screens).
+			if ( strpos( $chunk, 'js-googlesitekit-' ) !== false || strpos( $chunk, 'googlesitekit-plugin' ) !== false ) {
+				echo $chunk; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				return;
+			}
 			$GLOBALS['pcore_captured_notices'] .= "\n" . $chunk;
 		}
 	}
