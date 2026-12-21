@@ -1,0 +1,59 @@
+// Autoptimize plugin dark mode compatibility (PSM Dark tokens)
+.settings_page_autoptimize,
+.settings_page_ao_critcss,
+.settings_page_ao_imgopt,
+.settings_page_ao_extra,
+.settings_page_ao_partners {
+	.itemDetail {
+		background: var(--psm-bg-chrome, #111622);
+		border-color: var(--psm-border, #232a3a);
+		color: var(--psm-text, #c9d1d9);
+	}
+
+	.howto {
+		background-color: var(--psm-bg-chrome, #111622);
+		border-left-color: var(--psm-accent, #5b8cff);
+		color: var(--psm-text, #c9d1d9);
+
+		.subtitle {
+			color: var(--psm-text-muted, #94a3b8);
+		}
+	}
+
+	.toggle-indicator {
+		color: var(--psm-text-muted, #94a3b8);
+	}
+
+	.form-table p.notes {
+		color: var(--psm-text-muted, #94a3b8);
+	}
+
+	.rules-list {
+		tr.header th {
+			background-color: var(--psm-bg-panel, #182032);
+			color: var(--psm-text-strong, #f0f4f8);
+		}
+
+		tbody .rule:nth-child(even) td {
+			background-color: rgba(255, 255, 255, 0.03);
+		}
+	}
+
+	#rules-list .rule td,
+	.queue .job td {
+		border-bottom-color: var(--psm-border, #232a3a);
+	}
+
+	.badge.unknown {
+		color: var(--psm-text-strong, #f0f4f8);
+		background-color: #3a4459;
+	}
+
+	.queue .button-secondary a {
+		color: var(--psm-text, #c9d1d9);
+
+		&:hover {
+			color: #fff;
+		}
+	}
+}

@@ -1,0 +1,73 @@
+// SVG Support plugin dark mode compatibility (PSM Dark tokens)
+.svgs-ds {
+	--svgs-blue-50: rgba(91, 140, 255, 0.14);
+	--svgs-blue-200: rgba(91, 140, 255, 0.35);
+	--svgs-blue-500: var(--psm-accent, #5b8cff);
+	--svgs-blue-600: #7aa2ff;
+	--svgs-ink-900: var(--psm-text-strong, #f0f4f8);
+	--svgs-ink-800: var(--psm-bg-chrome, #111622);
+	--svgs-ink-700: var(--psm-border, #232a3a);
+	--svgs-gray-600: var(--psm-text, #c9d1d9);
+	--svgs-gray-500: var(--psm-text-muted, #94a3b8);
+	--svgs-gray-400: #7c879b;
+	--svgs-gray-300: #3a4459;
+	--svgs-gray-200: var(--psm-border, #232a3a);
+	--svgs-gray-100: rgba(255, 255, 255, 0.06);
+	--svgs-gray-50: var(--psm-bg-panel, #0b101e);
+	--svgs-red-bg: rgba(229, 72, 77, 0.16);
+	--svgs-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+	--svgs-shadow-focus: 0 0 0 3px rgba(91, 140, 255, 0.35);
+
+	.svgs-callout code,
+	.svgs-panel,
+	.svgs-card,
+	.svgs-chip,
+	.svgs-input,
+	.svgs-btn-secondary {
+		background: var(--psm-bg-chrome, #111622);
+	}
+
+	.svgs-panel,
+	.svgs-card {
+		border-color: var(--psm-border, #232a3a);
+	}
+
+	.svgs-input {
+		color: var(--psm-text-strong, #f0f4f8);
+		border-color: var(--psm-border, #2d3748);
+	}
+
+	.svgs-btn-secondary {
+		color: var(--psm-text-strong, #f0f4f8);
+		border-color: var(--psm-border, #2d3748);
+
+		&:hover {
+			background: var(--psm-bg-panel, #182032);
+			color: #fff;
+		}
+	}
+
+	.svgs-card-ink {
+		background: #0a0f1c;
+		border: 1px solid var(--psm-border, #232a3a);
+	}
+
+	.svgs-card-pro {
+		background: linear-gradient(180deg, rgba(91, 140, 255, 0.14) 0%, var(--psm-bg-chrome, #111622) 140px);
+		border-color: rgba(91, 140, 255, 0.35);
+	}
+
+	.svgs-eyebrow {
+		background: var(--psm-bg-panel, #0b101e);
+		border-color: rgba(91, 140, 255, 0.35);
+		color: var(--psm-accent, #5b8cff);
+	}
+
+	.svgs-danger-row {
+		border-color: rgba(229, 72, 77, 0.4);
+	}
+
+	.svgs-switch::after {
+		background: var(--psm-text-strong, #f0f4f8);
+	}
+}
