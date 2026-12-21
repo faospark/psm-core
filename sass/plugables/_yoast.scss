@@ -524,3 +524,28 @@
   vertical-align: baseline;
   line-height: 0;
 }
+
+// ==========================================================================
+// Hide glaring Yoast SEO upsells, promo banners & ad sidebar
+// (keeps .yst-sidebar-navigation__* and core SEO settings untouched)
+// ==========================================================================
+#sidebar-container,
+#black-friday-promotion-metabox,
+#black-friday-promotion-sidebar,
+.sidebar__sale_banner,
+.sidebar__sale_banner_container,
+.yoast_premium_upsell,
+.yoast_premium_upsell--container,
+.yoast-notice-go-premium,
+.yoast-settings-section-upsell,
+.yoast-button-upsell,
+.yoast-upsell-hr,
+.wpseo-buy-premium,
+.wpseo-metabox-buy-premium,
+.yst-button--upsell,
+.yst-feature-upsell,
+.yst-feature-upsell--card,
+.yoast-sidebar__section,
+.yoast-sidebar__product-list {
+  display: none !important;
+}

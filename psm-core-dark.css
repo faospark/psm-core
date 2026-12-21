@@ -2501,6 +2501,11 @@ td .dashicons {
   content: "\f0d8";
 }
 
+/* Color-theme sidebar admin menu icons to follow the active WP Admin Color Scheme */
+body.psm-dark #adminmenu li:not(.current):not(.wp-has-current-submenu) .wp-menu-image:before {
+  color: var(--wp-admin-theme-color, var(--psm-accent, #38bdf8));
+}
+
 @media (min-width: 992px) {
   #adminmenu .wp-has-current-submenu ul > li > a,
   .folded #adminmenu li.menu-top .wp-submenu > li > a {
@@ -2552,6 +2557,25 @@ body.psm-dark .attachments-browser .attachment:focus,
 body.psm-dark .media-modal .attachment.selected,
 body.psm-dark .media-modal .attachment:focus {
   box-shadow: inset 0 0 0 3px var(--psm-bg-canvas), inset 0 0 0 6px var(--psm-accent);
+}
+
+/* Fix clipped Add Media toolbar & dark-theme its selects/search input */
+body.psm-dark .media-modal .attachments-browser .media-toolbar,
+body.psm-dark .attachments-browser .media-toolbar {
+  height: auto !important;
+  min-height: 76px;
+  overflow: visible !important;
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+body.psm-dark .media-modal .attachments-browser .media-toolbar select,
+body.psm-dark .media-modal .attachments-browser .media-toolbar input[type=search],
+body.psm-dark .attachments-browser .media-toolbar select,
+body.psm-dark .attachments-browser .media-toolbar input[type=search] {
+  background-color: var(--psm-bg-panel, #182032) !important;
+  border-color: var(--psm-border, #2d3748) !important;
+  color: var(--psm-text-strong, #f0f4f8) !important;
 }
 
 .manage-menus {
@@ -4649,6 +4673,10 @@ jp-form-block-fade {
 /* General Wordfence Styles */
 .wrap.wordfence {
   max-width: 100%;
+  font-family: inherit !important;
+}
+.wrap.wordfence *:not([class*=fa]):not([class*=wf-fa]):not([class*=wf-ion]):not([class*=dashicons]):not(pre):not(code) {
+  font-family: inherit !important;
 }
 .wrap.wordfence h1,
 .wrap.wordfence h2,
@@ -4855,10 +4883,27 @@ div.wfLoadingWhite32,
 }
 
 /* Tabs */
-.wfTabsContainer {
-  background-color: var(--psm-bg-panel, #0b101e);
-  border: none;
+.wfTabsContainer,
+.wf-tab-container {
+  background-color: var(--psm-bg-panel, #0b101e) !important;
+  border-bottom: 1px solid var(--psm-border, #232a3a);
   font-size: 0.7rem;
+}
+
+.wf-tab-container .wf-tab,
+.wf-tab-container .wf-tab a {
+  color: var(--psm-text-muted, #94a3b8) !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+.wf-tab-container .wf-tab.wf-active,
+.wf-tab-container .wf-tab:hover {
+  background-color: var(--psm-bg-chrome, #111622) !important;
+  border-bottom: 2px solid var(--psm-accent, #5b8cff) !important;
+}
+.wf-tab-container .wf-tab.wf-active a,
+.wf-tab-container .wf-tab:hover a {
+  color: var(--psm-text-strong, #f0f4f8) !important;
 }
 
 #wfTabs a,
@@ -5200,6 +5245,24 @@ input.wf-input-text {
 
 .wf-live-traffic-util-overlay-header {
   background-color: var(--psm-bg-panel, #0b101e);
+}
+
+/* Wordfence Security News Dashboard Widget */
+.wf-security-news {
+  background-color: var(--psm-bg-chrome, #111622) !important;
+  border-color: var(--psm-border, #232a3a) !important;
+  color: var(--psm-text, #c9d1d9) !important;
+}
+.wf-security-news ul > li,
+.wf-security-news .wf-security-news-item {
+  background-color: var(--psm-bg-chrome, #111622) !important;
+  border-color: var(--psm-border, #232a3a) !important;
+  color: var(--psm-text, #c9d1d9) !important;
+}
+.wf-security-news .wf-security-news-header,
+.wf-security-news .wf-security-news-footer {
+  background-color: var(--psm-bg-panel, #0b101e) !important;
+  border-color: var(--psm-border, #232a3a) !important;
 }
 
 /* Main Container Styles */
@@ -6176,6 +6239,27 @@ body.psm-dark.toplevel_page_indexnow i[data-icon-name] {
   text-indent: 0;
   vertical-align: baseline;
   line-height: 0;
+}
+
+#sidebar-container,
+#black-friday-promotion-metabox,
+#black-friday-promotion-sidebar,
+.sidebar__sale_banner,
+.sidebar__sale_banner_container,
+.yoast_premium_upsell,
+.yoast_premium_upsell--container,
+.yoast-notice-go-premium,
+.yoast-settings-section-upsell,
+.yoast-button-upsell,
+.yoast-upsell-hr,
+.wpseo-buy-premium,
+.wpseo-metabox-buy-premium,
+.yst-button--upsell,
+.yst-feature-upsell,
+.yst-feature-upsell--card,
+.yoast-sidebar__section,
+.yoast-sidebar__product-list {
+  display: none !important;
 }
 
 .post-type-acf-field-group .acf-box {
@@ -9184,7 +9268,6 @@ body.psm-dark #wpbody-content :where([style*="background:#fff"],
  *    <footer>, card lists) and pagination/toggle lists used by modern plugins.
  * -------------------------------------------------------------------------- */
 body.psm-dark #wpbody-content :is(section, article, aside):not(.editor-styles-wrapper *):not(.block-editor-writing-flow *) {
-  background-color: var(--psm-bg-surface);
   border-color: var(--psm-border);
   color: var(--psm-text);
 }
@@ -9206,7 +9289,6 @@ body.psm-dark #wpbody-content :is(section, article) > footer {
 }
 
 body.psm-dark #wpbody-content :is(section, article) > ul > li {
-  background-color: var(--psm-bg-surface);
   border-color: var(--psm-border);
   color: var(--psm-text);
 }

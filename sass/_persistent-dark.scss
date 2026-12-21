@@ -250,7 +250,6 @@ body.psm-dark #wpbody-content :where(
  *    <footer>, card lists) and pagination/toggle lists used by modern plugins.
  * -------------------------------------------------------------------------- */
 body.psm-dark #wpbody-content :is(section, article, aside):not(.editor-styles-wrapper *):not(.block-editor-writing-flow *) {
-	background-color: var(--psm-bg-surface);
 	border-color: var(--psm-border);
 	color: var(--psm-text);
 }
@@ -272,7 +271,6 @@ body.psm-dark #wpbody-content :is(section, article) > footer {
 }
 
 body.psm-dark #wpbody-content :is(section, article) > ul > li {
-	background-color: var(--psm-bg-surface);
 	border-color: var(--psm-border);
 	color: var(--psm-text);
 }

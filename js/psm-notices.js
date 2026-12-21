@@ -7,7 +7,7 @@
 (function () {
 	'use strict';
 
-	var NOTICE_SELECTOR = '.notice:not(.inline):not(.hidden):not(.hide-if-js), div.updated:not(.inline):not(.hidden):not(.hide-if-js), div.error:not(.inline):not(.hidden):not(.hide-if-js), #update-nag, .update-nag';
+	var NOTICE_SELECTOR = '.notice:not(.inline):not(.hidden):not(.hide-if-js):not(.notice-alt), div.updated:not(.inline):not(.hidden):not(.hide-if-js), div.error:not(.inline):not(.hidden):not(.hide-if-js), #update-nag, .update-nag';
 
 	function init() {
 		var root = document.getElementById('wpbody-content');
@@ -136,7 +136,7 @@
 			// 2. Sweep any late / AJAX / options-head / common.js-relocated notices from #wpbody-content
 			var found = root.querySelectorAll(NOTICE_SELECTOR + ', .psm-detached-notice');
 			for (var j = 0; j < found.length; j++) {
-				if (found[j].closest('#psm-notice-drawer, .media-modal, dialog, .components-modal__frame')) continue;
+				if (found[j].closest('#psm-notice-drawer, .media-modal, dialog, .components-modal__frame, .theme-browser, .plugin-card')) continue;
 				wireNotice(found[j], true);
 			}
 

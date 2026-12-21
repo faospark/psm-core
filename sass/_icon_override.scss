@@ -480,3 +480,8 @@ td .dashicons {
 #screen-meta-links .screen-meta-active:after {
 	content: '\f0d8';
 }
+
+/* Color-theme sidebar admin menu icons to follow the active WP Admin Color Scheme */
+body.psm-dark #adminmenu li:not(.current):not(.wp-has-current-submenu) .wp-menu-image:before {
+	color: var(--wp-admin-theme-color, var(--psm-accent, #38bdf8));
+}

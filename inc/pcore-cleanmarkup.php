@@ -101,6 +101,23 @@ function Pcore_head_cleanup()
 	remove_filter('oembed_dataparse', 'wp_filter_oembed_result', 10);
 	add_filter('tiny_mce_plugins', 'pcore_disable_embeds_tinymce');
 	add_filter('rewrite_rules_array', 'pcore_disable_embeds_rewrites');
+
+	// Strip HTTP fingerprint headers
+	remove_action('template_redirect', 'rest_output_link_header', 11);
+	add_filter('wp_headers', static function ($headers) {
+		unset($headers['X-Pingback']);
+		return $headers;
+	});
+	if (!headers_sent() && function_exists('header_remove')) {
+		@header_remove('X-Powered-By');
+	}
+
+	// Hide WordPress branding in admin bar & footer
+	add_action('admin_bar_menu', static function ($wp_admin_bar) {
+		$wp_admin_bar->remove_node('wp-logo');
+	}, 999);
+	add_filter('admin_footer_text', '__return_empty_string', 999);
+	add_filter('update_footer', '__return_empty_string', 999);
 }
 
 function pcore_disable_emojis_tinymce($plugins)

@@ -67,6 +67,7 @@ $primary_links = array_merge( $primary_links, [
 	[ 'href' => admin_url( 'admin.php?page=pcore-icons' ), 'icon' => 'fa-icons', 'label' => __( 'SVG Icons', 'psm-core' ), 'color' => '#f472b6' ],
 	[ 'href' => admin_url( 'admin.php?page=psm-pwa' ), 'icon' => 'fa-mobile-alt', 'label' => __( 'PWA', 'psm-core' ), 'color' => '#2dd4bf' ],
 	[ 'href' => admin_url( 'admin.php?page=pcore-reindex-ids' ), 'icon' => 'fa-sort-numeric-down', 'label' => __( 'Reindex IDs', 'psm-core' ), 'color' => '#fbbf24' ],
+	[ 'href' => admin_url( 'admin.php?page=pcore-about' ), 'icon' => 'fa-info-circle', 'label' => __( 'About', 'psm-core' ), 'color' => '#94a3b8' ],
 	[ 'href' => admin_url( 'themes.php' ), 'icon' => 'fa-clone', 'label' => __( 'Themes', 'psm-core' ), 'color' => '#fb7185' ],
 	[ 'href' => admin_url( 'users.php' ), 'icon' => 'fa-users', 'label' => __( 'Users', 'psm-core' ), 'color' => '#2dd4bf' ],
 	[ 'href' => admin_url( 'site-health.php' ), 'icon' => 'fa-briefcase-medical', 'label' => __( 'Site Health', 'psm-core' ), 'color' => '#4ade80' ],
@@ -143,6 +144,9 @@ if ( class_exists( 'Fragen\\Singleton' ) && current_user_can( 'manage_network_op
 if ( defined( 'PSM_GHU_VERSION' ) && current_user_can( 'manage_options' ) ) {
 	$more_links[] = [ 'href' => admin_url( 'options-general.php?page=psm-github-updater' ), 'icon' => 'fa-github', 'label' => __( 'GitHub Updater', 'psm-core' ), 'color' => '#38bdf8' ];
 }
+if ( defined( 'CLOUDFLARE_PLUGIN_DIR' ) && current_user_can( 'manage_options' ) ) {
+	$more_links[] = [ 'href' => admin_url( 'options-general.php?page=cloudflare' ), 'icon' => 'fa-cloud', 'label' => __( 'Cloudflare', 'psm-core' ), 'color' => '#f28021' ];
+}
 
 $dev_links = [
 	[ 'href' => 'https://developer.wordpress.org/reference/', 'icon' => 'fa-code', 'label' => __( 'Code', 'psm-core' ), 'color' => '#f28021' ],
@@ -156,6 +160,7 @@ $dev_links = [
 $third_party_links = [
 	[ 'href' => 'https://www.cloudflare.com', 'icon' => 'fa-cloud', 'label' => __( 'Cloudflare', 'psm-core' ), 'color' => '#f28021' ],
 	[ 'href' => 'https://admin.google.com', 'icon' => 'fa-google', 'label' => __( 'Workspace', 'psm-core' ), 'color' => '#4285f4' ],
+	[ 'href' => 'https://business.facebook.com/', 'icon' => 'fa-facebook', 'label' => __( 'Meta Business', 'psm-core' ), 'color' => '#1877f2' ],
 ];
 
 $render_tile = static function ( array $link, bool $external = false ): void {

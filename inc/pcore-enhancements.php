@@ -366,3 +366,33 @@ function pcore_rebuild_search_index_handler() {
 	);
 	exit;
 }
+
+/**
+ * Add a "Trim" button to the Classic Editor Text (HTML) toolbar
+ * to left-align lines and collapse unnecessary spaces/blank lines.
+ */
+add_action('admin_print_footer_scripts', 'pcore_classic_editor_trim_button', 100);
+function pcore_classic_editor_trim_button() {
+	if (!wp_script_is('quicktags', 'done')) {
+		return;
+	}
+	?>
+	<script>
+	if (typeof QTags !== 'undefined') {
+		QTags.addButton('pcore_trim', 'Trim', function () {
+			var el = document.getElementById('content');
+			if (!el) return;
+			var cleaned = el.value
+				.replace(/\r\n?/g, '\n')
+				.split('\n')
+				.map(function (line) { return line.trim(); })
+				.join('\n')
+				.replace(/\n{3,}/g, '\n\n')
+				.trim();
+			el.value = cleaned;
+			el.dispatchEvent(new Event('change', { bubbles: true }));
+		}, '', '', 'Left-align and remove unnecessary spaces and blank lines', 200);
+	}
+	</script>
+	<?php
+}

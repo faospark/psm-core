@@ -52,3 +52,22 @@ body.psm-dark .media-modal .attachment.selected,
 body.psm-dark .media-modal .attachment:focus {
 	box-shadow: inset 0 0 0 3px var(--psm-bg-canvas), inset 0 0 0 6px var(--psm-accent);
 }
+
+/* Fix clipped Add Media toolbar & dark-theme its selects/search input */
+body.psm-dark .media-modal .attachments-browser .media-toolbar,
+body.psm-dark .attachments-browser .media-toolbar {
+	height: auto !important;
+	min-height: 76px;
+	overflow: visible !important;
+	padding-top: 8px;
+	padding-bottom: 10px;
+}
+
+body.psm-dark .media-modal .attachments-browser .media-toolbar select,
+body.psm-dark .media-modal .attachments-browser .media-toolbar input[type="search"],
+body.psm-dark .attachments-browser .media-toolbar select,
+body.psm-dark .attachments-browser .media-toolbar input[type="search"] {
+	background-color: var(--psm-bg-panel, #182032) !important;
+	border-color: var(--psm-border, #2d3748) !important;
+	color: var(--psm-text-strong, #f0f4f8) !important;
+}

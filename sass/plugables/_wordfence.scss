@@ -46,6 +46,11 @@
 /* General Wordfence Styles */
 .wrap.wordfence {
 	max-width: 100%;
+	font-family: inherit !important;
+
+	*:not([class*="fa"]):not([class*="wf-fa"]):not([class*="wf-ion"]):not([class*="dashicons"]):not(pre):not(code) {
+		font-family: inherit !important;
+	}
 
 	h1,
 	h2,
@@ -276,10 +281,30 @@ div.wfLoadingWhite32,
 }
 
 /* Tabs */
-.wfTabsContainer {
-	background-color: var(--psm-bg-panel, #0b101e);
-	border: none;
+.wfTabsContainer,
+.wf-tab-container {
+	background-color: var(--psm-bg-panel, #0b101e) !important;
+	border-bottom: 1px solid var(--psm-border, #232a3a);
 	font-size: 0.7rem;
+}
+
+.wf-tab-container {
+	.wf-tab,
+	.wf-tab a {
+		color: var(--psm-text-muted, #94a3b8) !important;
+		background-color: transparent !important;
+		border-color: transparent !important;
+	}
+
+	.wf-tab.wf-active,
+	.wf-tab:hover {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		border-bottom: 2px solid var(--psm-accent, #5b8cff) !important;
+
+		a {
+			color: var(--psm-text-strong, #f0f4f8) !important;
+		}
+	}
 }
 
 #wfTabs a,
@@ -631,4 +656,24 @@ input.wf-input-text {
 
 .wf-live-traffic-util-overlay-header {
 	background-color: var(--psm-bg-panel, #0b101e);
+}
+
+/* Wordfence Security News Dashboard Widget */
+.wf-security-news {
+	background-color: var(--psm-bg-chrome, #111622) !important;
+	border-color: var(--psm-border, #232a3a) !important;
+	color: var(--psm-text, #c9d1d9) !important;
+
+	ul > li,
+	.wf-security-news-item {
+		background-color: var(--psm-bg-chrome, #111622) !important;
+		border-color: var(--psm-border, #232a3a) !important;
+		color: var(--psm-text, #c9d1d9) !important;
+	}
+
+	.wf-security-news-header,
+	.wf-security-news-footer {
+		background-color: var(--psm-bg-panel, #0b101e) !important;
+		border-color: var(--psm-border, #232a3a) !important;
+	}
 }
