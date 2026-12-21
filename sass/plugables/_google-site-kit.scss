@@ -1,4 +1,4 @@
-// Google Site Kit plugin dark mode compatibility (PSM Dark tokens)
+o// Google Site Kit plugin dark mode compatibility (PSM Dark tokens)
 .googlesitekit-plugin {
 	background-color: var(--psm-bg-panel, #0b101e) !important;
 	color: var(--psm-text, #c9d1d9) !important;
@@ -94,13 +94,17 @@
 		color: #fff !important;
 	}
 
-	// Main dashboard sticky navigation bar & chips
+	// Main dashboard sticky navigation bar & chips (verified from googlesitekit-admin-css)
 	.googlesitekit-navigation,
-	.googlesitekit-navigation__row,
+	.googlesitekit-chip-tab-group,
+	.googlesitekit-chip-tab-group__tab-items,
+	.googlesitekit-chip-tab-group__tab-items-row,
 	.mdc-chip-set {
 		background-color: var(--psm-bg-panel, #0b101e) !important;
 	}
 
+	.googlesitekit-chip,
+	.googlesitekit-chip-tab-group__chip-item,
 	.mdc-chip {
 		background-color: var(--psm-bg-chrome, #111622) !important;
 		color: var(--psm-text, #c9d1d9) !important;
@@ -112,8 +116,14 @@
 		}
 	}
 
+	.googlesitekit-chip-tab-group__chip-item--active {
+		background-color: var(--psm-accent, #5b8cff) !important;
+		color: #fff !important;
+	}
+
 	// Feature tour / popover tooltip ("Unlock more Site Kit features")
 	.googlesitekit-tour-tooltip,
+	.googlesitekit-info-tooltip__content,
 	.googlesitekit-popover,
 	.react-joyride__tooltip {
 		background-color: var(--psm-bg-chrome, #111622) !important;
@@ -131,14 +141,16 @@
 		}
 	}
 
-	// Key metrics tiles (error/ghost/add-metric cards) & tables
+	// Key metrics tiles (error, add-metric CTA, connect-module CTA) & entity search
 	.googlesitekit-km-widget-tile,
 	.googlesitekit-km-widget-tile--error,
-	.googlesitekit-km-add-metric-tile,
-	.googlesitekit-km-widget-tile__add-metric-button,
+	.googlesitekit-km-add-metric-cta-tile,
+	.googlesitekit-km-add-metric-cta-tile__icon,
+	.googlesitekit-km-connect-module-cta-tile,
+	.googlesitekit-km-connect-module-cta-tile__ghost-card,
 	.googlesitekit-analytics-cta,
 	.googlesitekit-entity-search,
-	.googlesitekit-entity-search__input {
+	.googlesitekit-entity-search__actions {
 		background-color: var(--psm-bg-panel, #182032) !important;
 		border-color: var(--psm-border, #2d3748) !important;
 		color: var(--psm-text, #c9d1d9) !important;
@@ -148,8 +160,8 @@
 	.googlesitekit-data-block__datapoint,
 	.googlesitekit-km-widget-tile__metric,
 	.googlesitekit-km-widget-tile__title,
-	.googlesitekit-km-widget-tile__table-row,
-	.googlesitekit-km-widget-tile__table-col,
+	.googlesitekit-km-widget-tile__table-plain-text,
+	.googlesitekit-km-widget-tile__table td,
 	.googlesitekit-table__body-row td,
 	.googlesitekit-table__body-row span {
 		color: var(--psm-text-strong, #f0f4f8) !important;
