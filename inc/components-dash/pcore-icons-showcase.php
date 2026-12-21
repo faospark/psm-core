@@ -93,6 +93,9 @@ function pcore_icons_render_admin_page(): void {
 			box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 			text-align: center;
 		}
+		.pcore-icon-card[hidden] {
+			display: none;
+		}
 		.pcore-icon-preview {
 			width: 44px;
 			height: 44px;
