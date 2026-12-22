@@ -272,6 +272,83 @@ function pcore_media_restore_delete_webp( array $rel_paths ): array {
 }
 
 /**
+ * Fix post_date / post_date_gmt on existing attachments in a YYYY folder whose date year doesn't match.
+ *
+ * @param string $year Four-digit year (e.g. "2020").
+ * @return array{updated:int, skipped:int}
+ */
+function pcore_media_restore_fix_dates( string $year ): array {
+	global $wpdb;
+
+	$result = array(
+		'updated' => 0,
+		'skipped' => 0,
+	);
+
+	if ( ! preg_match( '/^\d{4}$/', $year ) ) {
+		return $result;
+	}
+
+	$upload_dir = wp_upload_dir();
+	$basedir    = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT p.ID, p.post_date, pm.meta_value AS rel_path
+			 FROM {$wpdb->posts} p
+			 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_wp_attached_file'
+			 WHERE p.post_type = 'attachment' AND pm.meta_value LIKE %s",
+			$wpdb->esc_like( $year . '/' ) . '%'
+		)
+	);
+
+	foreach ( $rows as $row ) {
+		if ( substr( (string) $row->post_date, 0, 4 ) === $year ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$rel_path  = ltrim( wp_normalize_path( (string) $row->rel_path ), '/' );
+		$full_path = $basedir . '/' . $rel_path;
+		$mtime     = file_exists( $full_path ) ? filemtime( $full_path ) : false;
+
+		if ( preg_match( '#^(\d{4})/(\d{2})/#', $rel_path, $dm ) ) {
+			$folder_year  = (int) $dm[1];
+			$folder_month = (int) $dm[2];
+			if ( $mtime && (int) gmdate( 'Y', $mtime ) === $folder_year ) {
+				$post_date_gmt = gmdate( 'Y-m-d H:i:s', $mtime );
+			} else {
+				$post_date_gmt = sprintf( '%04d-%02d-01 00:00:00', $folder_year, max( 1, min( 12, $folder_month ) ) );
+			}
+		} else {
+			$post_date_gmt = sprintf( '%04d-01-01 00:00:00', (int) $year );
+		}
+
+		$post_date = get_date_from_gmt( $post_date_gmt );
+
+		$updated = $wpdb->update(
+			$wpdb->posts,
+			array(
+				'post_date'         => $post_date,
+				'post_date_gmt'     => $post_date_gmt,
+				'post_modified'     => $post_date,
+				'post_modified_gmt' => $post_date_gmt,
+			),
+			array( 'ID' => (int) $row->ID ),
+			array( '%s', '%s', '%s', '%s' ),
+			array( '%d' )
+		);
+
+		if ( false !== $updated ) {
+			clean_post_cache( (int) $row->ID );
+			$result['updated']++;
+		}
+	}
+
+	return $result;
+}
+
+/**
  * List available YYYY/MM subdirectories in uploads for quick filtering.
  *
  * @return array<int, string>
@@ -340,12 +417,28 @@ function pcore_media_restore_import_files( array $rel_paths ): array {
 		$title = preg_replace( '/\.[^.]+$/', '', basename( $full_path ) );
 		$title = ucwords( str_replace( array( '-', '_' ), ' ', (string) $title ) );
 
+		$mtime = filemtime( $full_path );
+		if ( preg_match( '#^(\d{4})/(\d{2})/#', $rel_path, $dm ) ) {
+			$folder_year  = (int) $dm[1];
+			$folder_month = (int) $dm[2];
+			if ( $mtime && (int) gmdate( 'Y', $mtime ) === $folder_year ) {
+				$post_date_gmt = gmdate( 'Y-m-d H:i:s', $mtime );
+			} else {
+				$post_date_gmt = sprintf( '%04d-%02d-01 00:00:00', $folder_year, max( 1, min( 12, $folder_month ) ) );
+			}
+		} else {
+			$post_date_gmt = gmdate( 'Y-m-d H:i:s', $mtime ?: time() );
+		}
+		$post_date = get_date_from_gmt( $post_date_gmt );
+
 		$attachment = array(
 			'guid'           => $baseurl . '/' . $rel_path,
 			'post_mime_type' => $filetype['type'],
 			'post_title'     => $title,
 			'post_content'   => '',
 			'post_status'    => 'inherit',
+			'post_date'      => $post_date,
+			'post_date_gmt'  => $post_date_gmt,
 		);
 
 		$attach_id = wp_insert_attachment( $attachment, $full_path );
@@ -381,7 +474,20 @@ function pcore_media_restore_render_page(): void {
 
 	$notice      = null;
 	$webp_notice = null;
-	if ( isset( $_POST['pcore_media_restore_submit'] ) ) {
+	$date_notice = null;
+	$folders     = pcore_media_restore_list_folders();
+	if ( '' === $selected_folder && ! empty( $folders ) ) {
+		$selected_folder = $folders[0];
+	}
+	if ( isset( $_POST['pcore_fix_dates_submit'] ) ) {
+		check_admin_referer( 'pcore_fix_dates_action', 'pcore_fix_dates_nonce' );
+		$date_notice = pcore_media_restore_fix_dates( $selected_folder );
+	} elseif ( isset( $_POST['pcore_media_restore_import_all'] ) ) {
+		check_admin_referer( 'pcore_media_restore_action', 'pcore_media_restore_nonce' );
+		$all_missing = pcore_media_restore_scan( $selected_folder );
+		$all_paths   = array_column( $all_missing, 'rel_path' );
+		$notice      = pcore_media_restore_import_files( $all_paths );
+	} elseif ( isset( $_POST['pcore_media_restore_submit'] ) ) {
 		check_admin_referer( 'pcore_media_restore_action', 'pcore_media_restore_nonce' );
 		$files  = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
 		$notice = pcore_media_restore_import_files( $files );
@@ -392,10 +498,6 @@ function pcore_media_restore_render_page(): void {
 		$webp_notice = pcore_media_restore_delete_webp( $webp_files );
 	}
 
-	$folders = pcore_media_restore_list_folders();
-	if ( '' === $selected_folder && ! empty( $folders ) ) {
-		$selected_folder = $folders[0];
-	}
 	$missing  = pcore_media_restore_scan( $selected_folder );
 	$dup_webp = pcore_media_restore_scan_dup_webp( $selected_folder );
 	?>
@@ -443,6 +545,26 @@ function pcore_media_restore_render_page(): void {
 			<span class="pcore-pill"><?php echo esc_html( count( $missing ) . ' missing' ); ?></span>
 		</form>
 
+		<form method="post" style="margin:0 0 1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+			<?php wp_nonce_field( 'pcore_fix_dates_action', 'pcore_fix_dates_nonce' ); ?>
+			<?php submit_button( sprintf( __( 'Fix Dates for %s', 'psm-core' ), $selected_folder ), 'secondary', 'pcore_fix_dates_submit', false ); ?>
+			<span class="description"><?php esc_html_e( 'Updates already-imported attachments in this year whose date was set to today.', 'psm-core' ); ?></span>
+		</form>
+
+		<?php if ( null !== $date_notice ) : ?>
+			<div class="notice notice-success is-dismissible">
+				<p>
+					<?php
+					printf(
+						esc_html__( 'Dates fixed: %1$d | Already matched year (skipped): %2$d', 'psm-core' ),
+						absint( $date_notice['updated'] ),
+						absint( $date_notice['skipped'] )
+					);
+					?>
+				</p>
+			</div>
+		<?php endif; ?>
+
 		<?php if ( empty( $missing ) ) : ?>
 			<div class="pcore-empty">
 				<p><?php esc_html_e( 'No missing images found for this folder. Everything on disk is already registered in the Media Library.', 'psm-core' ); ?></p>
@@ -450,8 +572,9 @@ function pcore_media_restore_render_page(): void {
 		<?php else : ?>
 			<form method="post">
 				<?php wp_nonce_field( 'pcore_media_restore_action', 'pcore_media_restore_nonce' ); ?>
-				<p style="display:flex;align-items:center;gap:12px;">
+				<p style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
 					<?php submit_button( __( 'Import Selected to Media Library', 'psm-core' ), 'primary', 'pcore_media_restore_submit', false ); ?>
+					<?php submit_button( sprintf( __( 'Import All for %s', 'psm-core' ), $selected_folder ), 'secondary', 'pcore_media_restore_import_all', false ); ?>
 					<label>
 						<input type="checkbox" id="pcore-select-all">
 						<?php esc_html_e( 'Select all', 'psm-core' ); ?>
