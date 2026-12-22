@@ -166,8 +166,8 @@ function pcore_media_restore_scan( string $subdir = '' ): array {
 			continue;
 		}
 		$filename = $file->getFilename();
-		// Skip WordPress-generated resized thumbnails like foo-150x150.png
-		if ( preg_match( '/-\d+x\d+\.(jpe?g|png|gif|webp|avif)$/i', $filename ) ) {
+		// Skip WordPress-generated resized thumbnails like foo-150x150.png and .bk. backup images
+		if ( preg_match( '/-\d+x\d+\.(jpe?g|png|gif|webp|avif)$/i', $filename ) || preg_match( '/\.bk\./i', $filename ) ) {
 			continue;
 		}
 
@@ -477,7 +477,9 @@ function pcore_media_restore_scan_junk( string $subdir = '' ): array {
 		$size     = $file->getSize();
 
 		$reason = '';
-		if ( in_array( $lower, $junk_names, true ) || str_starts_with( $filename, '._' ) || in_array( $ext, $junk_exts, true ) ) {
+		if ( preg_match( '/\.bk\./i', $filename ) ) {
+			$reason = 'BACKUP';
+		} elseif ( in_array( $lower, $junk_names, true ) || str_starts_with( $filename, '._' ) || in_array( $ext, $junk_exts, true ) ) {
 			$reason = 'JUNK';
 		} elseif ( 0 === $size ) {
 			$reason = 'EMPTY';

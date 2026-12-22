@@ -4,7 +4,7 @@
  * Plugin Name: PSM Core
  * Plugin URI: https://www.psm.org.ph
  * Description: Core functionality, optimizations, dark admin theme, custom login, and quick-actions dashboard for WordPress.
- * Version: 2026.12.28
+ * Version: 2026.12.29
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Author: Kenneth Guinto (faospark)
