@@ -478,7 +478,11 @@ function pcore_media_restore_scan_junk( string $subdir = '' ): array {
 
 		$reason = '';
 		if ( preg_match( '/\.bk\./i', $filename ) ) {
-			$reason = 'BACKUP';
+			$orig_name = (string) preg_replace( '/\.bk\./i', '.', $filename, 1 );
+			$orig_path = dirname( $file->getPathname() ) . '/' . $orig_name;
+			$reason    = ( $orig_name !== $filename && file_exists( $orig_path ) && is_file( $orig_path ) )
+				? 'BACKUP (safe)'
+				: 'BACKUP (no original)';
 		} elseif ( in_array( $lower, $junk_names, true ) || str_starts_with( $filename, '._' ) || in_array( $ext, $junk_exts, true ) ) {
 			$reason = 'JUNK';
 		} elseif ( 0 === $size ) {
@@ -544,6 +548,17 @@ function pcore_media_restore_delete_junk( array $rel_paths ): array {
 		if ( ! str_starts_with( $full_path, $basedir . '/' ) ) {
 			$result['skipped']++;
 			continue;
+		}
+
+		// Safety guard: never delete a *.bk.* backup if its original sibling is missing
+		$bn = basename( $full_path );
+		if ( preg_match( '/\.bk\./i', $bn ) ) {
+			$orig_name = (string) preg_replace( '/\.bk\./i', '.', $bn, 1 );
+			$orig_path = dirname( $full_path ) . '/' . $orig_name;
+			if ( $orig_name === $bn || ! file_exists( $orig_path ) || ! is_file( $orig_path ) ) {
+				$result['skipped']++;
+				continue;
+			}
 		}
 
 		wp_delete_file( $full_path );
