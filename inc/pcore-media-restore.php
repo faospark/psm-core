@@ -63,7 +63,7 @@ function pcore_media_restore_scan( string $subdir = '' ): array {
 		$existing[ ltrim( wp_normalize_path( (string) $row ), '/' ) ] = true;
 	}
 
-	$allowed_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg' );
+	$allowed_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'avif', 'svg' );
 	$missing      = array();
 
 	$iterator = new RecursiveIteratorIterator(
@@ -226,6 +226,9 @@ function pcore_media_restore_render_page(): void {
 	}
 
 	$folders = pcore_media_restore_list_folders();
+	if ( '' === $selected_folder && ! empty( $folders ) ) {
+		$selected_folder = $folders[0];
+	}
 	$missing = pcore_media_restore_scan( $selected_folder );
 	?>
 	<div class="wrap">
