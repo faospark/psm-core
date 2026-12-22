@@ -10,6 +10,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'admin_menu', 'pcore_media_restore_register_menu' );
+add_action( 'wp_ajax_pcore_media_restore_batch_import', 'pcore_media_restore_ajax_batch_import' );
+add_action( 'wp_ajax_pcore_media_restore_batch_delete_webp', 'pcore_media_restore_ajax_batch_delete_webp' );
+add_action( 'wp_ajax_pcore_media_restore_batch_delete_junk', 'pcore_media_restore_ajax_batch_delete_junk' );
+
+function pcore_media_restore_ajax_batch_import(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+	}
+	check_ajax_referer( 'pcore_media_restore_action', 'nonce' );
+
+	$files = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
+	$res   = pcore_media_restore_import_files( $files );
+	wp_send_json_success( $res );
+}
+
+function pcore_media_restore_ajax_batch_delete_webp(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+	}
+	check_ajax_referer( 'pcore_dup_webp_action', 'nonce' );
+
+	$files = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
+	$res   = pcore_media_restore_delete_webp( $files );
+	wp_send_json_success( $res );
+}
+
+function pcore_media_restore_ajax_batch_delete_junk(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+	}
+	check_ajax_referer( 'pcore_junk_action', 'nonce' );
+
+	$files = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
+	$res   = pcore_media_restore_delete_junk( $files );
+	wp_send_json_success( $res );
+}
 
 function pcore_media_restore_register_menu(): void {
 	add_submenu_page(
@@ -797,6 +833,15 @@ function pcore_media_restore_render_page(): void {
 			</div>
 		<?php endif; ?>
 
+		<div id="pcoreMediaProgressWrap" style="margin:0 0 1.25rem;padding:12px 16px;background:var(--psm-bg-surface,#fff);border:1px solid var(--psm-border,#ccd0d4);border-radius:8px;" hidden>
+			<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;">
+				<strong id="pcoreMediaStatus" role="status" aria-live="polite"><?php esc_html_e( 'Working...', 'psm-core' ); ?></strong>
+				<button type="button" class="button button-small" id="pcoreMediaStopBtn"><?php esc_html_e( 'Stop', 'psm-core' ); ?></button>
+			</div>
+			<progress id="pcoreMediaProgress" value="0" max="100" style="width:100%;height:18px;"></progress>
+			<div id="pcoreMediaLog" style="max-height:140px;overflow:auto;margin-top:8px;font-family:monospace;font-size:12px;opacity:0.85;"></div>
+		</div>
+
 		<?php if ( ! empty( $year_summary ) ) : ?>
 			<div style="margin:0 0 1.5rem;">
 				<h2 style="margin:0 0 0.5rem;"><?php esc_html_e( 'Summary per Year', 'psm-core' ); ?></h2>
@@ -1100,5 +1145,111 @@ function pcore_media_restore_render_page(): void {
 			</script>
 		<?php endif; ?>
 	</div>
+	<script>
+		(function () {
+			var wrap = document.getElementById('pcoreMediaProgressWrap');
+			var bar = document.getElementById('pcoreMediaProgress');
+			var statusEl = document.getElementById('pcoreMediaStatus');
+			var logEl = document.getElementById('pcoreMediaLog');
+			var stopBtn = document.getElementById('pcoreMediaStopBtn');
+			var stopped = false;
+
+			if (!wrap || !bar || !statusEl || !logEl) return;
+
+			if (stopBtn) {
+				stopBtn.addEventListener('click', function () {
+					stopped = true;
+					statusEl.textContent = 'Stopping after current batch...';
+				});
+			}
+
+			function appendLog(text) {
+				var line = document.createElement('div');
+				line.textContent = text;
+				logEl.appendChild(line);
+				logEl.scrollTop = logEl.scrollHeight;
+			}
+
+			async function runBatches(action, nonce, files, label) {
+				if (!files.length) {
+					alert('No files selected.');
+					return;
+				}
+				stopped = false;
+				wrap.hidden = false;
+				logEl.textContent = '';
+				bar.value = 0;
+				bar.max = files.length;
+
+				var done = 0;
+				var ok = 0;
+				var skip = 0;
+				var errs = 0;
+				var batchSize = action === 'pcore_media_restore_batch_import' ? 3 : 10;
+
+				for (var i = 0; i < files.length; i += batchSize) {
+					if (stopped) {
+						statusEl.textContent = 'Stopped at ' + done + ' / ' + files.length + '.';
+						return;
+					}
+					var chunk = files.slice(i, i + batchSize);
+					statusEl.textContent = label + ': ' + done + ' / ' + files.length + '...';
+
+					var body = new URLSearchParams();
+					body.append('action', action);
+					body.append('nonce', nonce);
+					chunk.forEach(function (f) { body.append('files[]', f); });
+
+					try {
+						var resp = await fetch(ajaxurl, { method: 'POST', credentials: 'same-origin', body: body });
+						var json = await resp.json();
+						if (json && json.success && json.data) {
+							ok += (json.data.imported || json.data.deleted || 0);
+							skip += (json.data.skipped || 0);
+							if (Array.isArray(json.data.errors) && json.data.errors.length) {
+								errs += json.data.errors.length;
+								json.data.errors.forEach(function (e) { appendLog('ERROR: ' + e); });
+							} else {
+								chunk.forEach(function (f) { appendLog('OK: ' + f); });
+							}
+						} else {
+							errs += chunk.length;
+							appendLog('ERROR: Batch failed for ' + chunk.join(', '));
+						}
+					} catch (e) {
+						errs += chunk.length;
+						appendLog('ERROR: Network failure');
+					}
+
+					done += chunk.length;
+					bar.value = done;
+				}
+
+				statusEl.textContent = 'Done! ' + ok + ' processed, ' + skip + ' skipped, ' + errs + ' errors. Refreshing...';
+				setTimeout(function () { window.location.reload(); }, 900);
+			}
+
+			function bindForm(submitName, action, nonceName, checkboxClass, label, useAll) {
+				var btn = document.querySelector('input[name="' + submitName + '"], button[name="' + submitName + '"]');
+				if (!btn) return;
+				btn.addEventListener('click', function (e) {
+					var form = btn.closest('form');
+					if (!form) return;
+					var nonceEl = form.querySelector('input[name="' + nonceName + '"]');
+					if (!nonceEl) return;
+					var selector = useAll ? '.' + checkboxClass : '.' + checkboxClass + ':checked';
+					var files = Array.prototype.map.call(document.querySelectorAll(selector), function (cb) { return cb.value; });
+					if (!files.length) return;
+					e.preventDefault();
+					runBatches(action, nonceEl.value, files, label);
+				});
+			}
+
+			bindForm('pcore_media_restore_submit', 'pcore_media_restore_batch_import', 'pcore_media_restore_nonce', 'pcore-file-cb', 'Importing', false);
+			bindForm('pcore_media_restore_import_all', 'pcore_media_restore_batch_import', 'pcore_media_restore_nonce', 'pcore-file-cb', 'Importing all', true);
+			bindForm('pcore_dup_webp_delete', 'pcore_media_restore_batch_delete_webp', 'pcore_dup_webp_nonce', 'pcore-webp-cb', 'Deleting WebP', false);
+			bindForm('pcore_junk_delete', 'pcore_media_restore_batch_delete_junk', 'pcore_junk_nonce', 'pcore-junk-cb', 'Deleting junk', false);
+		})();
+	</script>
 	<?php
 }
