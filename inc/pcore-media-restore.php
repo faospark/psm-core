@@ -349,6 +349,24 @@ function pcore_media_restore_fix_dates( string $year ): array {
 }
 
 /**
+ * Fix post_date / post_date_gmt on all existing attachments across all YYYY folders whose date year doesn't match.
+ *
+ * @return array{updated:int, skipped:int}
+ */
+function pcore_media_restore_fix_all_dates(): array {
+	$total = array(
+		'updated' => 0,
+		'skipped' => 0,
+	);
+	foreach ( pcore_media_restore_list_folders() as $year ) {
+		$res              = pcore_media_restore_fix_dates( $year );
+		$total['updated'] += $res['updated'];
+		$total['skipped'] += $res['skipped'];
+	}
+	return $total;
+}
+
+/**
  * List available YYYY/MM subdirectories in uploads for quick filtering.
  *
  * @return array<int, string>
@@ -479,7 +497,10 @@ function pcore_media_restore_render_page(): void {
 	if ( '' === $selected_folder && ! empty( $folders ) ) {
 		$selected_folder = $folders[0];
 	}
-	if ( isset( $_POST['pcore_fix_dates_submit'] ) ) {
+	if ( isset( $_POST['pcore_fix_all_dates_submit'] ) ) {
+		check_admin_referer( 'pcore_fix_dates_action', 'pcore_fix_dates_nonce' );
+		$date_notice = pcore_media_restore_fix_all_dates();
+	} elseif ( isset( $_POST['pcore_fix_dates_submit'] ) ) {
 		check_admin_referer( 'pcore_fix_dates_action', 'pcore_fix_dates_nonce' );
 		$date_notice = pcore_media_restore_fix_dates( $selected_folder );
 	} elseif ( isset( $_POST['pcore_media_restore_import_all'] ) ) {
@@ -548,7 +569,8 @@ function pcore_media_restore_render_page(): void {
 		<form method="post" style="margin:0 0 1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
 			<?php wp_nonce_field( 'pcore_fix_dates_action', 'pcore_fix_dates_nonce' ); ?>
 			<?php submit_button( sprintf( __( 'Fix Dates for %s', 'psm-core' ), $selected_folder ), 'secondary', 'pcore_fix_dates_submit', false ); ?>
-			<span class="description"><?php esc_html_e( 'Updates already-imported attachments in this year whose date was set to today.', 'psm-core' ); ?></span>
+			<?php submit_button( __( 'Fix All Dates (All Years)', 'psm-core' ), 'primary', 'pcore_fix_all_dates_submit', false ); ?>
+			<span class="description"><?php esc_html_e( 'Auto-detects and updates any attachment whose date year does not match its upload folder.', 'psm-core' ); ?></span>
 		</form>
 
 		<?php if ( null !== $date_notice ) : ?>
