@@ -111,6 +111,167 @@ function pcore_media_restore_scan( string $subdir = '' ): array {
 }
 
 /**
+ * Scan selected folder for .webp files that have a matching non-webp sibling in the same directory.
+ * Matches both "image.webp" (sibling "image.jpg|png|...") and "image.jpg.webp" (sibling "image.jpg").
+ *
+ * @param string $subdir Relative subfolder (e.g. "2020").
+ * @return array<int, array<string, mixed>>
+ */
+function pcore_media_restore_scan_dup_webp( string $subdir = '' ): array {
+	$upload_dir = wp_upload_dir();
+	$basedir    = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+
+	$target = $basedir;
+	$subdir = trim( str_replace( '\\', '/', $subdir ), '/' );
+	if ( '' !== $subdir ) {
+		if ( str_contains( $subdir, '..' ) ) {
+			return array();
+		}
+		$candidate = realpath( $basedir . '/' . $subdir );
+		if ( false === $candidate ) {
+			return array();
+		}
+		$candidate = wp_normalize_path( $candidate );
+		if ( ! str_starts_with( $candidate, $basedir . '/' ) && $candidate !== $basedir ) {
+			return array();
+		}
+		$target = $candidate;
+	}
+
+	if ( ! is_dir( $target ) ) {
+		return array();
+	}
+
+	$sibling_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'avif' );
+	$duplicates   = array();
+
+	$iterator = new RecursiveIteratorIterator(
+		new RecursiveDirectoryIterator( $target, FilesystemIterator::SKIP_DOTS )
+	);
+
+	foreach ( $iterator as $file ) {
+		if ( ! $file->isFile() ) {
+			continue;
+		}
+		if ( 'webp' !== strtolower( $file->getExtension() ) ) {
+			continue;
+		}
+
+		$full_path = wp_normalize_path( $file->getPathname() );
+		$dir       = dirname( $full_path );
+		$filename  = $file->getFilename();
+		$stem      = substr( $filename, 0, -5 ); // strip ".webp"
+
+		$matched_sibling = '';
+		// Case 1: "image.jpg.webp" -> sibling "image.jpg"
+		if ( file_exists( $dir . '/' . $stem ) && is_file( $dir . '/' . $stem ) ) {
+			$matched_sibling = $stem;
+		} else {
+			// Case 2: "image.webp" -> sibling "image.jpg|png|..."
+			foreach ( $sibling_exts as $ext ) {
+				if ( file_exists( $dir . '/' . $stem . '.' . $ext ) ) {
+					$matched_sibling = $stem . '.' . $ext;
+					break;
+				}
+				$upper = strtoupper( $ext );
+				if ( file_exists( $dir . '/' . $stem . '.' . $upper ) ) {
+					$matched_sibling = $stem . '.' . $upper;
+					break;
+				}
+			}
+		}
+
+		if ( '' === $matched_sibling ) {
+			continue;
+		}
+
+		$rel_path     = ltrim( substr( $full_path, strlen( $basedir ) ), '/' );
+		$duplicates[] = array(
+			'rel_path' => $rel_path,
+			'sibling'  => $matched_sibling,
+			'size'     => $file->getSize(),
+		);
+	}
+
+	usort(
+		$duplicates,
+		static function ( array $a, array $b ): int {
+			return strcmp( $a['rel_path'], $b['rel_path'] );
+		}
+	);
+
+	return $duplicates;
+}
+
+/**
+ * Safely delete selected duplicate .webp files (only if a non-webp sibling exists).
+ *
+ * @param array<int, string> $rel_paths Relative paths under uploads basedir.
+ * @return array{deleted:int, skipped:int, errors:array<int, string>}
+ */
+function pcore_media_restore_delete_webp( array $rel_paths ): array {
+	$upload_dir   = wp_upload_dir();
+	$basedir      = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+	$sibling_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'avif' );
+
+	$result = array(
+		'deleted' => 0,
+		'skipped' => 0,
+		'errors'  => array(),
+	);
+
+	foreach ( $rel_paths as $raw_rel ) {
+		$rel_path = ltrim( str_replace( '\\', '/', sanitize_text_field( wp_unslash( $raw_rel ) ) ), '/' );
+		if ( '' === $rel_path || str_contains( $rel_path, '..' ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$full_path = realpath( $basedir . '/' . $rel_path );
+		if ( false === $full_path ) {
+			$result['errors'][] = sprintf( 'Missing on disk: %s', $rel_path );
+			continue;
+		}
+		$full_path = wp_normalize_path( $full_path );
+		if ( ! str_starts_with( $full_path, $basedir . '/' ) ) {
+			$result['skipped']++;
+			continue;
+		}
+		if ( 'webp' !== strtolower( pathinfo( $full_path, PATHINFO_EXTENSION ) ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$dir  = dirname( $full_path );
+		$stem = substr( basename( $full_path ), 0, -5 );
+
+		$has_sibling = file_exists( $dir . '/' . $stem ) && is_file( $dir . '/' . $stem );
+		if ( ! $has_sibling ) {
+			foreach ( $sibling_exts as $ext ) {
+				if ( file_exists( $dir . '/' . $stem . '.' . $ext ) || file_exists( $dir . '/' . $stem . '.' . strtoupper( $ext ) ) ) {
+					$has_sibling = true;
+					break;
+				}
+			}
+		}
+
+		if ( ! $has_sibling ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		wp_delete_file( $full_path );
+		if ( file_exists( $full_path ) ) {
+			$result['errors'][] = sprintf( 'Could not delete: %s', $rel_path );
+		} else {
+			$result['deleted']++;
+		}
+	}
+
+	return $result;
+}
+
+/**
  * List available YYYY/MM subdirectories in uploads for quick filtering.
  *
  * @return array<int, string>
@@ -218,18 +379,25 @@ function pcore_media_restore_render_page(): void {
 		$selected_folder = '';
 	}
 
-	$notice = null;
+	$notice      = null;
+	$webp_notice = null;
 	if ( isset( $_POST['pcore_media_restore_submit'] ) ) {
 		check_admin_referer( 'pcore_media_restore_action', 'pcore_media_restore_nonce' );
 		$files  = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
 		$notice = pcore_media_restore_import_files( $files );
+	}
+	if ( isset( $_POST['pcore_dup_webp_delete'] ) ) {
+		check_admin_referer( 'pcore_dup_webp_action', 'pcore_dup_webp_nonce' );
+		$webp_files  = isset( $_POST['webp_files'] ) && is_array( $_POST['webp_files'] ) ? $_POST['webp_files'] : array();
+		$webp_notice = pcore_media_restore_delete_webp( $webp_files );
 	}
 
 	$folders = pcore_media_restore_list_folders();
 	if ( '' === $selected_folder && ! empty( $folders ) ) {
 		$selected_folder = $folders[0];
 	}
-	$missing = pcore_media_restore_scan( $selected_folder );
+	$missing  = pcore_media_restore_scan( $selected_folder );
+	$dup_webp = pcore_media_restore_scan_dup_webp( $selected_folder );
 	?>
 	<div class="wrap">
 		<h1 style="display:flex;align-items:center;gap:8px;">
@@ -328,6 +496,87 @@ function pcore_media_restore_render_page(): void {
 					if (!all) return;
 					all.addEventListener('change', function () {
 						var boxes = document.querySelectorAll('.pcore-file-cb');
+						for (var i = 0; i < boxes.length; i++) {
+							boxes[i].checked = all.checked;
+						}
+					});
+				})();
+			</script>
+		<?php endif; ?>
+
+		<hr style="margin:2rem 0;">
+		<h2 style="display:flex;align-items:center;gap:8px;">
+			<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+			<?php esc_html_e( 'Duplicate WebP Cleanup', 'psm-core' ); ?>
+			<span class="pcore-pill"><?php echo esc_html( count( $dup_webp ) . ' duplicate .webp' ); ?></span>
+		</h2>
+		<p><?php esc_html_e( 'Lists .webp files in the selected year that share a base name with an existing non-WebP image (.jpg, .jpeg, .png, .gif, .avif) in the same folder.', 'psm-core' ); ?></p>
+
+		<?php if ( null !== $webp_notice ) : ?>
+			<div class="notice notice-<?php echo empty( $webp_notice['errors'] ) ? 'success' : 'warning'; ?> is-dismissible">
+				<p>
+					<?php
+					printf(
+						esc_html__( 'Deleted: %1$d | Skipped: %2$d | Errors: %3$d', 'psm-core' ),
+						absint( $webp_notice['deleted'] ),
+						absint( $webp_notice['skipped'] ),
+						absint( count( $webp_notice['errors'] ) )
+					);
+					?>
+				</p>
+				<?php if ( ! empty( $webp_notice['errors'] ) ) : ?>
+					<ul>
+						<?php foreach ( $webp_notice['errors'] as $err ) : ?>
+							<li><?php echo esc_html( $err ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( empty( $dup_webp ) ) : ?>
+			<div class="pcore-empty">
+				<p><?php esc_html_e( 'No duplicate .webp files found for this year.', 'psm-core' ); ?></p>
+			</div>
+		<?php else : ?>
+			<form method="post">
+				<?php wp_nonce_field( 'pcore_dup_webp_action', 'pcore_dup_webp_nonce' ); ?>
+				<p style="display:flex;align-items:center;gap:12px;">
+					<?php submit_button( __( 'Delete Selected Duplicate WebP', 'psm-core' ), 'delete', 'pcore_dup_webp_delete', false ); ?>
+					<label>
+						<input type="checkbox" id="pcore-webp-select-all">
+						<?php esc_html_e( 'Select all', 'psm-core' ); ?>
+					</label>
+				</p>
+				<table class="widefat striped Pcore-table">
+					<thead>
+						<tr>
+							<th style="width:36px;"></th>
+							<th><?php esc_html_e( 'WebP File (to delete)', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'Original Kept', 'psm-core' ); ?></th>
+							<th style="width:100px;"><?php esc_html_e( 'Size', 'psm-core' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $dup_webp as $item ) : ?>
+							<tr>
+								<td>
+									<input type="checkbox" class="pcore-webp-cb" name="webp_files[]" value="<?php echo esc_attr( $item['rel_path'] ); ?>">
+								</td>
+								<td><code><?php echo esc_html( $item['rel_path'] ); ?></code></td>
+								<td><code><?php echo esc_html( $item['sibling'] ); ?></code></td>
+								<td><?php echo esc_html( size_format( $item['size'] ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</form>
+			<script>
+				(function () {
+					var all = document.getElementById('pcore-webp-select-all');
+					if (!all) return;
+					all.addEventListener('change', function () {
+						var boxes = document.querySelectorAll('.pcore-webp-cb');
 						for (var i = 0; i < boxes.length; i++) {
 							boxes[i].checked = all.checked;
 						}
