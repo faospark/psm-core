@@ -12,7 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'admin_menu', 'pcore_media_restore_register_menu' );
 
 function pcore_media_restore_register_menu(): void {
-	add_media_page(
+	add_submenu_page(
+		'pcore-dashboard',
 		__( 'Restore Missing Media', 'psm-core' ),
 		__( 'Restore Missing', 'psm-core' ),
 		'manage_options',
@@ -298,7 +299,7 @@ function pcore_media_restore_fix_dates( string $year ): array {
 			 FROM {$wpdb->posts} p
 			 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_wp_attached_file'
 			 WHERE p.post_type = 'attachment' AND pm.meta_value LIKE %s",
-			$wpdb->esc_like( $year . '/' ) . '%'
+			'%' . $wpdb->esc_like( $year . '/' ) . '%'
 		)
 	);
 
@@ -308,11 +309,12 @@ function pcore_media_restore_fix_dates( string $year ): array {
 			continue;
 		}
 
-		$rel_path  = ltrim( wp_normalize_path( (string) $row->rel_path ), '/' );
-		$full_path = $basedir . '/' . $rel_path;
+		$raw_path  = wp_normalize_path( (string) $row->rel_path );
+		$rel_path  = ltrim( $raw_path, '/' );
+		$full_path = file_exists( $raw_path ) ? $raw_path : ( $basedir . '/' . $rel_path );
 		$mtime     = file_exists( $full_path ) ? filemtime( $full_path ) : false;
 
-		if ( preg_match( '#^(\d{4})/(\d{2})/#', $rel_path, $dm ) ) {
+		if ( preg_match( '#(?:^|/)(\d{4})/(\d{2})/#', $rel_path, $dm ) ) {
 			$folder_year  = (int) $dm[1];
 			$folder_month = (int) $dm[2];
 			if ( $mtime && (int) gmdate( 'Y', $mtime ) === $folder_year ) {

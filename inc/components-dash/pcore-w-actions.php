@@ -67,7 +67,7 @@ $primary_links = array_merge( $primary_links, [
 	[ 'href' => admin_url( 'admin.php?page=pcore-icons' ), 'icon' => 'fa-icons', 'label' => __( 'SVG Icons', 'psm-core' ), 'color' => '#f472b6' ],
 	[ 'href' => admin_url( 'admin.php?page=psm-pwa' ), 'icon' => 'fa-mobile-alt', 'label' => __( 'PWA', 'psm-core' ), 'color' => '#2dd4bf' ],
 	[ 'href' => admin_url( 'admin.php?page=pcore-reindex-ids' ), 'icon' => 'fa-sort-numeric-down', 'label' => __( 'Reindex IDs', 'psm-core' ), 'color' => '#fbbf24' ],
-	[ 'href' => admin_url( 'upload.php?page=pcore-media-restore' ), 'icon' => 'fa-images', 'label' => __( 'Restore Media', 'psm-core' ), 'color' => '#38bdf8' ],
+	[ 'href' => admin_url( 'admin.php?page=pcore-media-restore' ), 'icon' => 'fa-images', 'label' => __( 'Restore Media', 'psm-core' ), 'color' => '#38bdf8' ],
 	[ 'href' => admin_url( 'admin.php?page=pcore-about' ), 'icon' => 'fa-info-circle', 'label' => __( 'About', 'psm-core' ), 'color' => '#94a3b8' ],
 	[ 'href' => admin_url( 'themes.php' ), 'icon' => 'fa-clone', 'label' => __( 'Themes', 'psm-core' ), 'color' => '#fb7185' ],
 	[ 'href' => admin_url( 'users.php' ), 'icon' => 'fa-users', 'label' => __( 'Users', 'psm-core' ), 'color' => '#2dd4bf' ],
