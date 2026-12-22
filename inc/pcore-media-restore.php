@@ -56,12 +56,62 @@ function pcore_media_restore_scan( string $subdir = '' ): array {
 		return array();
 	}
 
-	$existing_rows = $wpdb->get_col(
-		"SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file'"
+	$existing_rows = $wpdb->get_results(
+		"SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('_wp_attached_file', '_wp_attachment_metadata')"
 	);
-	$existing = array();
+	$by_post = array();
 	foreach ( $existing_rows as $row ) {
-		$existing[ ltrim( wp_normalize_path( (string) $row ), '/' ) ] = true;
+		$by_post[ (int) $row->post_id ][ (string) $row->meta_key ] = (string) $row->meta_value;
+	}
+
+	$existing       = array();
+	$basedir_prefix = trailingslashit( $basedir );
+	foreach ( $by_post as $meta_map ) {
+		$dir = '';
+		if ( ! empty( $meta_map['_wp_attached_file'] ) ) {
+			$rel = wp_normalize_path( $meta_map['_wp_attached_file'] );
+			if ( str_starts_with( $rel, $basedir_prefix ) ) {
+				$rel = substr( $rel, strlen( $basedir_prefix ) );
+			}
+			$rel = ltrim( $rel, '/' );
+			if ( '' !== $rel ) {
+				$existing[ $rel ] = true;
+				$d                = dirname( $rel );
+				$dir              = '.' === $d ? '' : $d;
+			}
+		}
+
+		if ( ! empty( $meta_map['_wp_attachment_metadata'] ) ) {
+			$meta = maybe_unserialize( $meta_map['_wp_attachment_metadata'] );
+			if ( is_array( $meta ) ) {
+				if ( ! empty( $meta['file'] ) ) {
+					$mf = wp_normalize_path( (string) $meta['file'] );
+					if ( str_starts_with( $mf, $basedir_prefix ) ) {
+						$mf = substr( $mf, strlen( $basedir_prefix ) );
+					}
+					$mf = ltrim( $mf, '/' );
+					if ( '' !== $mf ) {
+						$existing[ $mf ] = true;
+						if ( '' === $dir ) {
+							$d   = dirname( $mf );
+							$dir = '.' === $d ? '' : $d;
+						}
+					}
+				}
+				if ( ! empty( $meta['original_image'] ) ) {
+					$orig = ltrim( wp_normalize_path( (string) $meta['original_image'] ), '/' );
+					$existing[ ( '' !== $dir ? $dir . '/' : '' ) . $orig ] = true;
+				}
+				if ( ! empty( $meta['sizes'] ) && is_array( $meta['sizes'] ) ) {
+					foreach ( $meta['sizes'] as $size_data ) {
+						if ( is_array( $size_data ) && ! empty( $size_data['file'] ) ) {
+							$sf = ltrim( wp_normalize_path( (string) $size_data['file'] ), '/' );
+							$existing[ ( '' !== $dir ? $dir . '/' : '' ) . $sf ] = true;
+						}
+					}
+				}
+			}
+		}
 	}
 
 	$allowed_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'avif', 'svg' );
@@ -273,57 +323,104 @@ function pcore_media_restore_delete_webp( array $rel_paths ): array {
 }
 
 /**
- * Fix post_date / post_date_gmt on existing attachments in a YYYY folder whose date year doesn't match.
+ * Find already-imported Media Library attachments whose post_date (YYYY-MM) does not match their YYYY/MM/ folder.
  *
- * @param string $year Four-digit year (e.g. "2020").
- * @return array{updated:int, skipped:int}
+ * @param string $scope Optional "YYYY" or "YYYY/MM" filter; empty string scans all attachments.
+ * @return array{mismatched: array<int, array<string, mixed>>, matched: int}
  */
-function pcore_media_restore_fix_dates( string $year ): array {
+function pcore_media_restore_find_mismatched_dates( string $scope = '' ): array {
 	global $wpdb;
 
+	$mismatched = array();
+	$matched    = 0;
+
+	if ( '' !== $scope ) {
+		if ( ! preg_match( '/^\d{4}(?:\/\d{2})?$/', $scope ) ) {
+			return array(
+				'mismatched' => array(),
+				'matched'    => 0,
+			);
+		}
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT p.ID, p.post_date, pm.meta_value AS rel_path
+				 FROM {$wpdb->posts} p
+				 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_wp_attached_file'
+				 WHERE p.post_type = 'attachment' AND pm.meta_value LIKE %s",
+				'%' . $wpdb->esc_like( $scope . '/' ) . '%'
+			)
+		);
+	} else {
+		$rows = $wpdb->get_results(
+			"SELECT p.ID, p.post_date, pm.meta_value AS rel_path
+			 FROM {$wpdb->posts} p
+			 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_wp_attached_file'
+			 WHERE p.post_type = 'attachment'"
+		);
+	}
+
+	foreach ( $rows as $row ) {
+		$raw_path = wp_normalize_path( (string) $row->rel_path );
+		$rel_path = ltrim( $raw_path, '/' );
+
+		if ( ! preg_match( '#(?:^|/)(\d{4})/(\d{2})/#', $rel_path, $dm ) ) {
+			continue;
+		}
+
+		$folder_year  = (int) $dm[1];
+		$folder_month = max( 1, min( 12, (int) $dm[2] ) );
+		$target_ym    = sprintf( '%04d-%02d', $folder_year, $folder_month );
+
+		if ( substr( (string) $row->post_date, 0, 7 ) === $target_ym ) {
+			$matched++;
+			continue;
+		}
+
+		$mismatched[] = array(
+			'ID'        => (int) $row->ID,
+			'post_date' => (string) $row->post_date,
+			'raw_path'  => $raw_path,
+			'rel_path'  => $rel_path,
+			'target_ym' => $target_ym,
+		);
+	}
+
+	return array(
+		'mismatched' => $mismatched,
+		'matched'    => $matched,
+	);
+}
+
+/**
+ * Fix post_date / post_date_gmt on existing attachments whose date (YYYY-MM) doesn't match their upload folder.
+ *
+ * @param string $scope Optional "YYYY" or "YYYY/MM" filter; empty string fixes all attachments.
+ * @return array{updated:int, skipped:int}
+ */
+function pcore_media_restore_fix_dates( string $scope = '' ): array {
+	global $wpdb;
+
+	$found  = pcore_media_restore_find_mismatched_dates( $scope );
 	$result = array(
 		'updated' => 0,
-		'skipped' => 0,
+		'skipped' => $found['matched'],
 	);
 
-	if ( ! preg_match( '/^\d{4}$/', $year ) ) {
+	if ( empty( $found['mismatched'] ) ) {
 		return $result;
 	}
 
 	$upload_dir = wp_upload_dir();
 	$basedir    = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
 
-	$rows = $wpdb->get_results(
-		$wpdb->prepare(
-			"SELECT p.ID, p.post_date, pm.meta_value AS rel_path
-			 FROM {$wpdb->posts} p
-			 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_wp_attached_file'
-			 WHERE p.post_type = 'attachment' AND pm.meta_value LIKE %s",
-			'%' . $wpdb->esc_like( $year . '/' ) . '%'
-		)
-	);
-
-	foreach ( $rows as $row ) {
-		if ( substr( (string) $row->post_date, 0, 4 ) === $year ) {
-			$result['skipped']++;
-			continue;
-		}
-
-		$raw_path  = wp_normalize_path( (string) $row->rel_path );
-		$rel_path  = ltrim( $raw_path, '/' );
-		$full_path = file_exists( $raw_path ) ? $raw_path : ( $basedir . '/' . $rel_path );
+	foreach ( $found['mismatched'] as $item ) {
+		$full_path = file_exists( $item['raw_path'] ) ? $item['raw_path'] : ( $basedir . '/' . $item['rel_path'] );
 		$mtime     = file_exists( $full_path ) ? filemtime( $full_path ) : false;
 
-		if ( preg_match( '#(?:^|/)(\d{4})/(\d{2})/#', $rel_path, $dm ) ) {
-			$folder_year  = (int) $dm[1];
-			$folder_month = (int) $dm[2];
-			if ( $mtime && (int) gmdate( 'Y', $mtime ) === $folder_year ) {
-				$post_date_gmt = gmdate( 'Y-m-d H:i:s', $mtime );
-			} else {
-				$post_date_gmt = sprintf( '%04d-%02d-01 00:00:00', $folder_year, max( 1, min( 12, $folder_month ) ) );
-			}
+		if ( $mtime && gmdate( 'Y-m', $mtime ) === $item['target_ym'] ) {
+			$post_date_gmt = gmdate( 'Y-m-d H:i:s', $mtime );
 		} else {
-			$post_date_gmt = sprintf( '%04d-01-01 00:00:00', (int) $year );
+			$post_date_gmt = sprintf( '%s-01 00:00:00', $item['target_ym'] );
 		}
 
 		$post_date = get_date_from_gmt( $post_date_gmt );
@@ -336,13 +433,13 @@ function pcore_media_restore_fix_dates( string $year ): array {
 				'post_modified'     => $post_date,
 				'post_modified_gmt' => $post_date_gmt,
 			),
-			array( 'ID' => (int) $row->ID ),
+			array( 'ID' => (int) $item['ID'] ),
 			array( '%s', '%s', '%s', '%s' ),
 			array( '%d' )
 		);
 
 		if ( false !== $updated ) {
-			clean_post_cache( (int) $row->ID );
+			clean_post_cache( (int) $item['ID'] );
 			$result['updated']++;
 		}
 	}
@@ -351,25 +448,16 @@ function pcore_media_restore_fix_dates( string $year ): array {
 }
 
 /**
- * Fix post_date / post_date_gmt on all existing attachments across all YYYY folders whose date year doesn't match.
+ * Fix post_date / post_date_gmt on all existing attachments across all years whose date doesn't match their upload folder.
  *
  * @return array{updated:int, skipped:int}
  */
 function pcore_media_restore_fix_all_dates(): array {
-	$total = array(
-		'updated' => 0,
-		'skipped' => 0,
-	);
-	foreach ( pcore_media_restore_list_folders() as $year ) {
-		$res              = pcore_media_restore_fix_dates( $year );
-		$total['updated'] += $res['updated'];
-		$total['skipped'] += $res['skipped'];
-	}
-	return $total;
+	return pcore_media_restore_fix_dates( '' );
 }
 
 /**
- * List available YYYY/MM subdirectories in uploads for quick filtering.
+ * List available YYYY year subdirectories in uploads for quick filtering.
  *
  * @return array<int, string>
  */
@@ -382,7 +470,7 @@ function pcore_media_restore_list_folders(): array {
 		return $folders;
 	}
 
-	foreach ( glob( $basedir . '/[0-9][0-9][0-9][0-9]/[0-9][0-9]', GLOB_ONLYDIR ) ?: array() as $dir ) {
+	foreach ( glob( $basedir . '/[0-9][0-9][0-9][0-9]', GLOB_ONLYDIR ) ?: array() as $dir ) {
 		$folders[] = ltrim( str_replace( wp_normalize_path( $basedir ), '', wp_normalize_path( $dir ) ), '/' );
 	}
 
@@ -440,11 +528,12 @@ function pcore_media_restore_import_files( array $rel_paths ): array {
 		$mtime = filemtime( $full_path );
 		if ( preg_match( '#^(\d{4})/(\d{2})/#', $rel_path, $dm ) ) {
 			$folder_year  = (int) $dm[1];
-			$folder_month = (int) $dm[2];
-			if ( $mtime && (int) gmdate( 'Y', $mtime ) === $folder_year ) {
+			$folder_month = max( 1, min( 12, (int) $dm[2] ) );
+			$target_ym    = sprintf( '%04d-%02d', $folder_year, $folder_month );
+			if ( $mtime && gmdate( 'Y-m', $mtime ) === $target_ym ) {
 				$post_date_gmt = gmdate( 'Y-m-d H:i:s', $mtime );
 			} else {
-				$post_date_gmt = sprintf( '%04d-%02d-01 00:00:00', $folder_year, max( 1, min( 12, $folder_month ) ) );
+				$post_date_gmt = sprintf( '%s-01 00:00:00', $target_ym );
 			}
 		} else {
 			$post_date_gmt = gmdate( 'Y-m-d H:i:s', $mtime ?: time() );
@@ -521,8 +610,10 @@ function pcore_media_restore_render_page(): void {
 		$webp_notice = pcore_media_restore_delete_webp( $webp_files );
 	}
 
-	$missing  = pcore_media_restore_scan( $selected_folder );
-	$dup_webp = pcore_media_restore_scan_dup_webp( $selected_folder );
+	$missing          = pcore_media_restore_scan( $selected_folder );
+	$dup_webp         = pcore_media_restore_scan_dup_webp( $selected_folder );
+	$all_mismatched   = pcore_media_restore_find_mismatched_dates( '' );
+	$mismatched_count = count( $all_mismatched['mismatched'] );
 	?>
 	<div class="wrap">
 		<h1 style="display:flex;align-items:center;gap:8px;">
@@ -555,16 +646,15 @@ function pcore_media_restore_render_page(): void {
 
 		<form method="get" style="margin:1rem 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
 			<input type="hidden" name="page" value="pcore-media-restore">
-			<label for="pcore-folder-filter"><strong><?php esc_html_e( 'Folder:', 'psm-core' ); ?></strong></label>
+			<label for="pcore-folder-filter"><strong><?php esc_html_e( 'Year:', 'psm-core' ); ?></strong></label>
 			<select id="pcore-folder-filter" name="folder">
-				<option value=""><?php esc_html_e( 'All uploads folders', 'psm-core' ); ?></option>
 				<?php foreach ( $folders as $folder ) : ?>
 					<option value="<?php echo esc_attr( $folder ); ?>" <?php selected( $selected_folder, $folder ); ?>>
 						<?php echo esc_html( $folder ); ?>
 					</option>
 				<?php endforeach; ?>
 			</select>
-			<?php submit_button( __( 'Scan Folder', 'psm-core' ), 'secondary', 'submit', false ); ?>
+			<?php submit_button( __( 'Scan Year', 'psm-core' ), 'secondary', 'submit', false ); ?>
 			<span class="pcore-pill"><?php echo esc_html( count( $missing ) . ' missing' ); ?></span>
 		</form>
 
@@ -572,7 +662,8 @@ function pcore_media_restore_render_page(): void {
 			<?php wp_nonce_field( 'pcore_fix_dates_action', 'pcore_fix_dates_nonce' ); ?>
 			<?php submit_button( sprintf( __( 'Fix Dates for %s', 'psm-core' ), $selected_folder ), 'secondary', 'pcore_fix_dates_submit', false ); ?>
 			<?php submit_button( __( 'Fix All Dates (All Years)', 'psm-core' ), 'primary', 'pcore_fix_all_dates_submit', false ); ?>
-			<span class="description"><?php esc_html_e( 'Auto-detects and updates any attachment whose date year does not match its upload folder.', 'psm-core' ); ?></span>
+			<span class="pcore-pill"><?php echo esc_html( $mismatched_count . ' mismatched in library' ); ?></span>
+			<span class="description"><?php esc_html_e( 'Auto-detects and updates any already-imported Media Library attachment whose post date (YYYY-MM) does not match its upload folder.', 'psm-core' ); ?></span>
 		</form>
 
 		<?php if ( null !== $date_notice ) : ?>
@@ -580,7 +671,7 @@ function pcore_media_restore_render_page(): void {
 				<p>
 					<?php
 					printf(
-						esc_html__( 'Dates fixed: %1$d | Already matched year (skipped): %2$d', 'psm-core' ),
+						esc_html__( 'Dates fixed: %1$d | Already matched folder date (skipped): %2$d', 'psm-core' ),
 						absint( $date_notice['updated'] ),
 						absint( $date_notice['skipped'] )
 					);
