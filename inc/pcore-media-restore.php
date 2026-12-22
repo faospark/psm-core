@@ -14,6 +14,7 @@ add_action( 'wp_ajax_pcore_media_restore_scan_year', 'pcore_media_restore_ajax_s
 add_action( 'wp_ajax_pcore_media_restore_batch_import', 'pcore_media_restore_ajax_batch_import' );
 add_action( 'wp_ajax_pcore_media_restore_batch_delete_webp', 'pcore_media_restore_ajax_batch_delete_webp' );
 add_action( 'wp_ajax_pcore_media_restore_batch_delete_junk', 'pcore_media_restore_ajax_batch_delete_junk' );
+add_action( 'wp_ajax_pcore_media_restore_batch_delete_duplicates', 'pcore_media_restore_ajax_batch_delete_duplicates' );
 
 function pcore_media_restore_ajax_scan_year(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -27,10 +28,11 @@ function pcore_media_restore_ajax_scan_year(): void {
 	}
 
 	$row = array(
-		'year'    => $year,
-		'missing' => count( pcore_media_restore_scan( $year ) ),
-		'webp'    => count( pcore_media_restore_scan_dup_webp( $year ) ),
-		'junk'    => count( pcore_media_restore_scan_junk( $year ) ),
+		'year'       => $year,
+		'missing'    => count( pcore_media_restore_scan( $year ) ),
+		'webp'       => count( pcore_media_restore_scan_dup_webp( $year ) ),
+		'junk'       => count( pcore_media_restore_scan_junk( $year ) ),
+		'duplicates' => count( pcore_media_restore_scan_possible_duplicates( $year ) ),
 	);
 
 	$summary          = get_transient( 'pcore_media_scan_summary' );
@@ -73,6 +75,18 @@ function pcore_media_restore_ajax_batch_delete_junk(): void {
 
 	$files = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
 	$res   = pcore_media_restore_delete_junk( $files );
+	wp_send_json_success( $res );
+}
+
+function pcore_media_restore_ajax_batch_delete_duplicates(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+	}
+	check_ajax_referer( 'pcore_dups_action', 'nonce' );
+
+	$ids = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
+	$res = pcore_media_restore_delete_duplicates( $ids );
+	delete_transient( 'pcore_media_scan_summary' );
 	wp_send_json_success( $res );
 }
 
@@ -551,6 +565,251 @@ function pcore_media_restore_scan_junk( string $subdir = '' ): array {
 }
 
 /**
+ * Scan Media Library attachments for possible duplicates (-N suffix) and
+ * resized thumbnails (-WxH) registered as standalone attachments.
+ *
+ * @param string $subdir Optional "YYYY" or "YYYY/MM" filter.
+ * @return array<int, array<string, mixed>>
+ */
+function pcore_media_restore_scan_possible_duplicates( string $subdir = '' ): array {
+	global $wpdb;
+
+	$subdir = trim( str_replace( '\\', '/', $subdir ), '/' );
+	if ( '' !== $subdir && ! preg_match( '/^\d{4}(?:\/\d{2})?$/', $subdir ) ) {
+		return array();
+	}
+
+	$upload_dir     = wp_upload_dir();
+	$basedir        = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+	$baseurl        = untrailingslashit( $upload_dir['baseurl'] );
+	$basedir_prefix = trailingslashit( $basedir );
+
+	$rows = $wpdb->get_results(
+		"SELECT p.ID, p.post_title, pm.meta_value AS rel_path
+		 FROM {$wpdb->posts} p
+		 INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_wp_attached_file'
+		 WHERE p.post_type = 'attachment'"
+	);
+
+	if ( empty( $rows ) ) {
+		return array();
+	}
+
+	$by_rel_path = array();
+	$items       = array();
+
+	foreach ( $rows as $row ) {
+		$rel = wp_normalize_path( (string) $row->rel_path );
+		if ( str_starts_with( $rel, $basedir_prefix ) ) {
+			$rel = substr( $rel, strlen( $basedir_prefix ) );
+		}
+		$rel = ltrim( $rel, '/' );
+		if ( '' === $rel ) {
+			continue;
+		}
+		$key = strtolower( $rel );
+		if ( ! isset( $by_rel_path[ $key ] ) ) {
+			$by_rel_path[ $key ] = (int) $row->ID;
+		}
+		$items[] = array(
+			'ID'       => (int) $row->ID,
+			'title'    => (string) $row->post_title,
+			'rel_path' => $rel,
+		);
+	}
+
+	$image_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg' );
+	$scope_re   = '' !== $subdir ? '#^' . preg_quote( $subdir, '#' ) . '/#' : '';
+	$found      = array();
+
+	foreach ( $items as $item ) {
+		$rel = $item['rel_path'];
+		if ( '' !== $scope_re && ! preg_match( $scope_re, $rel ) ) {
+			continue;
+		}
+
+		$dir      = dirname( $rel );
+		$dir      = '.' === $dir ? '' : $dir;
+		$filename = basename( $rel );
+		$ext      = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		if ( ! in_array( $ext, $image_exts, true ) ) {
+			continue;
+		}
+
+		$reason       = '';
+		$orig_rel     = '';
+		$orig_id      = 0;
+		$has_original = false;
+
+		// Case 1: WordPress resized thumbnail (e.g. photo-300x200.jpg) stored as the attachment itself.
+		if ( preg_match( '/^(.+)-(\d+x\d+)\.(jpe?g|png|gif|webp|avif)$/i', $filename, $m ) ) {
+			$candidate_rel = ( '' !== $dir ? $dir . '/' : '' ) . $m[1] . '.' . $m[3];
+			$orig_key      = strtolower( $candidate_rel );
+
+			if ( isset( $by_rel_path[ $orig_key ] ) ) {
+				$orig_rel     = $candidate_rel;
+				$orig_id      = $by_rel_path[ $orig_key ];
+				$has_original = true;
+			} elseif ( is_file( $basedir . '/' . $candidate_rel ) ) {
+				$orig_rel     = $candidate_rel;
+				$has_original = true;
+			}
+
+			$reason = $has_original ? 'THUMBNAIL AS IMAGE' : 'THUMBNAIL (no original)';
+		} elseif ( preg_match( '/^(.+)-(\d+)\.([a-z0-9]+)$/i', $filename, $m ) ) {
+			// Case 2: Duplicate suffix (e.g. photo-1.jpg, photo-2.png) with a matching base file.
+			$candidate_rel = ( '' !== $dir ? $dir . '/' : '' ) . $m[1] . '.' . $m[3];
+			$orig_key      = strtolower( $candidate_rel );
+
+			if ( isset( $by_rel_path[ $orig_key ] ) ) {
+				$orig_rel     = $candidate_rel;
+				$orig_id      = $by_rel_path[ $orig_key ];
+				$has_original = true;
+			} elseif ( is_file( $basedir . '/' . $candidate_rel ) ) {
+				$orig_rel     = $candidate_rel;
+				$has_original = true;
+			}
+
+			if ( $has_original ) {
+				$reason = 'DUPLICATE (-N)';
+			}
+		}
+
+		if ( '' === $reason ) {
+			continue;
+		}
+
+		$full_path = $basedir . '/' . $rel;
+		$size      = is_file( $full_path ) ? (int) filesize( $full_path ) : 0;
+		$dims      = is_file( $full_path ) && 'svg' !== $ext ? @getimagesize( $full_path ) : false;
+
+		$orig_url    = '';
+		$orig_size   = 0;
+		$orig_width  = 0;
+		$orig_height = 0;
+		if ( '' !== $orig_rel ) {
+			$orig_url  = $baseurl . '/' . str_replace( '%2F', '/', rawurlencode( $orig_rel ) );
+			$orig_full = $basedir . '/' . $orig_rel;
+			if ( is_file( $orig_full ) ) {
+				$orig_size = (int) filesize( $orig_full );
+				$orig_ext  = strtolower( pathinfo( $orig_full, PATHINFO_EXTENSION ) );
+				$orig_dims = 'svg' !== $orig_ext ? @getimagesize( $orig_full ) : false;
+				if ( is_array( $orig_dims ) ) {
+					$orig_width  = (int) $orig_dims[0];
+					$orig_height = (int) $orig_dims[1];
+				}
+			}
+		}
+
+		$found[] = array(
+			'ID'              => $item['ID'],
+			'title'           => $item['title'],
+			'rel_path'        => $rel,
+			'url'             => $baseurl . '/' . str_replace( '%2F', '/', rawurlencode( $rel ) ),
+			'width'           => is_array( $dims ) ? (int) $dims[0] : 0,
+			'height'          => is_array( $dims ) ? (int) $dims[1] : 0,
+			'reason'          => $reason,
+			'original'        => $orig_rel,
+			'original_id'     => $orig_id,
+			'original_url'    => $orig_url,
+			'original_size'   => $orig_size,
+			'original_width'  => $orig_width,
+			'original_height' => $orig_height,
+			'has_original'    => $has_original,
+			'size'            => $size,
+		);
+	}
+
+	usort(
+		$found,
+		static function ( array $a, array $b ): int {
+			return strcmp( $a['rel_path'], $b['rel_path'] );
+		}
+	);
+
+	return $found;
+}
+
+/**
+ * Safely delete selected duplicate/thumbnail attachment IDs (only if an original exists).
+ *
+ * @param array<int, mixed> $raw_ids Attachment post IDs.
+ * @return array{deleted:int, skipped:int, errors:array<int, string>}
+ */
+function pcore_media_restore_delete_duplicates( array $raw_ids ): array {
+	global $wpdb;
+
+	$upload_dir     = wp_upload_dir();
+	$basedir        = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+	$basedir_prefix = trailingslashit( $basedir );
+
+	$result = array(
+		'deleted' => 0,
+		'skipped' => 0,
+		'errors'  => array(),
+	);
+
+	foreach ( $raw_ids as $raw_id ) {
+		$attach_id = absint( $raw_id );
+		if ( ! $attach_id || 'attachment' !== get_post_type( $attach_id ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$rel = wp_normalize_path( (string) get_post_meta( $attach_id, '_wp_attached_file', true ) );
+		if ( str_starts_with( $rel, $basedir_prefix ) ) {
+			$rel = substr( $rel, strlen( $basedir_prefix ) );
+		}
+		$rel = ltrim( $rel, '/' );
+		if ( '' === $rel ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$dir      = dirname( $rel );
+		$dir      = '.' === $dir ? '' : $dir;
+		$filename = basename( $rel );
+
+		$candidate_rel = '';
+		if ( preg_match( '/^(.+)-(\d+x\d+)\.(jpe?g|png|gif|webp|avif)$/i', $filename, $m ) ) {
+			$candidate_rel = ( '' !== $dir ? $dir . '/' : '' ) . $m[1] . '.' . $m[3];
+		} elseif ( preg_match( '/^(.+)-(\d+)\.([a-z0-9]+)$/i', $filename, $m ) ) {
+			$candidate_rel = ( '' !== $dir ? $dir . '/' : '' ) . $m[1] . '.' . $m[3];
+		}
+
+		if ( '' === $candidate_rel ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$has_orig = is_file( $basedir . '/' . $candidate_rel );
+		if ( ! $has_orig ) {
+			$orig_id = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s LIMIT 1",
+					$candidate_rel
+				)
+			);
+			$has_orig = (bool) $orig_id;
+		}
+
+		if ( ! $has_orig ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$deleted = wp_delete_attachment( $attach_id, true );
+		if ( false === $deleted || null === $deleted ) {
+			$result['errors'][] = sprintf( 'Could not delete attachment #%d (%s)', $attach_id, $rel );
+		} else {
+			$result['deleted']++;
+		}
+	}
+
+	return $result;
+}
+
+/**
  * Safely delete selected junk/unwanted files inside uploads basedir.
  *
  * @param array<int, string> $rel_paths Relative paths under uploads basedir.
@@ -798,7 +1057,7 @@ function pcore_media_restore_render_page(): void {
 	}
 
 	$active_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
-	if ( ! in_array( $active_tab, array( 'overview', 'missing', 'webp', 'junk' ), true ) ) {
+	if ( ! in_array( $active_tab, array( 'overview', 'missing', 'webp', 'junk', 'duplicates' ), true ) ) {
 		$active_tab = 'overview';
 	}
 
@@ -806,6 +1065,7 @@ function pcore_media_restore_render_page(): void {
 	$webp_notice = null;
 	$date_notice = null;
 	$junk_notice = null;
+	$dups_notice = null;
 	$folders     = pcore_media_restore_list_folders();
 
 	if ( isset( $_POST['pcore_fix_all_dates_submit'] ) ) {
@@ -843,6 +1103,12 @@ function pcore_media_restore_render_page(): void {
 		$junk_notice = pcore_media_restore_delete_junk( $junk_files );
 		delete_transient( 'pcore_media_scan_summary' );
 	}
+	if ( isset( $_POST['pcore_dups_delete'] ) ) {
+		check_admin_referer( 'pcore_dups_action', 'pcore_dups_nonce' );
+		$dup_ids     = isset( $_POST['dup_ids'] ) && is_array( $_POST['dup_ids'] ) ? $_POST['dup_ids'] : array();
+		$dups_notice = pcore_media_restore_delete_duplicates( $dup_ids );
+		delete_transient( 'pcore_media_scan_summary' );
+	}
 
 	// Read cached full scan summary instead of re-walking the disk 3x on every click.
 	$cached_summary = get_transient( 'pcore_media_scan_summary' );
@@ -854,21 +1120,25 @@ function pcore_media_restore_render_page(): void {
 	$mismatched_count = count( $all_mismatched['mismatched'] );
 
 	// Only run detailed disk scan for the active tab (never falsely show 0 before a scan runs).
-	$missing   = array();
-	$dup_webp  = array();
-	$junk_list = array();
+	$missing       = array();
+	$dup_webp      = array();
+	$junk_list     = array();
+	$possible_dups = array();
 	if ( 'missing' === $active_tab && ( $has_folder_param || $has_scan ) ) {
 		$missing = pcore_media_restore_scan( $selected_folder );
 	} elseif ( 'webp' === $active_tab && ( $has_folder_param || $has_scan ) ) {
 		$dup_webp = pcore_media_restore_scan_dup_webp( $selected_folder );
 	} elseif ( 'junk' === $active_tab && ( $has_folder_param || $has_scan ) ) {
 		$junk_list = pcore_media_restore_scan_junk( $selected_folder );
+	} elseif ( 'duplicates' === $active_tab && ( $has_folder_param || $has_scan ) ) {
+		$possible_dups = pcore_media_restore_scan_possible_duplicates( $selected_folder );
 	}
 
 	// Derive KPI display counts honestly: "—" until scanned.
 	$sum_missing = $has_scan ? array_sum( array_column( $year_summary, 'missing' ) ) : null;
 	$sum_webp    = $has_scan ? array_sum( array_column( $year_summary, 'webp' ) ) : null;
 	$sum_junk    = $has_scan ? array_sum( array_column( $year_summary, 'junk' ) ) : null;
+	$sum_dups    = $has_scan ? array_sum( array_column( $year_summary, 'duplicates' ) ) : null;
 
 	$missing_display = 'missing' === $active_tab && ( $has_folder_param || $has_scan )
 		? (string) count( $missing )
@@ -879,6 +1149,9 @@ function pcore_media_restore_render_page(): void {
 	$junk_display    = 'junk' === $active_tab && ( $has_folder_param || $has_scan )
 		? (string) count( $junk_list )
 		: ( null !== $sum_junk ? (string) $sum_junk : '—' );
+	$dups_display    = 'duplicates' === $active_tab && ( $has_folder_param || $has_scan )
+		? (string) count( $possible_dups )
+		: ( null !== $sum_dups ? (string) $sum_dups : '—' );
 
 	$all_dup_count = null !== $sum_webp ? (int) $sum_webp : 0;
 
@@ -963,6 +1236,10 @@ function pcore_media_restore_render_page(): void {
 				<div style="font-size:26px;font-weight:700;line-height:1.1;color:var(--psm-text-strong,#1d2327);"><?php echo esc_html( $junk_display ); ?></div>
 				<div style="font-size:12px;text-transform:uppercase;letter-spacing:0.04em;opacity:0.7;margin-top:4px;color:var(--psm-text,#50575e);"><?php esc_html_e( 'Junk & Backups', 'psm-core' ); ?></div>
 			</a>
+			<a href="<?php echo esc_url( $tab_url( 'duplicates' ) ); ?>" style="display:block;padding:14px 16px;text-decoration:none;background:var(--psm-bg-surface,#fff);border:1px solid var(--psm-border,#dcdcde);border-radius:10px;border-top:3px solid #fb923c;">
+				<div style="font-size:26px;font-weight:700;line-height:1.1;color:var(--psm-text-strong,#1d2327);"><?php echo esc_html( $dups_display ); ?></div>
+				<div style="font-size:12px;text-transform:uppercase;letter-spacing:0.04em;opacity:0.7;margin-top:4px;color:var(--psm-text,#50575e);"><?php esc_html_e( 'Possible Duplicates', 'psm-core' ); ?></div>
+			</a>
 		</div>
 
 		<!-- Notices -->
@@ -986,6 +1263,11 @@ function pcore_media_restore_render_page(): void {
 				<p><?php printf( esc_html__( 'Files deleted: %1$d | Skipped: %2$d | Errors: %3$d', 'psm-core' ), absint( $junk_notice['deleted'] ), absint( $junk_notice['skipped'] ), absint( count( $junk_notice['errors'] ) ) ); ?></p>
 			</div>
 		<?php endif; ?>
+		<?php if ( null !== $dups_notice ) : ?>
+			<div class="notice notice-<?php echo empty( $dups_notice['errors'] ) ? 'success' : 'warning'; ?> is-dismissible">
+				<p><?php printf( esc_html__( 'Duplicates deleted: %1$d | Skipped: %2$d | Errors: %3$d', 'psm-core' ), absint( $dups_notice['deleted'] ), absint( $dups_notice['skipped'] ), absint( count( $dups_notice['errors'] ) ) ); ?></p>
+			</div>
+		<?php endif; ?>
 
 		<!-- WordPress Native Tabs -->
 		<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Fix Media Sections', 'psm-core' ); ?>" style="margin-bottom:1.25rem;">
@@ -1000,6 +1282,9 @@ function pcore_media_restore_render_page(): void {
 			</a>
 			<a href="<?php echo esc_url( $tab_url( 'junk' ) ); ?>" class="nav-tab <?php echo 'junk' === $active_tab ? 'nav-tab-active' : ''; ?>"<?php echo 'junk' === $active_tab ? ' aria-current="page"' : ''; ?>>
 				<?php echo esc_html( sprintf( __( 'Junk & Backups (%s)', 'psm-core' ), $junk_display ) ); ?>
+			</a>
+			<a href="<?php echo esc_url( $tab_url( 'duplicates' ) ); ?>" class="nav-tab <?php echo 'duplicates' === $active_tab ? 'nav-tab-active' : ''; ?>"<?php echo 'duplicates' === $active_tab ? ' aria-current="page"' : ''; ?>>
+				<?php echo esc_html( sprintf( __( 'Possible Duplicates (%s)', 'psm-core' ), $dups_display ) ); ?>
 			</a>
 		</nav>
 
@@ -1041,19 +1326,25 @@ function pcore_media_restore_render_page(): void {
 							<th><?php esc_html_e( 'Missing Images', 'psm-core' ); ?></th>
 							<th><?php esc_html_e( 'Duplicate WebP', 'psm-core' ); ?></th>
 							<th><?php esc_html_e( 'Junk & Backups', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'Possible Duplicates', 'psm-core' ); ?></th>
 							<th style="width:140px;"><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php foreach ( $year_summary as $ys ) : ?>
-							<?php $has_issues = ( $ys['missing'] + $ys['webp'] + $ys['junk'] ) > 0; ?>
+							<?php
+							$ys_dups    = isset( $ys['duplicates'] ) ? (int) $ys['duplicates'] : 0;
+							$has_issues = ( $ys['missing'] + $ys['webp'] + $ys['junk'] + $ys_dups ) > 0;
+							$fix_tab    = $ys['missing'] > 0 ? 'missing' : ( $ys['webp'] > 0 ? 'webp' : ( $ys['junk'] > 0 ? 'junk' : ( $ys_dups > 0 ? 'duplicates' : 'overview' ) ) );
+							?>
 							<tr>
 								<td><strong><?php echo esc_html( $ys['year'] ); ?></strong></td>
 								<td><span class="pcore-pill"><?php echo esc_html( $ys['missing'] ); ?></span></td>
 								<td><span class="pcore-pill"><?php echo esc_html( $ys['webp'] ); ?></span></td>
 								<td><span class="pcore-pill"><?php echo esc_html( $ys['junk'] ); ?></span></td>
+								<td><span class="pcore-pill"><?php echo esc_html( $ys_dups ); ?></span></td>
 								<td>
-									<a class="button button-small <?php echo $has_issues ? 'button-primary' : 'button-secondary'; ?>" href="<?php echo esc_url( add_query_arg( array( 'page' => 'pcore-media-restore', 'folder' => $ys['year'], 'tab' => $ys['missing'] > 0 ? 'missing' : ( $ys['webp'] > 0 ? 'webp' : ( $ys['junk'] > 0 ? 'junk' : 'overview' ) ) ), admin_url( 'admin.php' ) ) ); ?>">
+									<a class="button button-small <?php echo $has_issues ? 'button-primary' : 'button-secondary'; ?>" href="<?php echo esc_url( add_query_arg( array( 'page' => 'pcore-media-restore', 'folder' => $ys['year'], 'tab' => $fix_tab ), admin_url( 'admin.php' ) ) ); ?>">
 										<?php echo esc_html( $has_issues ? __( 'Fix Year', 'psm-core' ) : __( 'Clean', 'psm-core' ) ); ?>
 									</a>
 								</td>
@@ -1203,6 +1494,125 @@ function pcore_media_restore_render_page(): void {
 					</table>
 				</form>
 			<?php endif; ?>
+		<?php elseif ( 'duplicates' === $active_tab ) : ?>
+			<p style="margin-top:0;opacity:0.8;"><?php esc_html_e( 'Compare flagged attachments (-1/-2 duplicates or -WxH thumbnails registered as standalone images) side by side against their possible original. Leave items unchecked to keep them, or select and delete the redundant copies. Items marked "THUMBNAIL (no original)" are locked so you cannot delete the only copy.', 'psm-core' ); ?></p>
+
+			<?php if ( ! $has_folder_param && ! $has_scan ) : ?>
+				<div class="pcore-empty"><p><?php esc_html_e( 'Click Scan All Folders above to check for possible duplicates.', 'psm-core' ); ?></p></div>
+			<?php elseif ( empty( $possible_dups ) ) : ?>
+				<div class="pcore-empty">
+					<p><?php echo esc_html( sprintf( __( 'No possible duplicates or thumbnails-as-images found for %s.', 'psm-core' ), $scope_label ) ); ?></p>
+				</div>
+			<?php else : ?>
+				<form method="post">
+					<?php wp_nonce_field( 'pcore_dups_action', 'pcore_dups_nonce' ); ?>
+					<p style="display:flex;align-items:center;gap:12px;margin-top:0;">
+						<?php submit_button( __( 'Delete Selected Duplicates', 'psm-core' ), 'delete', 'pcore_dups_delete', false ); ?>
+						<label><input type="checkbox" data-select-all=".pcore-dups-cb:not(:disabled)"> <?php esc_html_e( 'Select all safe', 'psm-core' ); ?></label>
+					</p>
+					<table class="widefat striped Pcore-table">
+						<thead>
+							<tr>
+								<th style="width:36px;"></th>
+								<th><?php esc_html_e( 'Possible Duplicate / Thumbnail', 'psm-core' ); ?></th>
+								<th style="width:170px;"><?php esc_html_e( 'Reason', 'psm-core' ); ?></th>
+								<th><?php esc_html_e( 'Possible Original (Kept)', 'psm-core' ); ?></th>
+								<th style="width:90px;"><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $possible_dups as $item ) : ?>
+								<?php
+								$is_locked = empty( $item['has_original'] );
+								$dup_dims  = ( $item['width'] > 0 && $item['height'] > 0 ) ? sprintf( '%d×%d', $item['width'], $item['height'] ) : '';
+								$orig_dims = ( $item['original_width'] > 0 && $item['original_height'] > 0 ) ? sprintf( '%d×%d', $item['original_width'], $item['original_height'] ) : '';
+								?>
+								<tr>
+									<td>
+										<input
+											type="checkbox"
+											class="pcore-dups-cb"
+											name="dup_ids[]"
+											value="<?php echo esc_attr( (string) $item['ID'] ); ?>"
+											<?php disabled( $is_locked ); ?>
+											<?php echo $is_locked ? ' title="' . esc_attr__( 'Protected: no matching original exists in this folder.', 'psm-core' ) . '"' : ''; ?>
+										>
+									</td>
+									<td>
+										<div style="display:flex;align-items:center;gap:10px;">
+											<a href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;">
+												<img src="<?php echo esc_url( $item['url'] ); ?>" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:6px;display:block;" loading="lazy">
+											</a>
+											<div style="min-width:0;">
+												<a href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener noreferrer"><code><?php echo esc_html( $item['rel_path'] ); ?></code></a>
+												<div style="font-size:12px;opacity:0.75;margin-top:2px;">
+													<?php
+													$meta_parts = array( sprintf( '#%d %s', $item['ID'], $item['title'] ) );
+													if ( '' !== $dup_dims ) {
+														$meta_parts[] = $dup_dims;
+													}
+													if ( $item['size'] > 0 ) {
+														$meta_parts[] = size_format( $item['size'] );
+													}
+													echo esc_html( implode( ' · ', $meta_parts ) );
+													?>
+												</div>
+											</div>
+										</div>
+									</td>
+									<td><span class="pcore-badge"><?php echo esc_html( $item['reason'] ); ?></span></td>
+									<td>
+										<?php if ( '' !== $item['original'] ) : ?>
+											<div style="display:flex;align-items:center;gap:10px;">
+												<?php if ( '' !== $item['original_url'] ) : ?>
+													<a href="<?php echo esc_url( $item['original_url'] ); ?>" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;">
+														<img src="<?php echo esc_url( $item['original_url'] ); ?>" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:6px;display:block;" loading="lazy">
+													</a>
+												<?php endif; ?>
+												<div style="min-width:0;">
+													<a href="<?php echo esc_url( $item['original_url'] ); ?>" target="_blank" rel="noopener noreferrer"><code><?php echo esc_html( $item['original'] ); ?></code></a>
+													<div style="font-size:12px;opacity:0.75;margin-top:2px;">
+														<?php
+														$orig_parts = array();
+														if ( ! empty( $item['original_id'] ) ) {
+															$orig_edit = get_edit_post_link( (int) $item['original_id'] );
+															if ( $orig_edit ) {
+																echo '<a href="' . esc_url( $orig_edit ) . '">' . esc_html( sprintf( '#%d', $item['original_id'] ) ) . '</a>';
+															} else {
+																echo esc_html( sprintf( '#%d', $item['original_id'] ) );
+															}
+														} else {
+															echo esc_html__( 'On disk only', 'psm-core' );
+														}
+														if ( '' !== $orig_dims ) {
+															$orig_parts[] = $orig_dims;
+														}
+														if ( $item['original_size'] > 0 ) {
+															$orig_parts[] = size_format( $item['original_size'] );
+														}
+														if ( ! empty( $orig_parts ) ) {
+															echo esc_html( ' · ' . implode( ' · ', $orig_parts ) );
+														}
+														?>
+													</div>
+												</div>
+											</div>
+										<?php else : ?>
+											<span style="opacity:0.6;"><?php esc_html_e( 'No original found', 'psm-core' ); ?></span>
+										<?php endif; ?>
+									</td>
+									<td>
+										<?php $edit_link = get_edit_post_link( (int) $item['ID'] ); ?>
+										<?php if ( $edit_link ) : ?>
+											<a class="button button-small" href="<?php echo esc_url( $edit_link ); ?>"><?php esc_html_e( 'Inspect', 'psm-core' ); ?></a>
+										<?php endif; ?>
+									</td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				</form>
+			<?php endif; ?>
 		<?php endif; ?>
 	</div>
 	<script>
@@ -1269,7 +1679,7 @@ function pcore_media_restore_render_page(): void {
 						var resp = await fetch(ajaxurl, { method: 'POST', credentials: 'same-origin', body: body });
 						var json = await resp.json();
 						if (json && json.success && json.data) {
-							appendLog(yr + ': ' + json.data.missing + ' missing, ' + json.data.webp + ' dup webp, ' + json.data.junk + ' junk/backups');
+							appendLog(yr + ': ' + json.data.missing + ' missing, ' + json.data.webp + ' dup webp, ' + json.data.junk + ' junk/backups, ' + (json.data.duplicates || 0) + ' possible dups');
 						} else {
 							appendLog('ERROR scanning ' + yr);
 						}
@@ -1367,6 +1777,7 @@ function pcore_media_restore_render_page(): void {
 			bindForm('pcore_media_restore_import_all', 'pcore_media_restore_batch_import', 'pcore_media_restore_nonce', 'pcore-file-cb', 'Importing all', true);
 			bindForm('pcore_dup_webp_delete', 'pcore_media_restore_batch_delete_webp', 'pcore_dup_webp_nonce', 'pcore-webp-cb', 'Deleting WebP', false);
 			bindForm('pcore_junk_delete', 'pcore_media_restore_batch_delete_junk', 'pcore_junk_nonce', 'pcore-junk-cb', 'Deleting junk', false);
+			bindForm('pcore_dups_delete', 'pcore_media_restore_batch_delete_duplicates', 'pcore_dups_nonce', 'pcore-dups-cb', 'Deleting duplicates', false);
 		})();
 	</script>
 	<?php

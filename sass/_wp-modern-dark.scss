@@ -453,6 +453,25 @@ body.psm-dark.wp-core-ui .button:not(.button-primary):not(.button-link):hover {
 	color: var(--psm-text-strong);
 }
 
+body.psm-dark.wp-core-ui .button:disabled,
+body.psm-dark.wp-core-ui .button[disabled],
+body.psm-dark.wp-core-ui .button.disabled,
+body.psm-dark.wp-core-ui .button-secondary:disabled,
+body.psm-dark.wp-core-ui .button-secondary[disabled],
+body.psm-dark.wp-core-ui .button-secondary.disabled,
+body.psm-dark.wp-core-ui .button-primary:disabled,
+body.psm-dark.wp-core-ui .button-primary[disabled],
+body.psm-dark.wp-core-ui .button-primary.disabled,
+body.psm-dark.wp-core-ui .button-primary-disabled {
+	background: var(--psm-bg-surface) !important;
+	border-color: var(--psm-border) !important;
+	color: var(--psm-text-muted) !important;
+	text-shadow: none !important;
+	box-shadow: none !important;
+	cursor: not-allowed !important;
+	opacity: 0.6;
+}
+
 /* --------------------------------------------------------------------------
  * Consistent Rounded Corners
  * -------------------------------------------------------------------------- */

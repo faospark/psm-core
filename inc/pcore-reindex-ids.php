@@ -949,71 +949,192 @@ function pcore_reindex_render_page(): void {
 		}
 	}
 	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'Reindex Post & Page IDs', 'psm-core' ); ?></h1>
-		<p>
-			<?php esc_html_e( 'Safely collapses gaps in post and page IDs using unused slots. Attachments, menus, revisions, and other post types are never moved so embedded images, galleries, and custom fields remain intact.', 'psm-core' ); ?>
-		</p>
+	<style>
+		.pcore-reindex { max-width: 1120px; margin: 16px 0 32px; color: var(--psm-text, #c9d1d9); }
+		.pcore-reindex-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+		.pcore-reindex-head h1 { margin: 0 0 6px; padding: 0; font-size: 22px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); line-height: 1.3; }
+		.pcore-reindex-sub { margin: 0; max-width: 72ch; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+		.pcore-reindex h2 { margin: 24px 0 10px; font-size: 15px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); }
+		.pcore-reindex h3 { margin: 16px 0 8px; font-size: 13px; font-weight: 600; color: var(--psm-text, #c9d1d9); }
 
-		<div style="margin:14px 0;">
+		.pcore-reindex-guide {
+			padding: 14px 18px; margin-bottom: 16px;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-left: 3px solid var(--psm-accent, #38bdf8);
+			border-radius: 8px;
+			font-size: 13px; line-height: 1.5;
+		}
+		.pcore-reindex-guide h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); }
+		.pcore-reindex-guide ol { margin: 0 0 8px 18px; padding: 0; }
+		.pcore-reindex-guide li { margin: 0 0 4px; color: var(--psm-text, #c9d1d9); }
+		.pcore-reindex-guide p { margin: 0; font-size: 12px; color: var(--psm-text-muted, #9eb0bc); }
+
+		.pcore-reindex-confirm {
+			display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+			padding: 12px 16px; margin-bottom: 16px;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-left: 3px solid var(--psm-warning, #ffb300);
+			border-radius: 8px;
+		}
+		.pcore-reindex-confirm label { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; color: var(--psm-text-strong, #f0f4f8); cursor: pointer; }
+		.pcore-reindex-confirm input[type="checkbox"] { margin: 0; }
+
+		.pcore-reindex-stats {
+			display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 12px; margin: 0 0 20px;
+		}
+		.pcore-reindex-stat {
+			padding: 14px 16px;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 8px;
+		}
+		.pcore-reindex-stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--psm-text-muted, #9eb0bc); margin-bottom: 4px; }
+		.pcore-reindex-stat-value { font-size: 22px; font-weight: 700; line-height: 1.2; color: var(--psm-text-strong, #f0f4f8); font-variant-numeric: tabular-nums; }
+
+		.pcore-reindex table.widefat {
+			width: 100%; border-radius: 8px; overflow: hidden;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			box-shadow: none;
+		}
+		.pcore-reindex table.widefat thead th {
+			padding: 10px 14px; font-size: 12px; font-weight: 600;
+			text-transform: uppercase; letter-spacing: .03em;
+			color: var(--psm-text-muted, #9eb0bc);
+			background: var(--psm-bg-elevated, #1d2530);
+			border-bottom: 1px solid var(--psm-border, #242e3b);
+		}
+		.pcore-reindex table.widefat tbody td {
+			padding: 12px 14px; vertical-align: middle; font-size: 13px;
+			color: var(--psm-text, #c9d1d9);
+			border-bottom: 1px solid var(--psm-border, #242e3b);
+		}
+		.pcore-reindex table.widefat tbody tr:last-child td { border-bottom: 0; }
+		.pcore-reindex .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+		.pcore-reindex .is-center { text-align: center; white-space: nowrap; }
+
+		.pcore-step-badge {
+			display: inline-block; padding: 3px 8px; border-radius: 999px;
+			font-size: 11px; font-weight: 700; letter-spacing: .03em; white-space: nowrap;
+			background: var(--psm-bg-elevated, #1d2530);
+			color: var(--psm-accent, #38bdf8);
+		}
+		.pcore-step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+		.pcore-batch-field {
+			display: inline-flex; align-items: center; gap: 6px;
+			font-size: 12px; font-weight: 600; color: var(--psm-text-muted, #9eb0bc);
+			white-space: nowrap;
+		}
+		.pcore-batch-field input.small-text { width: 58px; min-height: 30px; padding: 0 8px; text-align: center; margin: 0; }
+		.pcore-protected-pill {
+			display: inline-block; padding: 2px 8px; border-radius: 999px;
+			font-size: 11px; font-weight: 600;
+			background: var(--psm-bg-elevated, #1d2530);
+			color: var(--psm-text-muted, #9eb0bc);
+		}
+
+		.pcore-reindex-status-bar {
+			display: flex; flex-direction: column; gap: 6px;
+			padding: 12px 16px; margin: 16px 0;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 8px;
+		}
+		.pcore-reindex-status-bar progress { width: 100%; height: 10px; border-radius: 999px; overflow: hidden; }
+		.pcore-reindex-status-bar #pcoreReindexStatus { font-weight: 600; font-size: 13px; margin: 0; color: var(--psm-text-strong, #f0f4f8); }
+		.pcore-reindex-status-bar #pcoreReindexStatus:empty { display: none; }
+		.pcore-reindex-status-bar .description { margin: 0; font-size: 12px; color: var(--psm-text-muted, #9eb0bc); }
+		#pcoreReindexResults { overflow-x: auto; }
+	</style>
+
+	<div class="wrap pcore-reindex">
+		<div class="pcore-reindex-head">
+			<div>
+				<h1><?php esc_html_e( 'Reindex Post & Page IDs', 'psm-core' ); ?></h1>
+				<p class="pcore-reindex-sub">
+					<?php esc_html_e( 'Safely collapses gaps in post and page IDs using unused slots. Attachments, menus, revisions, and other post types are never moved so embedded images, galleries, and custom fields remain intact.', 'psm-core' ); ?>
+				</p>
+			</div>
 			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
 				&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
 			</a>
-			<label style="margin-left:14px;font-weight:600;">
+		</div>
+
+		<div class="pcore-reindex-guide">
+			<h2><?php esc_html_e( 'How to use this tool (follow in order)', 'psm-core' ); ?></h2>
+			<ol>
+				<li><strong><?php esc_html_e( 'Step 1 — Backup:', 'psm-core' ); ?></strong> <?php esc_html_e( 'Click "Backup Now" to save a JSON snapshot. This automatically unlocks Steps 2–4. Also make a full database backup before changing a live site.', 'psm-core' ); ?></li>
+				<li><strong><?php esc_html_e( 'Step 2 — Posts & Pages:', 'psm-core' ); ?></strong> <?php esc_html_e( 'Click "Dry-Run Scan" to preview planned ID changes, then click "Run Reindex". Use "Pause" anytime or "Rollback (20)" to undo recent moves.', 'psm-core' ); ?></li>
+				<li><strong><?php esc_html_e( 'Step 3 — Attachments (optional):', 'psm-core' ); ?></strong> <?php esc_html_e( 'Click "Scan References" to inspect media ID usage, then "Reindex Attachments" to move and remap them.', 'psm-core' ); ?></li>
+				<li><strong><?php esc_html_e( 'Step 4 — Config & Menus (optional):', 'psm-core' ); ?></strong> <?php esc_html_e( 'Click "Reindex Config & Menus" to compact menu items, custom CSS, global styles, and navigation IDs.', 'psm-core' ); ?></li>
+				<li><strong><?php esc_html_e( 'Step 5 — Finish:', 'psm-core' ); ?></strong> <?php esc_html_e( 'Click "Reset AUTO_INCREMENT" so new posts start at MAX(ID) + 1 and caches are flushed.', 'psm-core' ); ?></li>
+			</ol>
+			<p><?php esc_html_e( 'Tip: Check the ID Breakdown table below first — removing unused junk rows (like revisions or activity) before Step 2 frees up lower ID slots.', 'psm-core' ); ?></p>
+		</div>
+
+		<div class="pcore-reindex-confirm">
+			<label for="pcoreReindexBackupConfirm">
 				<input type="checkbox" id="pcoreReindexBackupConfirm">
 				<?php esc_html_e( 'I have a fresh database backup (required to run steps 2–4)', 'psm-core' ); ?>
 			</label>
 		</div>
 
-		<table class="widefat" style="max-width:960px;margin:14px 0;text-align:center;">
-			<thead>
-				<tr>
-					<th style="text-align:center;"><?php esc_html_e( 'Total Rows', 'psm-core' ); ?></th>
-					<th style="text-align:center;"><?php esc_html_e( 'Highest ID (MAX)', 'psm-core' ); ?></th>
-					<th style="text-align:center;"><?php esc_html_e( 'Posts & Pages', 'psm-core' ); ?></th>
-					<th style="text-align:center;"><?php esc_html_e( 'Attachments', 'psm-core' ); ?></th>
-					<th style="text-align:center;"><?php esc_html_e( 'Logged Moves', 'psm-core' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr>
-					<td><strong style="font-size:18px;"><?php echo esc_html( number_format_i18n( $stat_total ) ); ?></strong></td>
-					<td><strong style="font-size:18px;"><?php echo esc_html( number_format_i18n( $stat_max ) ); ?></strong></td>
-					<td><strong style="font-size:18px;"><?php echo esc_html( number_format_i18n( $stat_pp ) ); ?></strong></td>
-					<td><strong style="font-size:18px;"><?php echo esc_html( number_format_i18n( $stat_att ) ); ?></strong></td>
-					<td><strong style="font-size:18px;"><?php echo esc_html( number_format_i18n( $logged_cnt ) ); ?></strong></td>
-				</tr>
-			</tbody>
-		</table>
+		<div class="pcore-reindex-stats">
+			<div class="pcore-reindex-stat">
+				<div class="pcore-reindex-stat-label"><?php esc_html_e( 'Total Rows', 'psm-core' ); ?></div>
+				<div class="pcore-reindex-stat-value"><?php echo esc_html( number_format_i18n( $stat_total ) ); ?></div>
+			</div>
+			<div class="pcore-reindex-stat">
+				<div class="pcore-reindex-stat-label"><?php esc_html_e( 'Highest ID (MAX)', 'psm-core' ); ?></div>
+				<div class="pcore-reindex-stat-value"><?php echo esc_html( number_format_i18n( $stat_max ) ); ?></div>
+			</div>
+			<div class="pcore-reindex-stat">
+				<div class="pcore-reindex-stat-label"><?php esc_html_e( 'Posts & Pages', 'psm-core' ); ?></div>
+				<div class="pcore-reindex-stat-value"><?php echo esc_html( number_format_i18n( $stat_pp ) ); ?></div>
+			</div>
+			<div class="pcore-reindex-stat">
+				<div class="pcore-reindex-stat-label"><?php esc_html_e( 'Attachments', 'psm-core' ); ?></div>
+				<div class="pcore-reindex-stat-value"><?php echo esc_html( number_format_i18n( $stat_att ) ); ?></div>
+			</div>
+			<div class="pcore-reindex-stat">
+				<div class="pcore-reindex-stat-label"><?php esc_html_e( 'Logged Moves', 'psm-core' ); ?></div>
+				<div class="pcore-reindex-stat-value"><?php echo esc_html( number_format_i18n( $logged_cnt ) ); ?></div>
+			</div>
+		</div>
 
-		<table class="widefat striped" style="max-width:960px;margin:14px 0;">
+		<table class="widefat striped">
 			<thead>
 				<tr>
-					<th style="width:90px;"><?php esc_html_e( 'Step', 'psm-core' ); ?></th>
+					<th style="width:92px;"><?php esc_html_e( 'Step', 'psm-core' ); ?></th>
 					<th><?php esc_html_e( 'What it does', 'psm-core' ); ?></th>
-					<th style="width:460px;"><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
+					<th style="width:520px;"><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
 				<tr>
-					<td><strong><?php esc_html_e( 'Step 1', 'psm-core' ); ?></strong></td>
+					<td><span class="pcore-step-badge"><?php esc_html_e( 'Step 1', 'psm-core' ); ?></span></td>
 					<td><?php esc_html_e( 'Save a protected JSON snapshot before making any changes.', 'psm-core' ); ?></td>
 					<td>
-						<button type="button" class="button" id="pcoreReindexBackupBtn">
-							<?php esc_html_e( 'Backup Now', 'psm-core' ); ?>
-						</button>
+						<div class="pcore-step-actions">
+							<button type="button" class="button" id="pcoreReindexBackupBtn">
+								<?php esc_html_e( 'Backup Now', 'psm-core' ); ?>
+							</button>
+						</div>
 					</td>
 				</tr>
 				<tr>
-					<td><strong><?php esc_html_e( 'Step 2', 'psm-core' ); ?></strong></td>
+					<td><span class="pcore-step-badge"><?php esc_html_e( 'Step 2', 'psm-core' ); ?></span></td>
 					<td><?php esc_html_e( 'Preview and move post & page IDs into the lowest unused slots.', 'psm-core' ); ?></td>
 					<td>
-						<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+						<div class="pcore-step-actions">
 							<button type="button" class="button button-primary" id="pcoreReindexScanBtn">
 								<?php esc_html_e( 'Dry-Run Scan', 'psm-core' ); ?>
 							</button>
-							<label for="pcoreReindexBatchSize">
-								<?php esc_html_e( 'Batch:', 'psm-core' ); ?>
+							<label class="pcore-batch-field" for="pcoreReindexBatchSize">
+								<?php esc_html_e( 'Batch', 'psm-core' ); ?>
 								<input type="number" id="pcoreReindexBatchSize" value="5" min="1" max="20" class="small-text">
 							</label>
 							<button type="button" class="button button-primary" id="pcoreReindexRunBtn" disabled>
@@ -1029,10 +1150,10 @@ function pcore_reindex_render_page(): void {
 					</td>
 				</tr>
 				<tr>
-					<td><strong><?php esc_html_e( 'Step 3', 'psm-core' ); ?></strong></td>
+					<td><span class="pcore-step-badge"><?php esc_html_e( 'Step 3', 'psm-core' ); ?></span></td>
 					<td><?php esc_html_e( 'Move attachment IDs and remap thumbnails, Yoast OG, site_icon, wp-image-*, and galleries.', 'psm-core' ); ?></td>
 					<td>
-						<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+						<div class="pcore-step-actions">
 							<button type="button" class="button" id="pcoreReindexScanAttBtn">
 								<?php esc_html_e( 'Scan References', 'psm-core' ); ?>
 							</button>
@@ -1043,29 +1164,33 @@ function pcore_reindex_render_page(): void {
 					</td>
 				</tr>
 				<tr>
-					<td><strong><?php esc_html_e( 'Step 4', 'psm-core' ); ?></strong></td>
+					<td><span class="pcore-step-badge"><?php esc_html_e( 'Step 4', 'psm-core' ); ?></span></td>
 					<td><?php esc_html_e( 'Move nav_menu_item, simple_link, custom_css, wp_global_styles, and wp_navigation.', 'psm-core' ); ?></td>
 					<td>
-						<button type="button" class="button button-primary" id="pcoreReindexMiscBtn" disabled>
-							<?php esc_html_e( 'Reindex Config & Menus', 'psm-core' ); ?>
-						</button>
+						<div class="pcore-step-actions">
+							<button type="button" class="button button-primary" id="pcoreReindexMiscBtn" disabled>
+								<?php esc_html_e( 'Reindex Config & Menus', 'psm-core' ); ?>
+							</button>
+						</div>
 					</td>
 				</tr>
 				<tr>
-					<td><strong><?php esc_html_e( 'Step 5', 'psm-core' ); ?></strong></td>
+					<td><span class="pcore-step-badge"><?php esc_html_e( 'Step 5', 'psm-core' ); ?></span></td>
 					<td><?php esc_html_e( 'Set wp_posts AUTO_INCREMENT to MAX(ID) + 1 and flush caches.', 'psm-core' ); ?></td>
 					<td>
-						<button type="button" class="button" id="pcoreReindexFinalizeBtn">
-							<?php esc_html_e( 'Reset AUTO_INCREMENT', 'psm-core' ); ?>
-						</button>
+						<div class="pcore-step-actions">
+							<button type="button" class="button" id="pcoreReindexFinalizeBtn">
+								<?php esc_html_e( 'Reset AUTO_INCREMENT', 'psm-core' ); ?>
+							</button>
+						</div>
 					</td>
 				</tr>
 			</tbody>
 		</table>
 
-		<div style="margin:12px 0;">
-			<progress id="pcoreReindexProgress" value="0" max="100" style="width:100%;max-width:640px;height:18px;" hidden></progress>
-			<p id="pcoreReindexStatus" role="status" aria-live="polite" style="font-weight:600;margin:6px 0;"></p>
+		<div class="pcore-reindex-status-bar">
+			<progress id="pcoreReindexProgress" value="0" max="100" hidden></progress>
+			<p id="pcoreReindexStatus" role="status" aria-live="polite"></p>
 			<p class="description">
 				<?php
 				echo esc_html(
@@ -1087,14 +1212,14 @@ function pcore_reindex_render_page(): void {
 			$cleanup_allowed = [ 'activity', 'customize_changeset', 'revision', 'oembed_cache', 'bp-email', 'buddypress', 'seedprod' ];
 			?>
 			<h2><?php esc_html_e( 'ID Breakdown by Post Type (Read-Only)', 'psm-core' ); ?></h2>
-			<table class="widefat striped" style="max-width:740px;margin-bottom:18px;">
+			<table class="widefat striped">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Post Type', 'psm-core' ); ?></th>
-						<th><?php esc_html_e( 'Count', 'psm-core' ); ?></th>
-						<th><?php esc_html_e( 'Min ID', 'psm-core' ); ?></th>
-						<th><?php esc_html_e( 'Max ID', 'psm-core' ); ?></th>
-						<th><?php esc_html_e( 'Cleanup', 'psm-core' ); ?></th>
+						<th class="is-num"><?php esc_html_e( 'Count', 'psm-core' ); ?></th>
+						<th class="is-num"><?php esc_html_e( 'Min ID', 'psm-core' ); ?></th>
+						<th class="is-num"><?php esc_html_e( 'Max ID', 'psm-core' ); ?></th>
+						<th class="is-center" style="width:140px;"><?php esc_html_e( 'Cleanup', 'psm-core' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -1103,16 +1228,16 @@ function pcore_reindex_render_page(): void {
 						?>
 						<tr>
 							<td><code><?php echo esc_html( $pt ); ?></code></td>
-							<td><?php echo esc_html( number_format_i18n( (int) $b->cnt ) ); ?></td>
-							<td><?php echo esc_html( number_format_i18n( (int) $b->min_id ) ); ?></td>
-							<td><?php echo esc_html( number_format_i18n( (int) $b->max_id ) ); ?></td>
-							<td>
+							<td class="is-num"><?php echo esc_html( number_format_i18n( (int) $b->cnt ) ); ?></td>
+							<td class="is-num"><?php echo esc_html( number_format_i18n( (int) $b->min_id ) ); ?></td>
+							<td class="is-num"><?php echo esc_html( number_format_i18n( (int) $b->max_id ) ); ?></td>
+							<td class="is-center">
 								<?php if ( in_array( $pt, $cleanup_allowed, true ) ) : ?>
 									<button type="button" class="button button-small pcore-cleanup-btn" data-type="<?php echo esc_attr( $pt ); ?>" data-count="<?php echo esc_attr( (string) (int) $b->cnt ); ?>">
 										<?php esc_html_e( 'Delete All', 'psm-core' ); ?>
 									</button>
 								<?php else : ?>
-									<span class="description"><?php esc_html_e( 'Protected', 'psm-core' ); ?></span>
+									<span class="pcore-protected-pill"><?php esc_html_e( 'Protected', 'psm-core' ); ?></span>
 								<?php endif; ?>
 							</td>
 						</tr>
@@ -1393,7 +1518,6 @@ function pcore_reindex_render_page(): void {
 
 				const tbl = document.createElement('table');
 				tbl.className = 'widefat striped';
-				tbl.style.maxWidth = '740px';
 				tbl.style.marginBottom = '18px';
 
 				const tbodyAtt = document.createElement('tbody');
@@ -1428,7 +1552,6 @@ function pcore_reindex_render_page(): void {
 
 					const mkTbl = document.createElement('table');
 					mkTbl.className = 'widefat striped';
-					mkTbl.style.maxWidth = '540px';
 					mkTbl.style.marginBottom = '18px';
 					const mkBody = document.createElement('tbody');
 					d.meta_keys.forEach(function (mk) {
