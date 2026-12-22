@@ -604,7 +604,11 @@ function pcore_media_restore_render_page(): void {
 		$files  = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
 		$notice = pcore_media_restore_import_files( $files );
 	}
-	if ( isset( $_POST['pcore_dup_webp_delete'] ) ) {
+	if ( isset( $_POST['pcore_dup_webp_delete_all'] ) ) {
+		check_admin_referer( 'pcore_dup_webp_action', 'pcore_dup_webp_nonce' );
+		$all_dup_webp = pcore_media_restore_scan_dup_webp( '' );
+		$webp_notice  = pcore_media_restore_delete_webp( array_column( $all_dup_webp, 'rel_path' ) );
+	} elseif ( isset( $_POST['pcore_dup_webp_delete'] ) ) {
 		check_admin_referer( 'pcore_dup_webp_action', 'pcore_dup_webp_nonce' );
 		$webp_files  = isset( $_POST['webp_files'] ) && is_array( $_POST['webp_files'] ) ? $_POST['webp_files'] : array();
 		$webp_notice = pcore_media_restore_delete_webp( $webp_files );
@@ -612,6 +616,8 @@ function pcore_media_restore_render_page(): void {
 
 	$missing          = pcore_media_restore_scan( $selected_folder );
 	$dup_webp         = pcore_media_restore_scan_dup_webp( $selected_folder );
+	$all_dup_webp     = pcore_media_restore_scan_dup_webp( '' );
+	$all_dup_count    = count( $all_dup_webp );
 	$all_mismatched   = pcore_media_restore_find_mismatched_dates( '' );
 	$mismatched_count = count( $all_mismatched['mismatched'] );
 	?>
@@ -743,12 +749,26 @@ function pcore_media_restore_render_page(): void {
 		<?php endif; ?>
 
 		<hr style="margin:2rem 0;">
-		<h2 style="display:flex;align-items:center;gap:8px;">
+		<h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
 			<span class="dashicons dashicons-trash" aria-hidden="true"></span>
 			<?php esc_html_e( 'Duplicate WebP Cleanup', 'psm-core' ); ?>
-			<span class="pcore-pill"><?php echo esc_html( count( $dup_webp ) . ' duplicate .webp' ); ?></span>
+			<span class="pcore-pill"><?php echo esc_html( count( $dup_webp ) . ' in ' . $selected_folder ); ?></span>
+			<span class="pcore-pill"><?php echo esc_html( $all_dup_count . ' total across all years' ); ?></span>
 		</h2>
-		<p><?php esc_html_e( 'Lists .webp files in the selected year that share a base name with an existing non-WebP image (.jpg, .jpeg, .png, .gif, .avif) in the same folder.', 'psm-core' ); ?></p>
+		<p><?php esc_html_e( 'Deletes .webp files that share a base name with an existing non-WebP image (.jpg, .jpeg, .png, .gif, .avif) in the same folder.', 'psm-core' ); ?></p>
+
+		<form method="post" style="margin:0 0 1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+			<?php wp_nonce_field( 'pcore_dup_webp_action', 'pcore_dup_webp_nonce' ); ?>
+			<?php
+			submit_button(
+				sprintf( __( 'Delete All Duplicate WebP (All Years: %d)', 'psm-core' ), $all_dup_count ),
+				'delete',
+				'pcore_dup_webp_delete_all',
+				false,
+				$all_dup_count > 0 ? array() : array( 'disabled' => 'disabled' )
+			);
+			?>
+		</form>
 
 		<?php if ( null !== $webp_notice ) : ?>
 			<div class="notice notice-<?php echo empty( $webp_notice['errors'] ) ? 'success' : 'warning'; ?> is-dismissible">
