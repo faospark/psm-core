@@ -124,6 +124,13 @@ function Pcore_admin_relative() {
 	add_filter('get_site_icon_url', 'wp_make_link_relative');
 }
 
+// Convert same-domain media URLs to root-relative paths when inserted in the Classic Editor.
+add_filter('image_send_to_editor', 'pcore_relurl_convert_inserted_media', 20);
+add_filter('media_send_to_editor', 'pcore_relurl_convert_inserted_media', 20);
+function pcore_relurl_convert_inserted_media($html) {
+	return is_string($html) ? pcore_relurl_convert_string($html) : $html;
+}
+
 /**
  * Relative URL Scanner & Converter (Tools -> Relative URL Scanner)
  * Scans post_content and post_excerpt for posts and pages, previews matches,
