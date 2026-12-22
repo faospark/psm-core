@@ -14,8 +14,8 @@ add_action( 'admin_menu', 'pcore_media_restore_register_menu' );
 function pcore_media_restore_register_menu(): void {
 	add_submenu_page(
 		'pcore-dashboard',
-		__( 'Restore Missing Media', 'psm-core' ),
-		__( 'Restore Missing', 'psm-core' ),
+		__( 'Fix Media', 'psm-core' ),
+		__( 'Fix Media', 'psm-core' ),
 		'manage_options',
 		'pcore-media-restore',
 		'pcore_media_restore_render_page'
@@ -114,7 +114,7 @@ function pcore_media_restore_scan( string $subdir = '' ): array {
 		}
 	}
 
-	$allowed_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'avif', 'svg' );
+	$allowed_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'svg' );
 	$missing      = array();
 
 	$iterator = new RecursiveIteratorIterator(
@@ -392,6 +392,134 @@ function pcore_media_restore_find_mismatched_dates( string $scope = '' ): array 
 }
 
 /**
+ * Scan uploads directory for unwanted or safe-to-delete files (junk, empty, unexpected executables/archives).
+ *
+ * @param string $subdir Optional relative subfolder (e.g. "2020").
+ * @return array<int, array<string, mixed>>
+ */
+function pcore_media_restore_scan_junk( string $subdir = '' ): array {
+	$upload_dir = wp_upload_dir();
+	$basedir    = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+
+	$target = $basedir;
+	$subdir = trim( str_replace( '\\', '/', $subdir ), '/' );
+	if ( '' !== $subdir ) {
+		if ( str_contains( $subdir, '..' ) ) {
+			return array();
+		}
+		$candidate = realpath( $basedir . '/' . $subdir );
+		if ( false === $candidate ) {
+			return array();
+		}
+		$candidate = wp_normalize_path( $candidate );
+		if ( ! str_starts_with( $candidate, $basedir . '/' ) && $candidate !== $basedir ) {
+			return array();
+		}
+		$target = $candidate;
+	}
+
+	if ( ! is_dir( $target ) ) {
+		return array();
+	}
+
+	$junk_names = array( '.ds_store', 'thumbs.db', 'desktop.ini', 'error_log', 'debug.log' );
+	$junk_exts  = array( 'tmp', 'bak', 'orig', 'swp', 'old', 'log' );
+	$unexp_exts = array( 'php', 'phtml', 'php5', 'phar', 'exe', 'sh', 'bat', 'cmd', 'sql', 'zip', 'tar', 'gz', 'rar', '7z' );
+	$found      = array();
+
+	$iterator = new RecursiveIteratorIterator(
+		new RecursiveDirectoryIterator( $target, FilesystemIterator::SKIP_DOTS )
+	);
+
+	foreach ( $iterator as $file ) {
+		if ( ! $file->isFile() ) {
+			continue;
+		}
+		$filename = $file->getFilename();
+		$lower    = strtolower( $filename );
+		$ext      = strtolower( $file->getExtension() );
+		$size     = $file->getSize();
+
+		$reason = '';
+		if ( in_array( $lower, $junk_names, true ) || str_starts_with( $filename, '._' ) || in_array( $ext, $junk_exts, true ) ) {
+			$reason = 'JUNK';
+		} elseif ( 0 === $size ) {
+			$reason = 'EMPTY';
+		} elseif ( in_array( $ext, $unexp_exts, true ) ) {
+			$reason = 'UNEXPECTED';
+		}
+
+		if ( '' === $reason ) {
+			continue;
+		}
+
+		$full_path = wp_normalize_path( $file->getPathname() );
+		$rel_path  = ltrim( substr( $full_path, strlen( $basedir ) ), '/' );
+
+		$found[] = array(
+			'rel_path' => $rel_path,
+			'reason'   => $reason,
+			'size'     => $size,
+			'mtime'    => $file->getMTime(),
+		);
+	}
+
+	usort(
+		$found,
+		static function ( array $a, array $b ): int {
+			return strcmp( $a['rel_path'], $b['rel_path'] );
+		}
+	);
+
+	return $found;
+}
+
+/**
+ * Safely delete selected junk/unwanted files inside uploads basedir.
+ *
+ * @param array<int, string> $rel_paths Relative paths under uploads basedir.
+ * @return array{deleted:int, skipped:int, errors:array<int, string>}
+ */
+function pcore_media_restore_delete_junk( array $rel_paths ): array {
+	$upload_dir = wp_upload_dir();
+	$basedir    = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+
+	$result = array(
+		'deleted' => 0,
+		'skipped' => 0,
+		'errors'  => array(),
+	);
+
+	foreach ( $rel_paths as $raw_rel ) {
+		$rel_path = ltrim( str_replace( '\\', '/', sanitize_text_field( wp_unslash( $raw_rel ) ) ), '/' );
+		if ( '' === $rel_path || str_contains( $rel_path, '..' ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$full_path = realpath( $basedir . '/' . $rel_path );
+		if ( false === $full_path || ! is_file( $full_path ) ) {
+			$result['errors'][] = sprintf( 'Missing on disk: %s', $rel_path );
+			continue;
+		}
+		$full_path = wp_normalize_path( $full_path );
+		if ( ! str_starts_with( $full_path, $basedir . '/' ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		wp_delete_file( $full_path );
+		if ( file_exists( $full_path ) ) {
+			$result['errors'][] = sprintf( 'Could not delete: %s', $rel_path );
+		} else {
+			$result['deleted']++;
+		}
+	}
+
+	return $result;
+}
+
+/**
  * Fix post_date / post_date_gmt on existing attachments whose date (YYYY-MM) doesn't match their upload folder.
  *
  * @param string $scope Optional "YYYY" or "YYYY/MM" filter; empty string fixes all attachments.
@@ -576,7 +704,8 @@ function pcore_media_restore_render_page(): void {
 		wp_die( esc_html__( 'You do not have permission to access this page.', 'psm-core' ) );
 	}
 
-	$selected_folder = isset( $_GET['folder'] ) ? sanitize_text_field( wp_unslash( $_GET['folder'] ) ) : '';
+	$has_folder_param = isset( $_GET['folder'] );
+	$selected_folder  = $has_folder_param ? sanitize_text_field( wp_unslash( $_GET['folder'] ) ) : '';
 	if ( str_contains( $selected_folder, '..' ) ) {
 		$selected_folder = '';
 	}
@@ -584,8 +713,9 @@ function pcore_media_restore_render_page(): void {
 	$notice      = null;
 	$webp_notice = null;
 	$date_notice = null;
+	$junk_notice = null;
 	$folders     = pcore_media_restore_list_folders();
-	if ( '' === $selected_folder && ! empty( $folders ) ) {
+	if ( ! $has_folder_param && ! empty( $folders ) ) {
 		$selected_folder = $folders[0];
 	}
 	if ( isset( $_POST['pcore_fix_all_dates_submit'] ) ) {
@@ -614,17 +744,34 @@ function pcore_media_restore_render_page(): void {
 		$webp_notice = pcore_media_restore_delete_webp( $webp_files );
 	}
 
+	if ( isset( $_POST['pcore_junk_delete'] ) ) {
+		check_admin_referer( 'pcore_junk_action', 'pcore_junk_nonce' );
+		$junk_files  = isset( $_POST['junk_files'] ) && is_array( $_POST['junk_files'] ) ? $_POST['junk_files'] : array();
+		$junk_notice = pcore_media_restore_delete_junk( $junk_files );
+	}
+
 	$missing          = pcore_media_restore_scan( $selected_folder );
 	$dup_webp         = pcore_media_restore_scan_dup_webp( $selected_folder );
+	$junk_list        = pcore_media_restore_scan_junk( $selected_folder );
 	$all_dup_webp     = pcore_media_restore_scan_dup_webp( '' );
 	$all_dup_count    = count( $all_dup_webp );
 	$all_mismatched   = pcore_media_restore_find_mismatched_dates( '' );
 	$mismatched_count = count( $all_mismatched['mismatched'] );
+
+	$year_summary = array();
+	foreach ( $folders as $yr ) {
+		$year_summary[] = array(
+			'year'    => $yr,
+			'missing' => count( pcore_media_restore_scan( $yr ) ),
+			'webp'    => count( pcore_media_restore_scan_dup_webp( $yr ) ),
+			'junk'    => count( pcore_media_restore_scan_junk( $yr ) ),
+		);
+	}
 	?>
 	<div class="wrap">
 		<h1 style="display:flex;align-items:center;gap:8px;">
 			<span class="dashicons dashicons-images-alt2" style="font-size:28px;width:28px;height:28px;" aria-hidden="true"></span>
-			<?php esc_html_e( 'Restore Missing Media', 'psm-core' ); ?>
+			<?php esc_html_e( 'Fix Media', 'psm-core' ); ?>
 		</h1>
 		<p><?php esc_html_e( 'Scans your uploads folder for images that exist on disk but are missing from the WordPress Media Library, and registers them in-place without duplicating files.', 'psm-core' ); ?></p>
 
@@ -650,10 +797,44 @@ function pcore_media_restore_render_page(): void {
 			</div>
 		<?php endif; ?>
 
+		<?php if ( ! empty( $year_summary ) ) : ?>
+			<div style="margin:0 0 1.5rem;">
+				<h2 style="margin:0 0 0.5rem;"><?php esc_html_e( 'Summary per Year', 'psm-core' ); ?></h2>
+				<table class="widefat striped Pcore-table">
+					<thead>
+						<tr>
+							<th style="width:100px;"><?php esc_html_e( 'Year', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'Missing Images', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'Duplicate WebP', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'Junk / Unexpected', 'psm-core' ); ?></th>
+							<th style="width:120px;"><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $year_summary as $ys ) : ?>
+							<?php $has_issues = ( $ys['missing'] + $ys['webp'] + $ys['junk'] ) > 0; ?>
+							<tr>
+								<td><strong><?php echo esc_html( $ys['year'] ); ?></strong></td>
+								<td><span class="pcore-pill"><?php echo esc_html( $ys['missing'] ); ?></span></td>
+								<td><span class="pcore-pill"><?php echo esc_html( $ys['webp'] ); ?></span></td>
+								<td><span class="pcore-pill"><?php echo esc_html( $ys['junk'] ); ?></span></td>
+								<td>
+									<a class="button button-small <?php echo $has_issues ? 'button-primary' : 'button-secondary'; ?>" href="<?php echo esc_url( add_query_arg( array( 'page' => 'pcore-media-restore', 'folder' => $ys['year'] ), admin_url( 'admin.php' ) ) ); ?>">
+										<?php esc_html_e( 'View Year', 'psm-core' ); ?>
+									</a>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		<?php endif; ?>
+
 		<form method="get" style="margin:1rem 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
 			<input type="hidden" name="page" value="pcore-media-restore">
 			<label for="pcore-folder-filter"><strong><?php esc_html_e( 'Year:', 'psm-core' ); ?></strong></label>
 			<select id="pcore-folder-filter" name="folder">
+				<option value=""><?php esc_html_e( 'All years', 'psm-core' ); ?></option>
 				<?php foreach ( $folders as $folder ) : ?>
 					<option value="<?php echo esc_attr( $folder ); ?>" <?php selected( $selected_folder, $folder ); ?>>
 						<?php echo esc_html( $folder ); ?>
@@ -835,6 +1016,82 @@ function pcore_media_restore_render_page(): void {
 					if (!all) return;
 					all.addEventListener('change', function () {
 						var boxes = document.querySelectorAll('.pcore-webp-cb');
+						for (var i = 0; i < boxes.length; i++) {
+							boxes[i].checked = all.checked;
+						}
+					});
+				})();
+			</script>
+		<?php endif; ?>
+
+		<hr style="margin:2rem 0;">
+		<h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+			<span class="dashicons dashicons-filter" aria-hidden="true"></span>
+			<?php esc_html_e( 'Safe-to-Delete & Unwanted Files', 'psm-core' ); ?>
+			<span class="pcore-pill"><?php echo esc_html( count( $junk_list ) . ' found in ' . $selected_folder ); ?></span>
+		</h2>
+		<p><?php esc_html_e( 'Scans the selected year for OS/editor junk (.DS_Store, Thumbs.db, .tmp, .bak, .log), empty 0-byte files, and unexpected executables or archives (.php, .zip, .sql, etc.) inside uploads.', 'psm-core' ); ?></p>
+
+		<?php if ( null !== $junk_notice ) : ?>
+			<div class="notice notice-<?php echo empty( $junk_notice['errors'] ) ? 'success' : 'warning'; ?> is-dismissible">
+				<p>
+					<?php
+					printf(
+						esc_html__( 'Deleted: %1$d | Skipped: %2$d | Errors: %3$d', 'psm-core' ),
+						absint( $junk_notice['deleted'] ),
+						absint( $junk_notice['skipped'] ),
+						absint( count( $junk_notice['errors'] ) )
+					);
+					?>
+				</p>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( empty( $junk_list ) ) : ?>
+			<div class="pcore-empty">
+				<p><?php esc_html_e( 'No junk or unexpected files found in this year.', 'psm-core' ); ?></p>
+			</div>
+		<?php else : ?>
+			<form method="post">
+				<?php wp_nonce_field( 'pcore_junk_action', 'pcore_junk_nonce' ); ?>
+				<p style="display:flex;align-items:center;gap:12px;">
+					<?php submit_button( __( 'Delete Selected Files', 'psm-core' ), 'delete', 'pcore_junk_delete', false ); ?>
+					<label>
+						<input type="checkbox" id="pcore-junk-select-all">
+						<?php esc_html_e( 'Select all', 'psm-core' ); ?>
+					</label>
+				</p>
+				<table class="widefat striped Pcore-table">
+					<thead>
+						<tr>
+							<th style="width:36px;"></th>
+							<th><?php esc_html_e( 'File Path', 'psm-core' ); ?></th>
+							<th style="width:110px;"><?php esc_html_e( 'Reason', 'psm-core' ); ?></th>
+							<th style="width:100px;"><?php esc_html_e( 'Size', 'psm-core' ); ?></th>
+							<th style="width:150px;"><?php esc_html_e( 'Modified', 'psm-core' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $junk_list as $item ) : ?>
+							<tr>
+								<td>
+									<input type="checkbox" class="pcore-junk-cb" name="junk_files[]" value="<?php echo esc_attr( $item['rel_path'] ); ?>">
+								</td>
+								<td><code><?php echo esc_html( $item['rel_path'] ); ?></code></td>
+								<td><span class="pcore-badge"><?php echo esc_html( $item['reason'] ); ?></span></td>
+								<td><?php echo esc_html( size_format( $item['size'] ) ); ?></td>
+								<td><?php echo esc_html( gmdate( 'Y-m-d H:i', $item['mtime'] ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</form>
+			<script>
+				(function () {
+					var all = document.getElementById('pcore-junk-select-all');
+					if (!all) return;
+					all.addEventListener('change', function () {
+						var boxes = document.querySelectorAll('.pcore-junk-cb');
 						for (var i = 0; i < boxes.length; i++) {
 							boxes[i].checked = all.checked;
 						}

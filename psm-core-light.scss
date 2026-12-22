@@ -1,0 +1,446 @@
+@charset "UTF-8";
+/* ==========================================================================
+ * PSM Core — Light Mode Admin Theme
+ * Exact daylight counterpart to psm-core-dark, reusing the same modern
+ * _menu_general 4rem top bar & sidebar geometry, icon overrides, and
+ * detached notifications drawer.
+ * ========================================================================== */
+
+@use "sass/components/screen-meta-buttons";
+@use "sass/components/menu_general";
+@use "sass/components/buttons_support";
+@use "sass/components/filterbox-plugs-theme";
+@use "sass/components/postbox-dashboard-widget";
+@use "sass/pages-tables";
+@use "sass/screen-correction";
+@use "sass/queries";
+@use "sass/icon_override";
+@use "sass/components/notifications-drawer";
+
+:root,
+body.psm-light {
+	--psm-theme: var(--wp-admin-theme-color, #2563eb);
+	--psm-accent: var(--psm-theme);
+	--psm-accent-hover: color-mix(in srgb, var(--psm-theme) 82%, #000000);
+	--psm-accent-soft: color-mix(in srgb, var(--psm-theme) 12%, transparent);
+	--main-div-bg: #ffffff;
+	--psm-bg-chrome: #ffffff;
+	--psm-bg-canvas: #f1f5f9;
+	--psm-bg-surface: #ffffff;
+	--psm-bg-elevated: #f8fafc;
+	--psm-bg-row-alt: #f8fafc;
+	--psm-bg-input: #ffffff;
+	--psm-bg-hover: #f1f5f9;
+	--psm-border: #e2e8f0;
+	--psm-border-strong: #cbd5e1;
+	--psm-text: #334155;
+	--psm-text-strong: #0f172a;
+	--psm-text-muted: #64748b;
+	--psm-success: #16a34a;
+	--psm-warning: #d97706;
+	--psm-danger: #dc2626;
+	--psm-radius-sm: 6px;
+	--psm-radius-md: 10px;
+	--psm-radius-lg: 12px;
+
+	/* WordPress Components & Bootstrap variable bridge */
+	--wp-components-color-background: var(--psm-bg-surface);
+	--wp-components-color-foreground: var(--psm-text);
+	--wp-components-color-accent: var(--psm-accent);
+	--wp-components-color-gray-100: var(--psm-bg-elevated);
+	--wp-components-color-gray-200: var(--psm-border);
+	--wp-components-color-gray-300: var(--psm-border-strong);
+	--wp-components-color-gray-600: var(--psm-text-muted);
+	--wp-components-color-gray-700: var(--psm-text);
+	--wp-components-color-gray-900: var(--psm-text-strong);
+
+	--bs-body-bg: var(--psm-bg-canvas);
+	--bs-body-color: var(--psm-text);
+	--bs-secondary-bg: var(--psm-bg-surface);
+	--bs-tertiary-bg: var(--psm-bg-elevated);
+	--bs-border-color: var(--psm-border);
+	--bs-card-bg: var(--psm-bg-surface);
+	--bs-card-cap-bg: var(--psm-bg-elevated);
+	--bs-card-border-color: var(--psm-border);
+	--bs-table-bg: var(--psm-bg-surface);
+	--bs-table-color: var(--psm-text);
+	--bs-table-striped-bg: var(--psm-bg-row-alt);
+	--bs-table-hover-bg: var(--psm-bg-hover);
+	--bs-table-border-color: var(--psm-border);
+}
+
+html,
+html.wp-toolbar {
+	--wp-admin--admin-bar--height: 64px;
+	color-scheme: light;
+	accent-color: var(--psm-accent);
+	background-color: var(--psm-bg-canvas);
+	scrollbar-color: #cbd5e1 var(--psm-bg-canvas);
+	scrollbar-width: thin;
+}
+
+html.wp-toolbar {
+	padding-top: 4rem;
+}
+
+body.psm-light,
+body.psm-light #wpwrap {
+	background-color: var(--psm-bg-canvas);
+	color: var(--psm-text);
+	font-family: Aptos, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+body.psm-light a {
+	color: var(--psm-accent);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--psm-accent-hover);
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Top Admin Bar (Light Mode colors over _menu_general 4rem tile geometry)
+ * -------------------------------------------------------------------------- */
+body.psm-light #wpadminbar {
+	background: var(--psm-bg-chrome) !important;
+	color: var(--psm-text-strong) !important;
+	box-shadow: 0 1px 0 0 var(--psm-border), 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+
+	.ab-top-secondary {
+		background-color: var(--psm-bg-chrome) !important;
+	}
+
+	.quicklinks > ul > li > a,
+	.quicklinks > ul > li > .ab-empty-item {
+		color: var(--psm-text-strong) !important;
+
+		&::before,
+		.ab-icon::before {
+			color: var(--psm-text) !important;
+		}
+	}
+
+	.ab-icon::before,
+	.ab-item::before,
+	#adminbarsearch::before,
+	.ab-top-menu > li > .ab-item::before,
+	.ab-top-menu > li > .ab-item .ab-icon::before,
+	#wp-admin-bar-site-name > .ab-item::before,
+	#wp-admin-bar-new-content > .ab-item .ab-icon::before,
+	#wp-admin-bar-search-button > .ab-item .ab-icon::before,
+	#wp-admin-bar-wp-command-palette > .ab-item .ab-icon::before {
+		color: var(--psm-text-strong) !important;
+		opacity: 1 !important;
+	}
+
+	#wp-admin-bar-archive > .ab-item,
+	#wp-admin-bar-view > .ab-item {
+		width: auto !important;
+		min-width: auto !important;
+		padding: 0 0.85rem !important;
+	}
+
+	.ab-label,
+	.display-name,
+	a.ab-item,
+	> #wp-toolbar span.ab-label,
+	> #wp-toolbar span.noticon {
+		color: var(--psm-text-strong) !important;
+	}
+
+	.ab-top-menu > li:not(#wp-admin-bar-query-monitor):hover > .ab-item,
+	.ab-top-menu > li:not(#wp-admin-bar-query-monitor).hover > .ab-item,
+	.ab-top-menu > li:not(#wp-admin-bar-query-monitor) > .ab-item:focus {
+		background-color: var(--psm-bg-hover) !important;
+		color: var(--psm-accent) !important;
+
+		&::before,
+		.ab-icon::before {
+			color: var(--psm-accent) !important;
+		}
+	}
+
+	.menupop .ab-sub-wrapper,
+	.shortlink-input,
+	.quicklinks .menupop ul.ab-sub-secondary,
+	.quicklinks .menupop ul.ab-sub-secondary .ab-submenu {
+		background: var(--psm-bg-surface) !important;
+		border: 1px solid var(--psm-border);
+		box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+	}
+
+	.quicklinks .menupop ul:not(#wp-admin-bar-query-monitor-default) li a {
+		color: var(--psm-text) !important;
+
+		&:hover,
+		&:focus {
+			background-color: var(--psm-bg-hover) !important;
+			color: var(--psm-accent) !important;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Left Sidebar (Light Mode colors over _menu_general modern flex geometry)
+ * -------------------------------------------------------------------------- */
+body.psm-light #adminmenuback,
+body.psm-light #adminmenuwrap,
+body.psm-light #adminmenu,
+body.psm-light #adminmenu .wp-submenu {
+	background-color: var(--psm-bg-chrome) !important;
+}
+
+body.psm-light #adminmenuwrap {
+	border-right: 1px solid var(--psm-border);
+}
+
+body.psm-light #wpcontent,
+body.psm-light #wpfooter {
+	margin-left: 200px;
+}
+
+body.psm-light #adminmenu {
+	a {
+		color: var(--psm-text) !important;
+	}
+
+	div.wp-menu-image::before {
+		color: var(--psm-text-muted) !important;
+	}
+
+	li.wp-has-submenu.wp-not-current-submenu.opensub:hover::after {
+		border-right-color: var(--psm-bg-surface) !important;
+	}
+
+	li.menu-top:not(.current):not(.wp-has-current-submenu):hover,
+	li.opensub:not(.current):not(.wp-has-current-submenu) > a.menu-top,
+	li:not(.current):not(.wp-has-current-submenu) > a.menu-top:focus {
+		background-color: var(--psm-bg-hover) !important;
+		color: var(--psm-text-strong) !important;
+		box-shadow: inset 4px 0 0 0 var(--psm-theme);
+	}
+
+	li.menu-top:not(.current):not(.wp-has-current-submenu):hover > a.menu-top,
+	li.opensub:not(.current):not(.wp-has-current-submenu) > a.menu-top,
+	li:not(.current):not(.wp-has-current-submenu) > a.menu-top:focus {
+		color: var(--psm-text-strong) !important;
+
+		div.wp-menu-image::before {
+			color: var(--psm-accent) !important;
+		}
+	}
+
+	li.current a.menu-top,
+	li.wp-has-current-submenu a.wp-has-current-submenu,
+	li.current:hover > a.menu-top,
+	li.wp-has-current-submenu:hover > a.menu-top,
+	li.wp-has-current-submenu.opensub > a.menu-top {
+		background-color: var(--psm-theme) !important;
+		color: #ffffff !important;
+		font-weight: 600;
+
+		div.wp-menu-image::before {
+			color: #ffffff !important;
+		}
+	}
+
+	.wp-submenu {
+		background-color: var(--psm-bg-elevated) !important;
+
+		a {
+			color: var(--psm-text) !important;
+
+			&:hover,
+			&:focus {
+				color: var(--psm-accent) !important;
+				background-color: var(--psm-bg-hover) !important;
+			}
+		}
+
+		li.current a,
+		li.current a:hover {
+			color: var(--psm-accent) !important;
+			font-weight: 600;
+			background-color: var(--psm-accent-soft) !important;
+		}
+	}
+
+	li.wp-not-current-submenu .wp-submenu {
+		background-color: var(--psm-bg-surface) !important;
+		border: 1px solid var(--psm-border);
+		box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+	}
+
+	.awaiting-mod,
+	.update-plugins {
+		background-color: var(--psm-accent) !important;
+		color: #ffffff !important;
+	}
+}
+
+body.psm-light #collapse-button {
+	color: var(--psm-text-muted) !important;
+
+	&:hover,
+	&:focus {
+		color: var(--psm-accent) !important;
+	}
+}
+
+/* --------------------------------------------------------------------------
+ * Surfaces, Tables, Cards, Forms & Buttons
+ * -------------------------------------------------------------------------- */
+body.psm-light .wrap > h1,
+body.psm-light .wrap > h2 {
+	color: var(--psm-text-strong);
+	font-weight: 600;
+}
+
+body.psm-light .postbox,
+body.psm-light .card,
+body.psm-light .stuffbox,
+body.psm-light .welcome-panel {
+	background: var(--psm-bg-surface);
+	border: 1px solid var(--psm-border);
+	border-radius: var(--psm-radius-md);
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+	color: var(--psm-text);
+}
+
+body.psm-light .postbox-header {
+	border-bottom: 1px solid var(--psm-border);
+}
+
+body.psm-light .widefat {
+	background: var(--psm-bg-surface);
+	border: 1px solid var(--psm-border);
+	border-radius: var(--psm-radius-md);
+	overflow: hidden;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+
+	thead th,
+	tfoot th {
+		background: var(--psm-bg-elevated);
+		color: var(--psm-text-strong);
+		border-bottom: 1px solid var(--psm-border);
+		font-weight: 600;
+	}
+
+	td,
+	th {
+		color: var(--psm-text);
+	}
+
+	tbody tr:hover {
+		background-color: var(--psm-bg-hover);
+	}
+}
+
+body.psm-light .striped > tbody > :nth-child(odd) {
+	background-color: var(--psm-bg-row-alt);
+}
+
+body.psm-light :is(
+	input[type="text"],
+	input[type="search"],
+	input[type="email"],
+	input[type="url"],
+	input[type="password"],
+	input[type="number"],
+	input[type="date"],
+	textarea,
+	select
+) {
+	background-color: var(--psm-bg-input);
+	border: 1px solid var(--psm-border-strong);
+	border-radius: var(--psm-radius-sm);
+	color: var(--psm-text-strong);
+
+	&:focus {
+		border-color: var(--psm-accent);
+		box-shadow: 0 0 0 2px var(--psm-accent-soft);
+	}
+}
+
+body.psm-light .button,
+body.psm-light .button-secondary {
+	background: var(--psm-bg-surface);
+	border-color: var(--psm-border-strong);
+	color: var(--psm-text-strong);
+	border-radius: var(--psm-radius-sm);
+
+	&:hover,
+	&:focus {
+		background: var(--psm-bg-hover);
+		border-color: var(--psm-accent);
+		color: var(--psm-accent);
+	}
+}
+
+body.psm-light .button-primary {
+	background: var(--psm-accent);
+	border-color: var(--psm-accent);
+	color: #ffffff;
+	border-radius: var(--psm-radius-sm);
+
+	&:hover,
+	&:focus {
+		background: var(--psm-accent-hover);
+		border-color: var(--psm-accent-hover);
+		color: #ffffff;
+	}
+}
+
+/* Shared PSM Core Pills, Badges & Empty States */
+body.psm-light .pcore-pill,
+body.psm-light .pcore-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	background: var(--psm-accent-soft);
+	color: var(--psm-accent);
+}
+
+body.psm-light .pcore-empty {
+	padding: 1.25rem 1.5rem;
+	background: var(--psm-bg-surface);
+	border: 1px solid var(--psm-border);
+	border-radius: var(--psm-radius-md);
+	color: var(--psm-text-muted);
+}
+
+/* Quick Actions Dashboard light elevation polish */
+body.psm-light .pcore-kpi,
+body.psm-light .pcore-side-card,
+body.psm-light .pcore-tile {
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* WordPress 7.0 Font Library & @wordpress/boot screens */
+body.psm-light #font-library-wp-admin-app,
+body.psm-light .boot-layout-container {
+	--wpds-color-background-surface-neutral: var(--psm-bg-canvas);
+	--wpds-color-background-surface-neutral-strong: var(--psm-bg-surface);
+	--wpds-color-background-surface-neutral-weak: var(--psm-bg-elevated);
+	--wpds-color-foreground-content-neutral: var(--psm-text-strong);
+	--wpds-color-foreground-content-neutral-weak: var(--psm-text-muted);
+	--wpds-color-stroke-surface-neutral: var(--psm-border);
+	background-color: var(--psm-bg-canvas);
+	color: var(--psm-text);
+}
+
+body.psm-light #wpfooter {
+	color: var(--psm-text-muted);
+	background: transparent;
+}
+
+/* Responsive fallback on small screens */
+@media screen and (max-width: 782px) {
+	body.psm-light #wpcontent,
+	body.psm-light #wpfooter {
+		margin-left: 0;
+	}
+}

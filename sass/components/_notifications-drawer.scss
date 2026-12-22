@@ -3,7 +3,7 @@
  * ========================================================================== */
 
 /* Zero-CLS: keep in-flow notices out of document layout before JS relocates them */
-body.psm-dark #wpbody-content :is(
+body.psm-core #wpbody-content :is(
 	.notice:not(.inline):not(.hidden):not(.psm-detached-notice),
 	div.updated:not(.inline):not(.hidden):not(.psm-detached-notice),
 	div.error:not(.inline):not(.hidden):not(.psm-detached-notice),
@@ -17,15 +17,22 @@ body.psm-dark #wpbody-content :is(
 	margin: 0 !important;
 }
 
-/* Admin Bar Bell Button (matches 4rem uniform top-bar tiles) */
-#wpadminbar #wp-admin-bar-psm-notifications {
-	> .ab-empty-item {
+/* Admin Bar Bell & Theme Toggle Buttons (match 4rem uniform top-bar tiles) */
+#wpadminbar #wp-admin-bar-psm-notifications,
+#wpadminbar #wp-admin-bar-psm-theme-toggle {
+	> .ab-empty-item,
+	> .ab-item {
 		padding: 0 !important;
 		width: 4rem !important;
 		min-width: 4rem !important;
+		height: 4rem !important;
+		display: inline-flex !important;
+		align-items: center;
+		justify-content: center;
 	}
 
-	.psm-notice-toggle {
+	.psm-notice-toggle,
+	.psm-theme-toggle {
 		position: relative;
 		display: inline-flex;
 		align-items: center;
@@ -38,16 +45,23 @@ body.psm-dark #wpbody-content :is(
 		border: 0;
 		color: var(--psm-text-muted);
 		cursor: pointer;
+		text-decoration: none;
 		transition: background-color 0.15s ease, color 0.15s ease;
 
 		&:hover,
 		&:focus-visible {
-			background-color: rgba(35, 64, 78, 0.5);
+			background-color: var(--psm-bg-hover);
 			color: var(--psm-accent);
 		}
 
 		&.has-notices {
 			color: var(--psm-text-strong);
+		}
+
+		svg {
+			width: 1.25rem;
+			height: 1.25rem;
+			display: block;
 		}
 
 		.ab-icon {

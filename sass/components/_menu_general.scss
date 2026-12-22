@@ -184,6 +184,13 @@
 	display: flex;
 	flex-direction: column;
 	margin: 8px 0 !important;
+	padding: 0 !important;
+
+	li.menu-top {
+		margin: 0 !important;
+		padding: 0 !important;
+		border-radius: 0 !important;
+	}
 
 	div.svg {
 		float: left;
@@ -206,6 +213,8 @@
 		font-size: .8rem !important;
 		padding: 5px;
 		height: auto !important;
+		margin: 0 !important;
+		border-radius: 0 !important;
 	}
 
 	a.menu-top {
@@ -215,6 +224,8 @@
 		z-index: 3;
 		font-size: .9rem !important;
 		letter-spacing: 1px;
+		margin: 0 !important;
+		border-radius: 0 !important;
 	}
 
 	.wp-submenu-head, #adminmenu a.menu-top {
@@ -262,17 +273,28 @@
 		color: #fff;
 	}
 
+	li.current > a.menu-top,
+	li.wp-has-current-submenu > a.menu-top,
 	li.current:hover > a.menu-top,
 	li.current > a.menu-top:focus,
 	li.wp-has-current-submenu:hover > a.menu-top,
 	li.wp-has-current-submenu.opensub > a.menu-top,
 	li.wp-has-current-submenu > a.menu-top:focus {
-		background-color: color-mix(in srgb, var(--psm-theme) 82%, #000);
-		color: #fff;
+		background-color: color-mix(in srgb, var(--psm-theme) 82%, #000) !important;
+		color: #fff !important;
+
+		div.wp-menu-image::before {
+			color: #fff !important;
+		}
 	}
 
 	.wp-submenu {
 		left: 200px;
+
+		li a {
+			padding: 0.5rem 1.25rem !important;
+			line-height: 1.4 !important;
+		}
 	}
 }
 .menupop > .ab-item {

@@ -16,7 +16,8 @@ add_action('admin_print_styles', 'Dcore_inline_critical', 1, 1);
 add_action('admin_head', 'Dcore_inline_iconoveride', 99, 1);
 
 function Dcore_color_scheme_meta() {
-	echo '<meta name="color-scheme" content="dark">' . "\n";
+	$mode = function_exists( 'pcore_get_color_mode' ) ? pcore_get_color_mode() : 'dark';
+	echo '<meta name="color-scheme" content="' . esc_attr( $mode ) . '">' . "\n";
 }
 
 function Dcore_inline_critical() {
@@ -31,6 +32,7 @@ function Dcore_inline_critical() {
 			$scheme_color = $candidate;
 		}
 	}
+	$is_light = function_exists( 'pcore_get_color_mode' ) && 'light' === pcore_get_color_mode();
 	?>
 	<style>
 		:root {
@@ -39,17 +41,17 @@ function Dcore_inline_critical() {
 			<?php endif; ?>
 		}
 		html {
-			color-scheme: dark;
-			background: #11161d;
+			color-scheme: <?php echo $is_light ? 'light' : 'dark'; ?>;
+			background: <?php echo $is_light ? '#f1f5f9' : '#11161d'; ?>;
 		}
 		body {
 			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 			font-size: 16px;
-			color: #cbd5e1;
-			background: #11161d;
+			color: <?php echo $is_light ? '#334155' : '#cbd5e1'; ?>;
+			background: <?php echo $is_light ? '#f1f5f9' : '#11161d'; ?>;
 		}
 		a {
-			color: white;
+			color: <?php echo $is_light ? 'var(--psm-scheme-accent, #2563eb)' : 'white'; ?>;
 			text-decoration: none
 		}
 		@media screen and (max-width: 782px) {

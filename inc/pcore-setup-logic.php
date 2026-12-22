@@ -12,6 +12,62 @@ if ( ! defined( 'ABSPATH' ) ) {
  * License: GPL2
  */
 
+/**
+ * Return the active 2-state admin/login color mode ('dark' or 'light').
+ */
+function pcore_get_color_mode(): string {
+	$mode = '';
+	if ( is_user_logged_in() ) {
+		$mode = (string) get_user_meta( get_current_user_id(), 'pcore_color_mode', true );
+	}
+	if ( '' === $mode && isset( $_COOKIE['psm_color_mode'] ) ) {
+		$mode = sanitize_key( wp_unslash( $_COOKIE['psm_color_mode'] ) );
+	}
+	return 'light' === $mode ? 'light' : 'dark';
+}
+
+add_action( 'admin_post_pcore_toggle_color_mode', 'pcore_handle_toggle_color_mode' );
+function pcore_handle_toggle_color_mode(): void {
+	if ( ! is_user_logged_in() ) {
+		wp_die( esc_html__( 'You must be logged in to change the color mode.', 'psm-core' ) );
+	}
+	check_admin_referer( 'pcore_toggle_color_mode' );
+
+	$current = pcore_get_color_mode();
+	$next    = 'light' === $current ? 'dark' : 'light';
+
+	update_user_meta( get_current_user_id(), 'pcore_color_mode', $next );
+	setcookie( 'psm_color_mode', $next, time() + YEAR_IN_SECONDS, COOKIEPATH ?: '/', COOKIE_DOMAIN ?: '', is_ssl(), false );
+
+	$redirect = wp_get_referer();
+	wp_safe_redirect( $redirect ? $redirect : admin_url() );
+	exit;
+}
+
+add_action( 'admin_bar_menu', 'pcore_add_theme_toggle_bar_item', 9989 );
+function pcore_add_theme_toggle_bar_item( $wp_admin_bar ): void {
+	if ( ! is_admin() || ! is_user_logged_in() ) {
+		return;
+	}
+
+	$is_light = 'light' === pcore_get_color_mode();
+	$label    = $is_light ? __( 'Switch to Dark Mode', 'psm-core' ) : __( 'Switch to Light Mode', 'psm-core' );
+	$url      = wp_nonce_url( admin_url( 'admin-post.php?action=pcore_toggle_color_mode' ), 'pcore_toggle_color_mode' );
+	$icon_svg = $is_light
+		? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+		: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+
+	$wp_admin_bar->add_node( [
+		'id'     => 'psm-theme-toggle',
+		'parent' => 'top-secondary',
+		'title'  => '<a href="' . esc_url( $url ) . '" class="psm-theme-toggle" title="' . esc_attr( $label ) . '" aria-label="' . esc_attr( $label ) . '">' . $icon_svg . '</a>',
+		'href'   => false,
+		'meta'   => [
+			'class' => 'psm-theme-toggle-node',
+		],
+	] );
+}
+
 add_action( 'admin_enqueue_scripts', 'mpdark_style', 999 );
 function mpdark_style() {
 	if ( is_customize_preview() ) {
@@ -21,9 +77,11 @@ function mpdark_style() {
 	$fa_css_ver  = file_exists( $fa_css_path ) ? (string) filemtime( $fa_css_path ) : '2026.12';
 	wp_enqueue_style( 'DCore-fa-icons', PCORE_URL . 'css/faf-icons.css', [], $fa_css_ver );
 
-	$dark_css_path = PCORE_DIR . 'psm-core-dark.css';
-	$dark_css_ver  = file_exists( $dark_css_path ) ? (string) filemtime( $dark_css_path ) : '2023.02';
-	wp_register_style( 'DCore-dark-styles', PCORE_URL . 'psm-core-dark.css', [ 'wp-admin', 'common', 'DCore-fa-icons' ], $dark_css_ver );
+	$is_light   = 'light' === pcore_get_color_mode();
+	$theme_file = $is_light ? 'psm-core-light.css' : 'psm-core-dark.css';
+	$theme_path = PCORE_DIR . $theme_file;
+	$theme_ver  = file_exists( $theme_path ) ? (string) filemtime( $theme_path ) : '2026.12';
+	wp_register_style( 'DCore-dark-styles', PCORE_URL . $theme_file, [ 'wp-admin', 'common', 'DCore-fa-icons' ], $theme_ver );
 	wp_enqueue_style( 'DCore-dark-styles' );
 
 	$notices_js_path = PCORE_DIR . 'js/psm-notices.js';
@@ -33,6 +91,9 @@ function mpdark_style() {
 
 add_action( 'customize_controls_enqueue_scripts', 'mpdark_customizer_style', 999 );
 function mpdark_customizer_style() {
+	if ( 'light' === pcore_get_color_mode() ) {
+		return;
+	}
 	$cust_css_path = PCORE_DIR . 'psm-core-dark-customizer.css';
 	$cust_css_ver  = file_exists( $cust_css_path ) ? (string) filemtime( $cust_css_path ) : '2023.02';
 	wp_register_style( 'DCore-dark-customizer', PCORE_URL . 'psm-core-dark-customizer.css', [ 'customize-controls' ], $cust_css_ver );
@@ -40,8 +101,9 @@ function mpdark_customizer_style() {
 }
 add_filter('admin_body_class','add_admin_body_class', 110);
 function add_admin_body_class( $classes ) {
+	$mode = 'light' === pcore_get_color_mode() ? 'psm-light' : 'psm-dark';
 	// Right: Add a leading space and a trailing space.
-	$classes .= ' psm-core psm-dark ';
+	$classes .= ' psm-core ' . $mode . ' ';
 
 	return $classes;
 }

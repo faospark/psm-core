@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action('login_head', 'Dcore_poly_login', 1);
 function Dcore_poly_login() {
-?><meta name="color-scheme" content="dark">
+?><meta name="color-scheme" content="dark light">
 <style>
 		.center-me {
 			margin-inline: auto;
@@ -27,6 +27,12 @@ function Dcore_poly_login() {
 
 <?php
 }
+
+add_filter('login_body_class', function ($classes) {
+	$mode      = function_exists('pcore_get_color_mode') ? pcore_get_color_mode() : 'dark';
+	$classes[] = 'light' === $mode ? 'psm-login-light' : 'psm-login-dark';
+	return $classes;
+});
 
 // Remove WordPress login logo element entirely
 
@@ -107,7 +113,30 @@ add_action('login_init', function () {
 });
 
 add_action('login_footer', function () {
-	echo '<div class="center-me screen-reader-text"> Maraming salamat </div></main>';
+	$is_light = function_exists('pcore_get_color_mode') && 'light' === pcore_get_color_mode();
+	?>
+	<button type="button" id="psm-login-theme-toggle" class="psm-login-theme-toggle" aria-pressed="<?php echo $is_light ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr($is_light ? __('Switch to Dark Mode', 'psm-core') : __('Switch to Light Mode', 'psm-core')); ?>" title="<?php echo esc_attr($is_light ? __('Switch to Dark Mode', 'psm-core') : __('Switch to Light Mode', 'psm-core')); ?>">
+		<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+		<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+	</button>
+	<script>
+		(function () {
+			var btn = document.getElementById('psm-login-theme-toggle');
+			if (!btn) return;
+			btn.addEventListener('click', function () {
+				var isLight = document.body.classList.toggle('psm-login-light');
+				document.body.classList.toggle('psm-login-dark', !isLight);
+				var next = isLight ? 'light' : 'dark';
+				document.cookie = 'psm_color_mode=' + next + '; path=/; max-age=31536000; SameSite=Lax';
+				btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+				var label = isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+				btn.setAttribute('aria-label', label);
+				btn.setAttribute('title', label);
+			});
+		})();
+	</script>
+	<div class="center-me screen-reader-text"> Maraming salamat </div></main>
+	<?php
 });
 
 add_action('login_footer', function () {
