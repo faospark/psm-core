@@ -419,44 +419,104 @@ function pcore_relurl_render_admin_page(): void {
 	$widgets = pcore_relurl_scan_widgets();
 	$target_domain = pcore_relurl_get_domain();
 	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'Relative URL Scanner', 'psm-core' ); ?></h1>
-		<p>
-			<?php
-			echo esc_html(
-				sprintf(
-					/* translators: %s: target domain */
-					__( 'Scans post content, excerpt (posts and pages), and widgets containing absolute %s URLs so you can review and convert them to root-relative paths.', 'psm-core' ),
-					$target_domain
-				)
-			);
-			?>
-		</p>
+	<style>
+		.psm-rel { max-width: 1120px; margin: 16px 0 32px; color: var(--psm-text, #c9d1d9); }
+		.psm-rel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+		.psm-rel-head h1 { margin: 0 0 6px; padding: 0; color: var(--psm-text-strong, #f0f4f8); font-size: 22px; font-weight: 600; line-height: 1.3; }
+		.psm-rel-subhead { margin: 0; max-width: 72ch; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+		.psm-rel-toolbar {
+			display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+			padding: 14px 16px; margin-bottom: 18px;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 8px;
+		}
+		.psm-rel-toolbar form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+		.psm-rel-toolbar label { font-size: 13px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); }
+		.psm-rel-toolbar input.regular-text { max-width: 240px; padding: 5px 10px; }
+		.psm-rel-empty {
+			padding: 14px 18px; margin: 16px 0;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-left: 3px solid var(--psm-accent, #38bdf8);
+			border-radius: 8px;
+			font-size: 13px; color: var(--psm-text-strong, #f0f4f8);
+		}
+		.psm-rel-empty p { margin: 0; }
+		.psm-rel-section { margin-top: 22px; }
+		.psm-rel-section h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); }
+		.psm-rel-section > p { margin: 0 0 10px; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+		.psm-rel-table-wrap { overflow-x: auto; border: 1px solid var(--psm-border, #242e3b); border-radius: 8px; background: var(--psm-bg-surface, #171d26); }
+		.psm-rel-table { width: 100%; border-collapse: collapse; }
+		.psm-rel-table th, .psm-rel-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--psm-border, #242e3b); font-size: 13px; vertical-align: top; }
+		.psm-rel-table thead th, .psm-rel-table thead td {
+			font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+			color: var(--psm-text-muted, #9eb0bc);
+			background: var(--psm-bg-elevated, #1d2530);
+			vertical-align: middle;
+		}
+		.psm-rel-table tbody tr:last-child th, .psm-rel-table tbody tr:last-child td { border-bottom: 0; }
+		.psm-rel-table tbody tr:nth-child(even) { background: rgba(255,255,255,.018); }
+		.psm-rel-table tbody tr:hover { background: var(--psm-bg-elevated, #1d2530); }
+		.psm-rel-table .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+		.psm-rel-table .check-column { width: 38px; text-align: center; padding: 10px 8px; }
+		.psm-rel-pill {
+			display: inline-block; padding: 2px 8px; border-radius: 999px;
+			font-size: 11px; font-weight: 600;
+			background: var(--psm-bg-elevated, #1d2530);
+			color: var(--psm-accent, #38bdf8);
+		}
+		.psm-rel-urls { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+		.psm-rel-submit { margin-top: 16px; }
+	</style>
+
+	<div class="wrap psm-rel">
+		<div class="psm-rel-head">
+			<div>
+				<h1><?php esc_html_e( 'Relative URL Scanner', 'psm-core' ); ?></h1>
+				<p class="psm-rel-subhead">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: target domain */
+							__( 'Scans post content, excerpt (posts and pages), and widgets containing absolute %s URLs so you can review and convert them to root-relative paths.', 'psm-core' ),
+							$target_domain
+						)
+					);
+					?>
+				</p>
+			</div>
+			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
+				&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
+			</a>
+		</div>
 
 		<?php if ( $notice !== '' ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $notice ); ?></p></div>
 		<?php endif; ?>
 
-		<form method="post" style="margin: 1em 0; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-			<?php wp_nonce_field( 'pcore_relurl_domain_action', 'pcore_relurl_domain_nonce' ); ?>
-			<label for="pcore-relurl-domain"><strong><?php esc_html_e( 'Target domain:', 'psm-core' ); ?></strong></label>
-			<input type="text" id="pcore-relurl-domain" name="pcore_relurl_domain" value="<?php echo esc_attr( $target_domain ); ?>" placeholder="psm.org.ph" class="regular-text" style="max-width:260px;" />
-			<button type="submit" name="pcore_relurl_save_domain" class="button">
-				<?php esc_html_e( 'Save Domain', 'psm-core' ); ?>
-			</button>
-		</form>
+		<div class="psm-rel-toolbar">
+			<form method="post">
+				<?php wp_nonce_field( 'pcore_relurl_domain_action', 'pcore_relurl_domain_nonce' ); ?>
+				<label for="pcore-relurl-domain"><?php esc_html_e( 'Target domain:', 'psm-core' ); ?></label>
+				<input type="text" id="pcore-relurl-domain" name="pcore_relurl_domain" value="<?php echo esc_attr( $target_domain ); ?>" placeholder="psm.org.ph" class="regular-text" />
+				<button type="submit" name="pcore_relurl_save_domain" class="button">
+					<?php esc_html_e( 'Save Domain', 'psm-core' ); ?>
+				</button>
+			</form>
 
-		<form method="post" style="margin: 1em 0;">
-			<?php wp_nonce_field( 'pcore_relurl_scan_action', 'pcore_relurl_scan_nonce' ); ?>
-			<button type="submit" name="pcore_relurl_scan" class="button button-primary">
-				<?php esc_html_e( 'Re-analyze Posts, Pages & Widgets', 'psm-core' ); ?>
-			</button>
-		</form>
+			<form method="post">
+				<?php wp_nonce_field( 'pcore_relurl_scan_action', 'pcore_relurl_scan_nonce' ); ?>
+				<button type="submit" name="pcore_relurl_scan" class="button button-primary">
+					<?php esc_html_e( 'Re-analyze Posts, Pages & Widgets', 'psm-core' ); ?>
+				</button>
+			</form>
+		</div>
 
 		<?php if ( $scanned ) : ?>
 			<?php if ( empty( $items ) && empty( $widgets ) ) : ?>
-				<div class="pcore-relurl-empty" style="margin: 1em 0; padding: 12px 16px; background: rgba(56, 189, 248, 0.08); border-left: 3px solid #38bdf8; border-radius: 4px;">
-					<p style="margin: 0;">
+				<div class="psm-rel-empty">
+					<p>
 						<?php
 						echo esc_html(
 							sprintf(
@@ -472,118 +532,124 @@ function pcore_relurl_render_admin_page(): void {
 				<form method="post">
 					<?php wp_nonce_field( 'pcore_relurl_execute_action', 'pcore_relurl_nonce' ); ?>
 					<?php if ( ! empty( $items ) ) : ?>
-					<h2><?php esc_html_e( 'Posts & Pages', 'psm-core' ); ?></h2>
-					<p>
-						<strong>
+					<section class="psm-rel-section">
+						<h2><?php esc_html_e( 'Posts & Pages', 'psm-core' ); ?></h2>
+						<p>
 							<?php
 							echo esc_html(
 								sprintf(
-									/* translators: %d: number of matching posts/pages */
-									__( 'Found %d post(s)/page(s) with absolute psm.org.ph URLs.', 'psm-core' ),
-									count( $items )
+									/* translators: %1$d: number of matching posts/pages, %2$s: target domain */
+									__( 'Found %1$d post(s)/page(s) with absolute %2$s URLs.', 'psm-core' ),
+									count( $items ),
+									$target_domain
 								)
 							);
 							?>
-						</strong>
-					</p>
-					<table class="widefat striped">
-						<thead>
-							<tr>
-								<td class="manage-column column-cb check-column">
-									<input type="checkbox" id="pcore-relurl-select-all" checked />
-								</td>
-								<th><?php esc_html_e( 'ID', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Title', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Type', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Status', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Content', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Excerpt', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Matched URLs', 'psm-core' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $items as $item ) : ?>
-								<tr>
-									<th scope="row" class="check-column">
-										<input type="checkbox" name="post_ids[]" value="<?php echo esc_attr( (string) $item['id'] ); ?>" checked />
-									</th>
-									<td><?php echo esc_html( (string) $item['id'] ); ?></td>
-									<td>
-										<a href="<?php echo esc_url( get_edit_post_link( $item['id'] ) ?? '' ); ?>" target="_blank" rel="noopener noreferrer">
-											<?php echo esc_html( $item['title'] ); ?>
-										</a>
-									</td>
-									<td><?php echo esc_html( $item['type'] ); ?></td>
-									<td><?php echo esc_html( $item['status'] ); ?></td>
-									<td><?php echo esc_html( (string) $item['content_count'] ); ?></td>
-									<td><?php echo esc_html( (string) $item['excerpt_count'] ); ?></td>
-									<td>
-										<ul style="margin: 0;">
-											<?php foreach ( array_slice( $item['urls'], 0, 5 ) as $url ) : ?>
-												<li><code><?php echo esc_html( $url ); ?></code> &rarr; <code><?php echo esc_html( pcore_relurl_convert_string( $url ) ); ?></code></li>
-											<?php endforeach; ?>
-											<?php if ( count( $item['urls'] ) > 5 ) : ?>
-												<li><em><?php echo esc_html( sprintf( __( '…and %d more', 'psm-core' ), count( $item['urls'] ) - 5 ) ); ?></em></li>
-											<?php endif; ?>
-										</ul>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
+						</p>
+						<div class="psm-rel-table-wrap">
+							<table class="psm-rel-table">
+								<thead>
+									<tr>
+										<td class="check-column">
+											<input type="checkbox" id="pcore-relurl-select-all" checked />
+										</td>
+										<th class="is-num"><?php esc_html_e( 'ID', 'psm-core' ); ?></th>
+										<th><?php esc_html_e( 'Title', 'psm-core' ); ?></th>
+										<th><?php esc_html_e( 'Type', 'psm-core' ); ?></th>
+										<th><?php esc_html_e( 'Status', 'psm-core' ); ?></th>
+										<th class="is-num"><?php esc_html_e( 'Content', 'psm-core' ); ?></th>
+										<th class="is-num"><?php esc_html_e( 'Excerpt', 'psm-core' ); ?></th>
+										<th><?php esc_html_e( 'Matched URLs', 'psm-core' ); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php foreach ( $items as $item ) : ?>
+										<tr>
+											<th scope="row" class="check-column">
+												<input type="checkbox" name="post_ids[]" value="<?php echo esc_attr( (string) $item['id'] ); ?>" checked />
+											</th>
+											<td class="is-num"><?php echo esc_html( (string) $item['id'] ); ?></td>
+											<td>
+												<a href="<?php echo esc_url( get_edit_post_link( $item['id'] ) ?? '' ); ?>" target="_blank" rel="noopener noreferrer">
+													<?php echo esc_html( $item['title'] ); ?>
+												</a>
+											</td>
+											<td><span class="psm-rel-pill"><?php echo esc_html( $item['type'] ); ?></span></td>
+											<td><?php echo esc_html( $item['status'] ); ?></td>
+											<td class="is-num"><?php echo esc_html( (string) $item['content_count'] ); ?></td>
+											<td class="is-num"><?php echo esc_html( (string) $item['excerpt_count'] ); ?></td>
+											<td>
+												<ul class="psm-rel-urls">
+													<?php foreach ( array_slice( $item['urls'], 0, 5 ) as $url ) : ?>
+														<li><code><?php echo esc_html( $url ); ?></code> &rarr; <code><?php echo esc_html( pcore_relurl_convert_string( $url ) ); ?></code></li>
+													<?php endforeach; ?>
+													<?php if ( count( $item['urls'] ) > 5 ) : ?>
+														<li><em><?php echo esc_html( sprintf( __( '…and %d more', 'psm-core' ), count( $item['urls'] ) - 5 ) ); ?></em></li>
+													<?php endif; ?>
+												</ul>
+											</td>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+					</section>
 					<?php endif; ?>
 
 					<?php if ( ! empty( $widgets ) ) : ?>
-					<h2 style="margin-top: 1.5em;"><?php esc_html_e( 'Widgets', 'psm-core' ); ?></h2>
-					<p>
-						<strong>
+					<section class="psm-rel-section">
+						<h2><?php esc_html_e( 'Widgets', 'psm-core' ); ?></h2>
+						<p>
 							<?php
 							echo esc_html(
 								sprintf(
-									/* translators: %d: number of matching widget options */
-									__( 'Found %d widget option(s) with absolute psm.org.ph URLs.', 'psm-core' ),
-									count( $widgets )
+									/* translators: %1$d: number of matching widget options, %2$s: target domain */
+									__( 'Found %1$d widget option(s) with absolute %2$s URLs.', 'psm-core' ),
+									count( $widgets ),
+									$target_domain
 								)
 							);
 							?>
-						</strong>
-					</p>
-					<table class="widefat striped">
-						<thead>
-							<tr>
-								<td class="manage-column column-cb check-column">
-									<input type="checkbox" id="pcore-relurl-select-all-widgets" checked />
-								</td>
-								<th><?php esc_html_e( 'Option Name', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Matches', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Matched URLs', 'psm-core' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $widgets as $widget ) : ?>
-								<tr>
-									<th scope="row" class="check-column">
-										<input type="checkbox" name="widget_options[]" value="<?php echo esc_attr( $widget['option_name'] ); ?>" checked />
-									</th>
-									<td><code><?php echo esc_html( $widget['option_name'] ); ?></code></td>
-									<td><?php echo esc_html( (string) $widget['count'] ); ?></td>
-									<td>
-										<ul style="margin: 0;">
-											<?php foreach ( array_slice( $widget['urls'], 0, 5 ) as $url ) : ?>
-												<li><code><?php echo esc_html( $url ); ?></code> &rarr; <code><?php echo esc_html( pcore_relurl_convert_string( $url ) ); ?></code></li>
-											<?php endforeach; ?>
-											<?php if ( count( $widget['urls'] ) > 5 ) : ?>
-												<li><em><?php echo esc_html( sprintf( __( '…and %d more', 'psm-core' ), count( $widget['urls'] ) - 5 ) ); ?></em></li>
-											<?php endif; ?>
-										</ul>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
+						</p>
+						<div class="psm-rel-table-wrap">
+							<table class="psm-rel-table">
+								<thead>
+									<tr>
+										<td class="check-column">
+											<input type="checkbox" id="pcore-relurl-select-all-widgets" checked />
+										</td>
+										<th><?php esc_html_e( 'Option Name', 'psm-core' ); ?></th>
+										<th class="is-num"><?php esc_html_e( 'Matches', 'psm-core' ); ?></th>
+										<th><?php esc_html_e( 'Matched URLs', 'psm-core' ); ?></th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php foreach ( $widgets as $widget ) : ?>
+										<tr>
+											<th scope="row" class="check-column">
+												<input type="checkbox" name="widget_options[]" value="<?php echo esc_attr( $widget['option_name'] ); ?>" checked />
+											</th>
+											<td><code><?php echo esc_html( $widget['option_name'] ); ?></code></td>
+											<td class="is-num"><?php echo esc_html( (string) $widget['count'] ); ?></td>
+											<td>
+												<ul class="psm-rel-urls">
+													<?php foreach ( array_slice( $widget['urls'], 0, 5 ) as $url ) : ?>
+														<li><code><?php echo esc_html( $url ); ?></code> &rarr; <code><?php echo esc_html( pcore_relurl_convert_string( $url ) ); ?></code></li>
+													<?php endforeach; ?>
+													<?php if ( count( $widget['urls'] ) > 5 ) : ?>
+														<li><em><?php echo esc_html( sprintf( __( '…and %d more', 'psm-core' ), count( $widget['urls'] ) - 5 ) ); ?></em></li>
+													<?php endif; ?>
+												</ul>
+											</td>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						</div>
+					</section>
 					<?php endif; ?>
 
-					<p style="margin-top: 1em;">
+					<p class="psm-rel-submit">
 						<button type="submit" name="pcore_relurl_execute" class="button button-primary">
 							<?php esc_html_e( 'Convert Selected to Relative URLs', 'psm-core' ); ?>
 						</button>

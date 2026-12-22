@@ -198,12 +198,80 @@ $markdown_report = implode( "\n", $md_lines ) . "\n";
 $json_report     = wp_json_encode( $env_summary, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
 ?>
 
-<div class="wrap pcore-plugin-report">
-	<h1 style="margin:0 0 14px;"><?php esc_html_e( 'Active Plugins Report', 'psm-core' ); ?></h1>
-	<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;">
+<style>
+	.psm-pr { max-width: 1120px; margin: 16px 0 32px; color: var(--psm-text, #c9d1d9); }
+	.psm-pr-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+	.psm-pr-head h1 { margin: 0 0 6px; padding: 0; color: var(--psm-text-strong, #f0f4f8); font-size: 22px; font-weight: 600; line-height: 1.3; }
+	.psm-pr-subhead { margin: 0; max-width: 72ch; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+	.psm-pr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+	.psm-pr-status { font-size: 12px; font-weight: 600; color: var(--psm-accent, #38bdf8); }
+	.psm-pr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+	.psm-pr-card {
+		padding: 14px 16px;
+		background: var(--psm-bg-surface, #171d26);
+		border: 1px solid var(--psm-border, #242e3b);
+		border-radius: 8px;
+		display: flex; flex-direction: column; gap: 4px;
+	}
+	.psm-pr-card.is-warn { border-left: 3px solid var(--psm-warning, #ffb300); }
+	.psm-pr-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--psm-text-muted, #9eb0bc); }
+	.psm-pr-value { font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--psm-text-strong, #f0f4f8); font-variant-numeric: tabular-nums; }
+	.psm-pr-section { margin-top: 22px; }
+	.psm-pr-section h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); }
+	.psm-pr-section > p { margin: 0 0 10px; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+	.psm-pr-warn-box {
+		margin-top: 22px; padding: 14px 16px;
+		background: rgba(245, 158, 11, 0.08);
+		border: 1px solid rgba(245, 158, 11, 0.35);
+		border-left: 3px solid var(--psm-warning, #ffb300);
+		border-radius: 8px;
+	}
+	.psm-pr-warn-box h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #fbbf24; }
+	.psm-pr-warn-box > p { margin: 0 0 10px; font-size: 13px; color: var(--psm-text, #c9d1d9); }
+	.psm-pr-table-wrap { overflow-x: auto; border: 1px solid var(--psm-border, #242e3b); border-radius: 8px; background: var(--psm-bg-surface, #171d26); }
+	.psm-pr-table { width: 100%; border-collapse: collapse; }
+	.psm-pr-table th, .psm-pr-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--psm-border, #242e3b); font-size: 13px; vertical-align: middle; }
+	.psm-pr-table th {
+		font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+		color: var(--psm-text-muted, #9eb0bc);
+		background: var(--psm-bg-elevated, #1d2530);
+	}
+	.psm-pr-table tbody tr:last-child td { border-bottom: 0; }
+	.psm-pr-table tbody tr:nth-child(even) { background: rgba(255,255,255,.018); }
+	.psm-pr-table tbody tr:hover { background: var(--psm-bg-elevated, #1d2530); }
+	.psm-pr-pill {
+		display: inline-block; padding: 2px 8px; border-radius: 999px;
+		font-size: 11px; font-weight: 600;
+		background: var(--psm-bg-elevated, #1d2530);
+		color: var(--psm-accent, #38bdf8);
+		white-space: nowrap;
+	}
+	.psm-pr-pill.is-draft { color: var(--psm-warning, #ffb300); }
+	.psm-pr-pill.is-ok { color: #34d399; }
+	.psm-pr-ver { font-variant-numeric: tabular-nums; white-space: nowrap; }
+</style>
+
+<?php
+$update_count = 0;
+foreach ( $active_plugins as $p ) {
+	if ( $p['update'] !== '' ) {
+		$update_count++;
+	}
+}
+?>
+
+<div class="wrap psm-pr">
+	<div class="psm-pr-head">
+		<div>
+			<h1><?php esc_html_e( 'Active Plugins Report', 'psm-core' ); ?></h1>
+			<p class="psm-pr-subhead"><?php esc_html_e( 'Snapshot of active plugins, MU-plugins, drop-ins, and environment versions — ready to copy or download as Markdown or JSON.', 'psm-core' ); ?></p>
+		</div>
 		<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
 			&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
 		</a>
+	</div>
+
+	<div class="psm-pr-actions">
 		<button type="button" class="button button-primary" id="pcoreCopyMd">
 			<?php esc_html_e( 'Copy as Markdown', 'psm-core' ); ?>
 		</button>
@@ -216,53 +284,74 @@ $json_report     = wp_json_encode( $env_summary, JSON_PRETTY_PRINT | JSON_UNESCA
 		<button type="button" class="button" id="pcoreDownloadJson">
 			<?php esc_html_e( 'Download .json', 'psm-core' ); ?>
 		</button>
-		<span id="pcoreReportStatus" role="status" aria-live="polite" style="font-weight:600;"></span>
+		<span id="pcoreReportStatus" class="psm-pr-status" role="status" aria-live="polite"></span>
 	</div>
 
-	<section class="pcore-side-card" style="margin-bottom:18px;">
-		<h3><?php esc_html_e( 'Environment Summary', 'psm-core' ); ?></h3>
-		<table class="widefat Pcore-table">
-			<tbody>
-				<tr>
-					<td><?php esc_html_e( 'Site', 'psm-core' ); ?></td>
-					<td><?php echo esc_html( $site_name ); ?> (<code><?php echo esc_html( $site_url ); ?></code>)</td>
-				</tr>
-				<tr>
-					<td><?php esc_html_e( 'WordPress / PHP / MySQL', 'psm-core' ); ?></td>
-					<td>WP v<?php echo esc_html( $wp_version ); ?> &middot; PHP v<?php echo esc_html( PHP_VERSION ); ?> &middot; MySQL v<?php echo esc_html( $mysql_ver ); ?></td>
-				</tr>
-				<tr>
-					<td><?php esc_html_e( 'Active Theme', 'psm-core' ); ?></td>
-					<td>
-						<?php echo esc_html( $theme->get( 'Name' ) . ' ' . $theme->get( 'Version' ) ); ?>
-						<?php if ( $parent ) : ?>
-							(<?php echo esc_html( sprintf( __( 'Child of %s %s', 'psm-core' ), $parent->get( 'Name' ), $parent->get( 'Version' ) ) ); ?>)
-						<?php endif; ?>
-					</td>
-				</tr>
-				<tr>
-					<td><?php esc_html_e( 'Counts', 'psm-core' ); ?></td>
-					<td>
-						<?php
-						echo esc_html(
-							sprintf(
-								/* translators: 1: active plugins count, 2: mu-plugins count, 3: drop-ins count */
-								__( '%1$d active plugins · %2$d MU-plugins · %3$d drop-ins', 'psm-core' ),
-								count( $active_plugins ),
-								count( $mu_plugins ),
-								count( $dropins )
-							)
-						);
-						?>
-					</td>
-				</tr>
-			</tbody>
-		</table>
+	<div class="psm-pr-grid">
+		<div class="psm-pr-card">
+			<div class="psm-pr-label"><?php esc_html_e( 'Active Plugins', 'psm-core' ); ?></div>
+			<div class="psm-pr-value"><?php echo esc_html( number_format_i18n( count( $active_plugins ) ) ); ?></div>
+		</div>
+		<div class="psm-pr-card">
+			<div class="psm-pr-label"><?php esc_html_e( 'MU-Plugins', 'psm-core' ); ?></div>
+			<div class="psm-pr-value"><?php echo esc_html( number_format_i18n( count( $mu_plugins ) ) ); ?></div>
+		</div>
+		<div class="psm-pr-card">
+			<div class="psm-pr-label"><?php esc_html_e( 'Drop-ins', 'psm-core' ); ?></div>
+			<div class="psm-pr-value"><?php echo esc_html( number_format_i18n( count( $dropins ) ) ); ?></div>
+		</div>
+		<div class="psm-pr-card <?php echo $update_count > 0 ? 'is-warn' : ''; ?>">
+			<div class="psm-pr-label"><?php esc_html_e( 'Updates Available', 'psm-core' ); ?></div>
+			<div class="psm-pr-value"><?php echo esc_html( number_format_i18n( $update_count ) ); ?></div>
+		</div>
+	</div>
+
+	<section class="psm-pr-section">
+		<h2><?php esc_html_e( 'Environment Summary', 'psm-core' ); ?></h2>
+		<div class="psm-pr-table-wrap">
+			<table class="psm-pr-table">
+				<tbody>
+					<tr>
+						<td style="width:220px;color:var(--psm-text-muted,#9eb0bc);"><?php esc_html_e( 'Site', 'psm-core' ); ?></td>
+						<td><?php echo esc_html( $site_name ); ?> (<code><?php echo esc_html( $site_url ); ?></code>)</td>
+					</tr>
+					<tr>
+						<td style="color:var(--psm-text-muted,#9eb0bc);"><?php esc_html_e( 'WordPress / PHP / MySQL', 'psm-core' ); ?></td>
+						<td>WP v<?php echo esc_html( $wp_version ); ?> &middot; PHP v<?php echo esc_html( PHP_VERSION ); ?> &middot; MySQL v<?php echo esc_html( $mysql_ver ); ?></td>
+					</tr>
+					<tr>
+						<td style="color:var(--psm-text-muted,#9eb0bc);"><?php esc_html_e( 'Active Theme', 'psm-core' ); ?></td>
+						<td>
+							<?php echo esc_html( $theme->get( 'Name' ) . ' ' . $theme->get( 'Version' ) ); ?>
+							<?php if ( $parent ) : ?>
+								(<?php echo esc_html( sprintf( __( 'Child of %s %s', 'psm-core' ), $parent->get( 'Name' ), $parent->get( 'Version' ) ) ); ?>)
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<td style="color:var(--psm-text-muted,#9eb0bc);"><?php esc_html_e( 'Counts', 'psm-core' ); ?></td>
+						<td>
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: 1: active plugins count, 2: mu-plugins count, 3: drop-ins count */
+									__( '%1$d active plugins · %2$d MU-plugins · %3$d drop-ins', 'psm-core' ),
+									count( $active_plugins ),
+									count( $mu_plugins ),
+									count( $dropins )
+								)
+							);
+							?>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<?php if ( ! empty( $redundant_active ) ) : ?>
-	<section class="pcore-side-card" style="margin-bottom:18px;border-left:4px solid #f59e0b;background:rgba(245,158,11,0.08);">
-		<h3 style="color:#fbbf24;margin-top:0;">
+	<section class="psm-pr-warn-box">
+		<h2>
 			<?php
 			echo esc_html(
 				sprintf(
@@ -272,135 +361,143 @@ $json_report     = wp_json_encode( $env_summary, JSON_PRETTY_PRINT | JSON_UNESCA
 				)
 			);
 			?>
-		</h3>
-		<p style="margin-top:0;">
+		</h2>
+		<p>
 			<?php esc_html_e( 'These active plugins duplicate functionality already built into PSM Core and can be deactivated.', 'psm-core' ); ?>
 		</p>
-		<table class="widefat striped Pcore-table">
-			<thead>
-				<tr>
-					<th><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Reason', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $redundant_active as $plugin ) : ?>
-					<?php
-					$deactivate_url = wp_nonce_url(
-						add_query_arg(
-							[
-								'action' => 'deactivate',
-								'plugin' => $plugin['file'],
-							],
-							admin_url( 'plugins.php' )
-						),
-						'deactivate-plugin_' . $plugin['file']
-					);
-					?>
+		<div class="psm-pr-table-wrap">
+			<table class="psm-pr-table">
+				<thead>
 					<tr>
-						<td><strong><?php echo esc_html( $plugin['name'] ); ?></strong></td>
-						<td><code><?php echo esc_html( $plugin['file'] ); ?></code></td>
-						<td><?php echo esc_html( $plugin['reason'] ); ?></td>
-						<td>
-							<a class="button button-small" href="<?php echo esc_url( $deactivate_url ); ?>">
-								<?php esc_html_e( 'Deactivate', 'psm-core' ); ?>
-							</a>
-						</td>
+						<th><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Reason', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Action', 'psm-core' ); ?></th>
 					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
+				</thead>
+				<tbody>
+					<?php foreach ( $redundant_active as $plugin ) : ?>
+						<?php
+						$deactivate_url = wp_nonce_url(
+							add_query_arg(
+								[
+									'action' => 'deactivate',
+									'plugin' => $plugin['file'],
+								],
+								admin_url( 'plugins.php' )
+							),
+							'deactivate-plugin_' . $plugin['file']
+						);
+						?>
+						<tr>
+							<td><strong><?php echo esc_html( $plugin['name'] ); ?></strong></td>
+							<td><code><?php echo esc_html( $plugin['file'] ); ?></code></td>
+							<td><?php echo esc_html( $plugin['reason'] ); ?></td>
+							<td>
+								<a class="button button-small" href="<?php echo esc_url( $deactivate_url ); ?>">
+									<?php esc_html_e( 'Deactivate', 'psm-core' ); ?>
+								</a>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
 	</section>
 	<?php endif; ?>
 
-	<section class="pcore-side-card" style="margin-bottom:18px;">
-		<h3><?php echo esc_html( sprintf( __( 'Active Plugins (%d)', 'psm-core' ), count( $active_plugins ) ) ); ?></h3>
-		<table class="widefat striped Pcore-table">
-			<thead>
-				<tr>
-					<th><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Version', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Author', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Update', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Description', 'psm-core' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $active_plugins as $plugin ) : ?>
-				<tr>
-					<td>
-						<strong><?php echo esc_html( $plugin['name'] ); ?></strong>
-						<?php if ( $plugin['network'] ) : ?>
-							<span class="pcore-pill"><?php esc_html_e( 'Network', 'psm-core' ); ?></span>
-						<?php endif; ?>
-					</td>
-					<td><?php echo esc_html( $plugin['version'] ); ?></td>
-					<td><code><?php echo esc_html( $plugin['file'] ); ?></code></td>
-					<td><?php echo esc_html( $plugin['author'] ); ?></td>
-					<td>
-						<?php if ( $plugin['update'] !== '' ) : ?>
-							<span class="pcore-pill is-draft"><?php echo esc_html( $plugin['update'] ); ?></span>
-						<?php else : ?>
-							<?php esc_html_e( 'Up to date', 'psm-core' ); ?>
-						<?php endif; ?>
-					</td>
-					<td><?php echo esc_html( $plugin['description'] ); ?></td>
-				</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
+	<section class="psm-pr-section">
+		<h2><?php echo esc_html( sprintf( __( 'Active Plugins (%d)', 'psm-core' ), count( $active_plugins ) ) ); ?></h2>
+		<div class="psm-pr-table-wrap">
+			<table class="psm-pr-table">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Version', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Author', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Update', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Description', 'psm-core' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $active_plugins as $plugin ) : ?>
+					<tr>
+						<td>
+							<strong><?php echo esc_html( $plugin['name'] ); ?></strong>
+							<?php if ( $plugin['network'] ) : ?>
+								<span class="psm-pr-pill"><?php esc_html_e( 'Network', 'psm-core' ); ?></span>
+							<?php endif; ?>
+						</td>
+						<td class="psm-pr-ver"><?php echo esc_html( $plugin['version'] ); ?></td>
+						<td><code><?php echo esc_html( $plugin['file'] ); ?></code></td>
+						<td><?php echo esc_html( $plugin['author'] ); ?></td>
+						<td>
+							<?php if ( $plugin['update'] !== '' ) : ?>
+								<span class="psm-pr-pill is-draft"><?php echo esc_html( $plugin['update'] ); ?></span>
+							<?php else : ?>
+								<span class="psm-pr-pill is-ok"><?php esc_html_e( 'Up to date', 'psm-core' ); ?></span>
+							<?php endif; ?>
+						</td>
+						<td><?php echo esc_html( $plugin['description'] ); ?></td>
+					</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
 	</section>
 
 	<?php if ( ! empty( $mu_plugins ) ) : ?>
-	<section class="pcore-side-card" style="margin-bottom:18px;">
-		<h3><?php echo esc_html( sprintf( __( 'MU-Plugins (%d)', 'psm-core' ), count( $mu_plugins ) ) ); ?></h3>
-		<table class="widefat striped Pcore-table">
-			<thead>
-				<tr>
-					<th><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Version', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Author', 'psm-core' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $mu_plugins as $plugin ) : ?>
-				<tr>
-					<td><strong><?php echo esc_html( $plugin['name'] ); ?></strong></td>
-					<td><?php echo esc_html( $plugin['version'] ); ?></td>
-					<td><code><?php echo esc_html( $plugin['file'] ); ?></code></td>
-					<td><?php echo esc_html( $plugin['author'] ); ?></td>
-				</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
+	<section class="psm-pr-section">
+		<h2><?php echo esc_html( sprintf( __( 'MU-Plugins (%d)', 'psm-core' ), count( $mu_plugins ) ) ); ?></h2>
+		<div class="psm-pr-table-wrap">
+			<table class="psm-pr-table">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Version', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Author', 'psm-core' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $mu_plugins as $plugin ) : ?>
+					<tr>
+						<td><strong><?php echo esc_html( $plugin['name'] ); ?></strong></td>
+						<td class="psm-pr-ver"><?php echo esc_html( $plugin['version'] ); ?></td>
+						<td><code><?php echo esc_html( $plugin['file'] ); ?></code></td>
+						<td><?php echo esc_html( $plugin['author'] ); ?></td>
+					</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
 	</section>
 	<?php endif; ?>
 
 	<?php if ( ! empty( $dropins ) ) : ?>
-	<section class="pcore-side-card">
-		<h3><?php echo esc_html( sprintf( __( 'Drop-ins (%d)', 'psm-core' ), count( $dropins ) ) ); ?></h3>
-		<table class="widefat striped Pcore-table">
-			<thead>
-				<tr>
-					<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Name', 'psm-core' ); ?></th>
-					<th><?php esc_html_e( 'Version', 'psm-core' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php foreach ( $dropins as $dropin ) : ?>
-				<tr>
-					<td><code><?php echo esc_html( $dropin['file'] ); ?></code></td>
-					<td><?php echo esc_html( $dropin['name'] ); ?></td>
-					<td><?php echo esc_html( $dropin['version'] ); ?></td>
-				</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
+	<section class="psm-pr-section">
+		<h2><?php echo esc_html( sprintf( __( 'Drop-ins (%d)', 'psm-core' ), count( $dropins ) ) ); ?></h2>
+		<div class="psm-pr-table-wrap">
+			<table class="psm-pr-table">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'File', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Name', 'psm-core' ); ?></th>
+						<th><?php esc_html_e( 'Version', 'psm-core' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $dropins as $dropin ) : ?>
+					<tr>
+						<td><code><?php echo esc_html( $dropin['file'] ); ?></code></td>
+						<td><?php echo esc_html( $dropin['name'] ); ?></td>
+						<td class="psm-pr-ver"><?php echo esc_html( $dropin['version'] ); ?></td>
+					</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
 	</section>
 	<?php endif; ?>
 

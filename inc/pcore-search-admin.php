@@ -123,29 +123,66 @@ if ( ! class_exists( 'PSM_Search_Dashboard' ) ) {
 			$can_build = function_exists( 'philsoc_search_build_index' );
 			?>
 			<style>
-				.psm-si { max-width: 1180px; margin: 16px 0; color: var(--psm-text, #c9d1d9); }
-				.psm-si-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-				.psm-si-head h1 { margin: 0; color: var(--psm-text-strong, #f0f4f8); font-size: 22px; }
-				.psm-si-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-				.psm-si-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
-				.psm-si-card { background: var(--psm-bg-chrome, #111622); border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
-				.psm-si-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .75; margin-bottom: 6px; }
-				.psm-si-value { font-size: 22px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); }
-				.psm-si-sub { font-size: 12px; opacity: .75; margin-top: 4px; }
-				.psm-si-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-				.psm-si-filter { width: 100%; max-width: 360px; }
-				.psm-si-table { width: 100%; border-collapse: collapse; background: var(--psm-bg-chrome, #111622); border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
-				.psm-si-table th, .psm-si-table td { padding: 10px 12px; text-align: left; font-size: 13px; }
-				.psm-si-table th { color: var(--psm-text-strong, #f0f4f8); background: rgba(255,255,255,.04); }
-				.psm-si-table tbody tr:nth-child(even) { background: rgba(255,255,255,.02); }
+				.psm-si { max-width: 1120px; margin: 16px 0 32px; color: var(--psm-text, #c9d1d9); }
+				.psm-si-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+				.psm-si-head h1 { margin: 0 0 6px; padding: 0; color: var(--psm-text-strong, #f0f4f8); font-size: 22px; font-weight: 600; line-height: 1.3; }
+				.psm-si-subhead { margin: 0; max-width: 72ch; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+				.psm-si-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+				.psm-si-actions form { margin: 0; }
+				.psm-si-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+				.psm-si-card {
+					padding: 16px 18px;
+					background: var(--psm-bg-surface, #171d26);
+					border: 1px solid var(--psm-border, #242e3b);
+					border-radius: 8px;
+					display: flex; flex-direction: column; gap: 4px;
+				}
+				.psm-si-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--psm-text-muted, #9eb0bc); }
+				.psm-si-value { font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--psm-text-strong, #f0f4f8); font-variant-numeric: tabular-nums; }
+				.psm-si-sub { font-size: 12px; color: var(--psm-text-muted, #9eb0bc); font-variant-numeric: tabular-nums; }
+				.psm-si-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+				.psm-si-filter {
+					width: 100%; max-width: 380px; padding: 6px 12px;
+					background: var(--psm-bg-surface, #171d26);
+					border: 1px solid var(--psm-border, #242e3b);
+					border-radius: 6px; color: var(--psm-text-strong, #f0f4f8);
+				}
+				.psm-si-table-wrap { overflow-x: auto; border: 1px solid var(--psm-border, #242e3b); border-radius: 8px; background: var(--psm-bg-surface, #171d26); }
+				.psm-si-table { width: 100%; border-collapse: collapse; }
+				.psm-si-table th, .psm-si-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--psm-border, #242e3b); font-size: 13px; vertical-align: middle; }
+				.psm-si-table th {
+					font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+					color: var(--psm-text-muted, #9eb0bc);
+					background: var(--psm-bg-elevated, #1d2530);
+				}
+				.psm-si-table tbody tr:last-child td { border-bottom: 0; }
+				.psm-si-table tbody tr:nth-child(even) { background: rgba(255,255,255,.018); }
+				.psm-si-table tbody tr:hover { background: var(--psm-bg-elevated, #1d2530); }
 				.psm-si-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; word-break: break-all; }
-				.psm-si-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(91,140,255,.16); color: var(--psm-accent, #5b8cff); }
-				.psm-si-empty { padding: 24px; text-align: center; opacity: .8; background: var(--psm-bg-chrome, #111622); border-radius: 8px; }
+				.psm-si-pill {
+					display: inline-block; padding: 2px 8px; border-radius: 999px;
+					font-size: 11px; font-weight: 600;
+					background: var(--psm-bg-elevated, #1d2530);
+					color: var(--psm-accent, #38bdf8);
+				}
+				.psm-si-empty {
+					padding: 28px; text-align: center;
+					color: var(--psm-text-muted, #9eb0bc);
+					background: var(--psm-bg-surface, #171d26);
+					border: 1px solid var(--psm-border, #242e3b);
+					border-radius: 8px;
+				}
 			</style>
 			<div class="wrap psm-si">
 				<div class="psm-si-head">
-					<h1><?php esc_html_e( 'Search Index', 'psm-core' ); ?></h1>
+					<div>
+						<h1><?php esc_html_e( 'Search Index', 'psm-core' ); ?></h1>
+						<p class="psm-si-subhead"><?php esc_html_e( 'Inspect, filter, rebuild, or flush the local Lunr JSON search index used by the theme.', 'psm-core' ); ?></p>
+					</div>
 					<div class="psm-si-actions">
+						<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
+							&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
+						</a>
 						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 							<input type="hidden" name="action" value="<?php echo esc_attr( self::REBUILD_ACT ); ?>">
 							<?php wp_nonce_field( self::REBUILD_ACT ); ?>
@@ -217,41 +254,43 @@ if ( ! class_exists( 'PSM_Search_Dashboard' ) ) {
 						<input type="search" class="psm-si-filter" id="psm-si-filter" placeholder="<?php esc_attr_e( 'Filter indexed items by title, ID, type, or URL…', 'psm-core' ); ?>">
 						<span class="psm-si-sub" id="psm-si-count"><?php echo esc_html( sprintf( __( 'Showing %s items', 'psm-core' ), number_format_i18n( count( $docs ) ) ) ); ?></span>
 					</div>
-					<table class="psm-si-table" id="psm-si-table">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'ID', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Title', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Type', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'Date', 'psm-core' ); ?></th>
-								<th><?php esc_html_e( 'URL', 'psm-core' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-						<?php foreach ( $docs as $doc ) :
-							$id       = isset( $doc['id'] ) ? (string) $doc['id'] : '';
-							$title    = isset( $doc['title'] ) ? (string) $doc['title'] : __( '(no title)', 'psm-core' );
-							$type     = isset( $doc['type'] ) ? (string) $doc['type'] : '';
-							$date     = isset( $doc['date'] ) ? (string) $doc['date'] : '';
-							$url      = isset( $doc['url'] ) ? (string) $doc['url'] : '';
-							$edit_url = ctype_digit( $id ) ? get_edit_post_link( (int) $id ) : '';
-							?>
-							<tr>
-								<td class="psm-si-mono"><?php echo esc_html( $id ); ?></td>
-								<td>
-									<?php if ( $edit_url ) : ?>
-										<a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $title ); ?></a>
-									<?php else : ?>
-										<?php echo esc_html( $title ); ?>
-									<?php endif; ?>
-								</td>
-								<td><span class="psm-si-pill"><?php echo esc_html( $type ); ?></span></td>
-								<td><?php echo esc_html( $date ); ?></td>
-								<td class="psm-si-mono"><?php echo esc_html( $url ); ?></td>
-							</tr>
-						<?php endforeach; ?>
-						</tbody>
-					</table>
+					<div class="psm-si-table-wrap">
+						<table class="psm-si-table" id="psm-si-table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'ID', 'psm-core' ); ?></th>
+									<th><?php esc_html_e( 'Title', 'psm-core' ); ?></th>
+									<th><?php esc_html_e( 'Type', 'psm-core' ); ?></th>
+									<th><?php esc_html_e( 'Date', 'psm-core' ); ?></th>
+									<th><?php esc_html_e( 'URL', 'psm-core' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+							<?php foreach ( $docs as $doc ) :
+								$id       = isset( $doc['id'] ) ? (string) $doc['id'] : '';
+								$title    = isset( $doc['title'] ) ? (string) $doc['title'] : __( '(no title)', 'psm-core' );
+								$type     = isset( $doc['type'] ) ? (string) $doc['type'] : '';
+								$date     = isset( $doc['date'] ) ? (string) $doc['date'] : '';
+								$url      = isset( $doc['url'] ) ? (string) $doc['url'] : '';
+								$edit_url = ctype_digit( $id ) ? get_edit_post_link( (int) $id ) : '';
+								?>
+								<tr>
+									<td class="psm-si-mono"><?php echo esc_html( $id ); ?></td>
+									<td>
+										<?php if ( $edit_url ) : ?>
+											<a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $title ); ?></a>
+										<?php else : ?>
+											<?php echo esc_html( $title ); ?>
+										<?php endif; ?>
+									</td>
+									<td><span class="psm-si-pill"><?php echo esc_html( $type ); ?></span></td>
+									<td><?php echo esc_html( $date ); ?></td>
+									<td class="psm-si-mono"><?php echo esc_html( $url ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
 					<script>
 						(function () {
 							var input = document.getElementById('psm-si-filter');

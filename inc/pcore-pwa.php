@@ -341,82 +341,117 @@ function pcore_pwa_render_admin_page(): void {
 
 	$s = pcore_pwa_get_settings();
 	?>
-	<div class="wrap">
-		<h1 style="margin:0 0 14px;"><?php esc_html_e( 'PSM Progressive Web App', 'psm-core' ); ?></h1>
-		<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;">
-					<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
-						&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
-					</a>
-					<a class="button" href="<?php echo esc_url( pcore_pwa_endpoint_url( 'psm-manifest.json' ) ); ?>" target="_blank" rel="noopener">
-						<?php esc_html_e( 'View Manifest', 'psm-core' ); ?>
-					</a>
-					<a class="button" href="<?php echo esc_url( pcore_pwa_endpoint_url( 'psm-sw.js' ) ); ?>" target="_blank" rel="noopener">
-						<?php esc_html_e( 'View Service Worker', 'psm-core' ); ?>
-					</a>
-				</div>
-				<p style="margin-top:0;">Lightweight, zero-bloat PWA built into <code>psm-core</code>. Admin pages, login, REST API, AJAX, and custom <code>/x-container/</code> &amp; <code>/x-mods/</code> paths are always excluded from the Service Worker.</p>
+	<style>
+		.psm-pwa { max-width: 1120px; margin: 16px 0 32px; color: var(--psm-text, #c9d1d9); }
+		.psm-pwa-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+		.psm-pwa-head h1 { margin: 0 0 6px; padding: 0; color: var(--psm-text-strong, #f0f4f8); font-size: 22px; font-weight: 600; line-height: 1.3; }
+		.psm-pwa-subhead { margin: 0; max-width: 72ch; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+		.psm-pwa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+		.psm-pwa-card {
+			overflow: hidden; margin-bottom: 16px;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 8px;
+		}
+		.psm-pwa-table { width: 100%; border-collapse: collapse; }
+		.psm-pwa-table th, .psm-pwa-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--psm-border, #242e3b); font-size: 13px; vertical-align: middle; }
+		.psm-pwa-table tbody tr:last-child th, .psm-pwa-table tbody tr:last-child td { border-bottom: 0; }
+		.psm-pwa-table th { width: 230px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); background: var(--psm-bg-elevated, #1d2530); }
+		.psm-pwa-table td .description { margin: 6px 0 0; font-size: 12px; color: var(--psm-text-muted, #9eb0bc); }
+		.psm-pwa-field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+		.psm-pwa-field-row input.regular-text { flex: 1 1 280px; max-width: 440px; }
+		.psm-pwa-table input[type="color"] { width: 44px; height: 34px; padding: 2px; border-radius: 6px; cursor: pointer; background: var(--psm-bg-elevated, #1d2530); border: 1px solid var(--psm-border, #242e3b); }
+		.psm-pwa .submit { margin: 0; padding: 0; }
+	</style>
 
-				<form method="post" action="options.php">
-					<?php settings_fields( 'psm_pwa_group' ); ?>
-					<table class="widefat Pcore-table" role="presentation" style="margin-bottom:18px;">
-						<tbody>
-							<tr>
-								<td style="width:220px;"><label>Enable PWA</label></td>
-								<td>
-									<label>
-										<input type="checkbox" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[enabled]" value="1" <?php checked( 1, $s['enabled'] ); ?>>
-										Serve manifest, meta tags, and Service Worker on the front end
-									</label>
-								</td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-name">Application Name</label></td>
-								<td><input id="psm-pwa-name" type="text" class="regular-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[name]" value="<?php echo esc_attr( $s['name'] ); ?>"></td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-short-name">Short Name</label></td>
-								<td>
-									<input id="psm-pwa-short-name" type="text" maxlength="20" class="regular-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[short_name]" value="<?php echo esc_attr( $s['short_name'] ); ?>">
-									<p class="description">20 characters or less.</p>
-								</td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-desc">Description</label></td>
-								<td><input id="psm-pwa-desc" type="text" class="large-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[description]" value="<?php echo esc_attr( $s['description'] ); ?>"></td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-icon-192">App Icon (192×192 PNG)</label></td>
-								<td>
+	<div class="wrap psm-pwa">
+		<div class="psm-pwa-head">
+			<div>
+				<h1><?php esc_html_e( 'PSM Progressive Web App', 'psm-core' ); ?></h1>
+				<p class="psm-pwa-subhead">
+					<?php esc_html_e( 'Lightweight, zero-bloat PWA built into psm-core. Admin pages, login, REST API, AJAX, and /x-container/ & /x-mods/ paths are always excluded from the Service Worker.', 'psm-core' ); ?>
+				</p>
+			</div>
+			<div class="psm-pwa-actions">
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
+					&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
+				</a>
+				<a class="button" href="<?php echo esc_url( pcore_pwa_endpoint_url( 'psm-manifest.json' ) ); ?>" target="_blank" rel="noopener">
+					<?php esc_html_e( 'View Manifest', 'psm-core' ); ?>
+				</a>
+				<a class="button" href="<?php echo esc_url( pcore_pwa_endpoint_url( 'psm-sw.js' ) ); ?>" target="_blank" rel="noopener">
+					<?php esc_html_e( 'View Service Worker', 'psm-core' ); ?>
+				</a>
+			</div>
+		</div>
+
+		<form method="post" action="options.php">
+			<?php settings_fields( 'psm_pwa_group' ); ?>
+			<div class="psm-pwa-card">
+				<table class="psm-pwa-table" role="presentation">
+					<tbody>
+						<tr>
+							<th scope="row"><label for="psm-pwa-enabled"><?php esc_html_e( 'Enable PWA', 'psm-core' ); ?></label></th>
+							<td>
+								<label for="psm-pwa-enabled">
+									<input id="psm-pwa-enabled" type="checkbox" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[enabled]" value="1" <?php checked( 1, $s['enabled'] ); ?>>
+									<?php esc_html_e( 'Serve manifest, meta tags, and Service Worker on the front end', 'psm-core' ); ?>
+								</label>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-name"><?php esc_html_e( 'Application Name', 'psm-core' ); ?></label></th>
+							<td><input id="psm-pwa-name" type="text" class="regular-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[name]" value="<?php echo esc_attr( $s['name'] ); ?>"></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-short-name"><?php esc_html_e( 'Short Name', 'psm-core' ); ?></label></th>
+							<td>
+								<input id="psm-pwa-short-name" type="text" maxlength="20" class="regular-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[short_name]" value="<?php echo esc_attr( $s['short_name'] ); ?>">
+								<p class="description"><?php esc_html_e( '20 characters or less.', 'psm-core' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-desc"><?php esc_html_e( 'Description', 'psm-core' ); ?></label></th>
+							<td><input id="psm-pwa-desc" type="text" class="large-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[description]" value="<?php echo esc_attr( $s['description'] ); ?>"></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-icon-192"><?php esc_html_e( 'App Icon (192×192 PNG)', 'psm-core' ); ?></label></th>
+							<td>
+								<div class="psm-pwa-field-row">
 									<input id="psm-pwa-icon-192" type="url" class="regular-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[icon_192]" value="<?php echo esc_attr( $s['icon_192'] ); ?>">
-									<button type="button" class="button psm-pwa-upload" data-target="#psm-pwa-icon-192">Choose Icon</button>
-								</td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-icon-512">Splash Icon (512×512 PNG)</label></td>
-								<td>
+									<button type="button" class="button psm-pwa-upload" data-target="#psm-pwa-icon-192"><?php esc_html_e( 'Choose Icon', 'psm-core' ); ?></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-icon-512"><?php esc_html_e( 'Splash Icon (512×512 PNG)', 'psm-core' ); ?></label></th>
+							<td>
+								<div class="psm-pwa-field-row">
 									<input id="psm-pwa-icon-512" type="url" class="regular-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[icon_512]" value="<?php echo esc_attr( $s['icon_512'] ); ?>">
-									<button type="button" class="button psm-pwa-upload" data-target="#psm-pwa-icon-512">Choose Icon</button>
-								</td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-theme-color">Theme Color</label></td>
-								<td><input id="psm-pwa-theme-color" type="color" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[theme_color]" value="<?php echo esc_attr( $s['theme_color'] ); ?>"></td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-bg-color">Background Color</label></td>
-								<td><input id="psm-pwa-bg-color" type="color" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[background_color]" value="<?php echo esc_attr( $s['background_color'] ); ?>"></td>
-							</tr>
-							<tr>
-								<td><label for="psm-pwa-cache-version">Cache Version</label></td>
-								<td>
-									<input id="psm-pwa-cache-version" type="text" class="small-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[cache_version]" value="<?php echo esc_attr( $s['cache_version'] ); ?>">
-									<p class="description">Bump this value to clear old cached pages in users' browsers.</p>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-					<?php submit_button(); ?>
-				</form>
+									<button type="button" class="button psm-pwa-upload" data-target="#psm-pwa-icon-512"><?php esc_html_e( 'Choose Icon', 'psm-core' ); ?></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-theme-color"><?php esc_html_e( 'Theme Color', 'psm-core' ); ?></label></th>
+							<td><input id="psm-pwa-theme-color" type="color" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[theme_color]" value="<?php echo esc_attr( $s['theme_color'] ); ?>"></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-bg-color"><?php esc_html_e( 'Background Color', 'psm-core' ); ?></label></th>
+							<td><input id="psm-pwa-bg-color" type="color" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[background_color]" value="<?php echo esc_attr( $s['background_color'] ); ?>"></td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="psm-pwa-cache-version"><?php esc_html_e( 'Cache Version', 'psm-core' ); ?></label></th>
+							<td>
+								<input id="psm-pwa-cache-version" type="text" class="small-text" name="<?php echo esc_attr( PCORE_PWA_OPTION ); ?>[cache_version]" value="<?php echo esc_attr( $s['cache_version'] ); ?>">
+								<p class="description"><?php esc_html_e( "Bump this value to clear old cached pages in users' browsers.", 'psm-core' ); ?></p>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<?php submit_button(); ?>
+		</form>
 	</div>
 
 	<script>

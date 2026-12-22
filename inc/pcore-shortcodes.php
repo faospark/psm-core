@@ -54,7 +54,8 @@ function tar_icon_shotrcode($atts, $content) {
 		$atts
 	);
 
-	return '<svg class="icon icon-' . esc_attr($atts['icon']) . ' ' . esc_attr($atts['class']) . ' ' . esc_html($content) . '"><use xlink:href="#icon-' . esc_attr($atts['icon']) . '"></use></svg>';
+	$icon = sanitize_html_class( (string) $atts['icon'] );
+	return '<svg class="icon icon-' . esc_attr( $icon ) . ' ' . esc_attr( $atts['class'] ) . ' ' . esc_html( $content ) . '"><use xlink:href="#icon-' . esc_attr( $icon ) . '"></use></svg>';
 
 	//<svg class="icon icon-newspaper font-i"><use xlink:href="#icon-newspaper"></use></svg>
 }

@@ -45,7 +45,7 @@ function pcore_icons_get_symbols(): array {
 			if ( ! preg_match( '/\bid=["\']([^"\']+)["\']/i', $attrs, $id_match ) ) {
 				continue;
 			}
-			$id      = $id_match[1];
+			$id      = (string) preg_replace( '/^icon-/', '', $id_match[1] );
 			$viewbox = '0 0 24 24';
 			if ( preg_match( '/\bviewBox=["\']([^"\']+)["\']/i', $attrs, $vb_match ) ) {
 				$viewbox = $vb_match[1];
@@ -167,9 +167,8 @@ function pcore_icons_render_admin_page(): void {
 
 			<div class="pcore-icons-grid" id="pcoreIconsGrid">
 				<?php foreach ( $symbols as $sym ) :
-					$short_name = preg_replace( '/^icon-/', '', $sym['id'] );
-					$shortcode  = '[ic icon="' . $short_name . '"]';
-					$full_svg   = '<svg viewBox="' . esc_attr( $sym['viewBox'] ) . '" class="icon ' . esc_attr( $sym['id'] ) . '" aria-hidden="true">' . $sym['inner'] . '</svg>';
+					$shortcode = '[ic icon="' . $sym['id'] . '"]';
+					$full_svg  = '<svg viewBox="' . esc_attr( $sym['viewBox'] ) . '" class="icon icon-' . esc_attr( $sym['id'] ) . '" aria-hidden="true">' . $sym['inner'] . '</svg>';
 					?>
 					<div class="pcore-icon-card" data-icon-id="<?php echo esc_attr( strtolower( $sym['id'] ) ); ?>">
 						<div class="pcore-icon-preview">

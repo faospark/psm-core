@@ -85,81 +85,153 @@ function pcore_about_render_page(): void {
 
 	$font_icons = pcore_about_get_font_icons();
 	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'About PSM Core', 'psm-core' ); ?></h1>
-		<p>
-			<?php esc_html_e( 'PSM Core consolidates essential WordPress cleanup, performance tuning, dark admin theming, custom login styling, and site utilities into one lightweight plugin — reducing plugin bloat and keeping the dashboard fast and consistent.', 'psm-core' ); ?>
-		</p>
+	<style>
+		.psm-about { max-width: 1120px; margin: 16px 0 32px; color: var(--psm-text, #c9d1d9); }
+		.psm-about-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+		.psm-about-head h1 { margin: 0 0 6px; padding: 0; color: var(--psm-text-strong, #f0f4f8); font-size: 22px; font-weight: 600; line-height: 1.3; }
+		.psm-about-subhead { margin: 0; max-width: 72ch; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+		.psm-about-section { margin-top: 22px; }
+		.psm-about-section h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--psm-text-strong, #f0f4f8); }
+		.psm-about-section > p { margin: 0 0 10px; font-size: 13px; color: var(--psm-text-muted, #9eb0bc); }
+		.psm-about-table-wrap { overflow-x: auto; border: 1px solid var(--psm-border, #242e3b); border-radius: 8px; background: var(--psm-bg-surface, #171d26); }
+		.psm-about-table { width: 100%; border-collapse: collapse; }
+		.psm-about-table th, .psm-about-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--psm-border, #242e3b); font-size: 13px; vertical-align: middle; }
+		.psm-about-table th {
+			font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+			color: var(--psm-text-muted, #9eb0bc);
+			background: var(--psm-bg-elevated, #1d2530);
+		}
+		.psm-about-table tbody tr:last-child td { border-bottom: 0; }
+		.psm-about-table tbody tr:nth-child(even) { background: rgba(255,255,255,.018); }
+		.psm-about-table tbody tr:hover { background: var(--psm-bg-elevated, #1d2530); }
+		.psm-about-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 14px; }
+		.psm-about-filter {
+			width: 100%; max-width: 340px; padding: 6px 12px;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 6px; color: var(--psm-text-strong, #f0f4f8);
+		}
+		.psm-about-status { font-size: 12px; color: var(--psm-accent, #38bdf8); font-weight: 600; }
+		.psm-about-icon-panel {
+			padding: 14px;
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 8px;
+		}
+		#pcore-font-icon-grid {
+			display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+			gap: 8px; max-height: 520px; overflow: auto; padding-right: 4px;
+		}
+		.pcore-font-icon-item {
+			display: flex; flex-direction: column; align-items: center; justify-content: center;
+			gap: 6px; padding: 12px 8px; height: auto; text-align: center;
+			background: var(--psm-bg-elevated, #1d2530);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 6px;
+			color: var(--psm-text, #c9d1d9);
+			cursor: pointer;
+			transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+		}
+		.pcore-font-icon-item:hover {
+			border-color: var(--psm-accent, #38bdf8);
+			color: var(--psm-text-strong, #f0f4f8);
+		}
+		.pcore-font-icon-item i.fa { font-size: 18px; }
+		.pcore-font-icon-item span { font-size: 11px; word-break: break-all; line-height: 1.25; }
+		.psm-about-empty {
+			padding: 20px; text-align: center;
+			color: var(--psm-text-muted, #9eb0bc);
+			background: var(--psm-bg-surface, #171d26);
+			border: 1px solid var(--psm-border, #242e3b);
+			border-radius: 8px;
+		}
+	</style>
 
-		<div class="pcore-side-card" style="margin-top: 16px;">
-			<h3><?php esc_html_e( 'Built-in Capabilities', 'psm-core' ); ?> (<?php echo esc_html( (string) count( $modules ) ); ?>)</h3>
-			<table class="widefat Pcore-table">
-				<thead>
-					<tr>
-						<th style="width: 210px;"><?php esc_html_e( 'Capability', 'psm-core' ); ?></th>
-						<th style="width: 210px;"><?php esc_html_e( 'Module', 'psm-core' ); ?></th>
-						<th><?php esc_html_e( 'What It Does', 'psm-core' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach ( $modules as $row ) : ?>
-						<tr>
-							<td><strong><?php echo esc_html( $row['area'] ); ?></strong></td>
-							<td><code><?php echo esc_html( $row['file'] ); ?></code></td>
-							<td><?php echo esc_html( $row['what'] ); ?></td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
+	<div class="wrap psm-about">
+		<div class="psm-about-head">
+			<div>
+				<h1><?php esc_html_e( 'About PSM Core', 'psm-core' ); ?></h1>
+				<p class="psm-about-subhead">
+					<?php esc_html_e( 'PSM Core consolidates essential WordPress cleanup, performance tuning, dark admin theming, custom login styling, and site utilities into one lightweight plugin — reducing plugin bloat and keeping the dashboard fast and consistent.', 'psm-core' ); ?>
+				</p>
+			</div>
+			<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=pcore-dashboard' ) ); ?>">
+				&larr; <?php esc_html_e( 'Back to Quick Actions', 'psm-core' ); ?>
+			</a>
 		</div>
 
-		<div class="pcore-side-card" style="margin-top: 16px;">
-			<h3><?php esc_html_e( 'Plugins You Do Not Need', 'psm-core' ); ?> (<?php echo esc_html( (string) count( $redundant_plugins ) ); ?>)</h3>
+		<section class="psm-about-section">
+			<h2><?php esc_html_e( 'Built-in Capabilities', 'psm-core' ); ?> (<?php echo esc_html( (string) count( $modules ) ); ?>)</h2>
+			<div class="psm-about-table-wrap">
+				<table class="psm-about-table">
+					<thead>
+						<tr>
+							<th style="width: 210px;"><?php esc_html_e( 'Capability', 'psm-core' ); ?></th>
+							<th style="width: 220px;"><?php esc_html_e( 'Module', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'What It Does', 'psm-core' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $modules as $row ) : ?>
+							<tr>
+								<td><strong><?php echo esc_html( $row['area'] ); ?></strong></td>
+								<td><code><?php echo esc_html( $row['file'] ); ?></code></td>
+								<td><?php echo esc_html( $row['what'] ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="psm-about-section">
+			<h2><?php esc_html_e( 'Plugins You Do Not Need', 'psm-core' ); ?> (<?php echo esc_html( (string) count( $redundant_plugins ) ); ?>)</h2>
 			<p>
 				<?php esc_html_e( 'These standalone plugins overlap with features already built into PSM Core or handled directly by the theme. Keeping them deactivated reduces overhead and conflicts.', 'psm-core' ); ?>
 			</p>
-			<table class="widefat Pcore-table">
-				<thead>
-					<tr>
-						<th style="width: 220px;"><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
-						<th><?php esc_html_e( 'Why It Is Not Needed', 'psm-core' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach ( $redundant_plugins as $row ) : ?>
+			<div class="psm-about-table-wrap">
+				<table class="psm-about-table">
+					<thead>
 						<tr>
-							<td><strong><?php echo esc_html( $row['plugin'] ); ?></strong></td>
-							<td><?php echo esc_html( $row['reason'] ); ?></td>
+							<th style="width: 220px;"><?php esc_html_e( 'Plugin', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'Why It Is Not Needed', 'psm-core' ); ?></th>
 						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
+					</thead>
+					<tbody>
+						<?php foreach ( $redundant_plugins as $row ) : ?>
+							<tr>
+								<td><strong><?php echo esc_html( $row['plugin'] ); ?></strong></td>
+								<td><?php echo esc_html( $row['reason'] ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		</section>
 
-		<div class="pcore-side-card" style="margin-top: 16px;">
-			<h3>
+		<section class="psm-about-section">
+			<h2>
 				<?php esc_html_e( 'Bundled Font Icons', 'psm-core' ); ?>
 				(<span id="pcore-font-icon-count"><?php echo esc_html( (string) count( $font_icons ) ); ?></span>)
-			</h3>
+			</h2>
 			<p><?php esc_html_e( 'Click any icon to copy its class (e.g. fa fa-home). Powered by css/faf-icons.css.', 'psm-core' ); ?></p>
-			<div style="margin: 10px 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-				<input type="search" id="pcore-font-icon-filter" placeholder="<?php esc_attr_e( 'Filter icons… (e.g. cloud, github, user)', 'psm-core' ); ?>" style="min-width: 280px;" autocomplete="off" />
-				<span id="pcore-font-icon-status" aria-live="polite" style="font-size: 12px; opacity: 0.85;"></span>
+			<div class="psm-about-toolbar">
+				<input type="search" class="psm-about-filter" id="pcore-font-icon-filter" placeholder="<?php esc_attr_e( 'Filter icons… (e.g. cloud, github, user)', 'psm-core' ); ?>" autocomplete="off" />
+				<span id="pcore-font-icon-status" class="psm-about-status" aria-live="polite"></span>
 			</div>
 
 			<?php if ( empty( $font_icons ) ) : ?>
-				<p class="pcore-empty"><?php esc_html_e( 'No icons found in css/faf-icons.css.', 'psm-core' ); ?></p>
+				<p class="psm-about-empty"><?php esc_html_e( 'No icons found in css/faf-icons.css.', 'psm-core' ); ?></p>
 			<?php else : ?>
-				<div id="pcore-font-icon-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 520px; overflow: auto; padding-right: 4px;">
-					<?php foreach ( $font_icons as $icon ) : ?>
-						<button type="button"
-								class="button pcore-font-icon-item"
-								data-icon="<?php echo esc_attr( $icon ); ?>"
-								style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px; height: auto; text-align: center;">
-							<i class="fa <?php echo esc_attr( $icon ); ?>" style="font-size: 18px;" aria-hidden="true"></i>
-							<span style="font-size: 11px; word-break: break-all; line-height: 1.25;"><?php echo esc_html( $icon ); ?></span>
-						</button>
-					<?php endforeach; ?>
+				<div class="psm-about-icon-panel">
+					<div id="pcore-font-icon-grid">
+						<?php foreach ( $font_icons as $icon ) : ?>
+							<button type="button" class="pcore-font-icon-item" data-icon="<?php echo esc_attr( $icon ); ?>">
+								<i class="fa <?php echo esc_attr( $icon ); ?>" aria-hidden="true"></i>
+								<span><?php echo esc_html( $icon ); ?></span>
+							</button>
+						<?php endforeach; ?>
+					</div>
 				</div>
 				<script>
 				(function () {
@@ -199,7 +271,7 @@ function pcore_about_render_page(): void {
 				})();
 				</script>
 			<?php endif; ?>
-		</div>
+		</section>
 	</div>
 	<?php
 }
