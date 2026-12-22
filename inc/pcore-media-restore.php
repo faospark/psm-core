@@ -203,6 +203,11 @@ function pcore_media_restore_scan( string $subdir = '' ): array {
 		$full_path = wp_normalize_path( $file->getPathname() );
 		$rel_path  = ltrim( substr( $full_path, strlen( $basedir ) ), '/' );
 
+		// Only scan real YYYY/ upload folders — never import from backup/, cache/, or plugin folders.
+		if ( ! preg_match( '#^\d{4}/#', $rel_path ) ) {
+			continue;
+		}
+
 		if ( isset( $existing[ $rel_path ] ) ) {
 			continue;
 		}
