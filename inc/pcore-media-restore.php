@@ -1,0 +1,337 @@
+<?php
+/**
+ * Media Restore — scan uploads folder and re-register missing images in the Media Library.
+ *
+ * @package psm-core
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action( 'admin_menu', 'pcore_media_restore_register_menu' );
+
+function pcore_media_restore_register_menu(): void {
+	add_media_page(
+		__( 'Restore Missing Media', 'psm-core' ),
+		__( 'Restore Missing', 'psm-core' ),
+		'manage_options',
+		'pcore-media-restore',
+		'pcore_media_restore_render_page'
+	);
+}
+
+/**
+ * Scan uploads directory for image files missing from wp_postmeta (_wp_attached_file).
+ *
+ * @param string $subdir Optional relative subfolder (e.g. "2020/07").
+ * @return array<int, array<string, mixed>>
+ */
+function pcore_media_restore_scan( string $subdir = '' ): array {
+	global $wpdb;
+
+	$upload_dir = wp_upload_dir();
+	$basedir    = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+	$baseurl    = untrailingslashit( $upload_dir['baseurl'] );
+
+	$target = $basedir;
+	$subdir = trim( str_replace( '\\', '/', $subdir ), '/' );
+	if ( '' !== $subdir ) {
+		if ( str_contains( $subdir, '..' ) ) {
+			return array();
+		}
+		$candidate = realpath( $basedir . '/' . $subdir );
+		if ( false === $candidate ) {
+			return array();
+		}
+		$candidate = wp_normalize_path( $candidate );
+		if ( ! str_starts_with( $candidate, $basedir . '/' ) && $candidate !== $basedir ) {
+			return array();
+		}
+		$target = $candidate;
+	}
+
+	if ( ! is_dir( $target ) ) {
+		return array();
+	}
+
+	$existing_rows = $wpdb->get_col(
+		"SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file'"
+	);
+	$existing = array();
+	foreach ( $existing_rows as $row ) {
+		$existing[ ltrim( wp_normalize_path( (string) $row ), '/' ) ] = true;
+	}
+
+	$allowed_exts = array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg' );
+	$missing      = array();
+
+	$iterator = new RecursiveIteratorIterator(
+		new RecursiveDirectoryIterator( $target, FilesystemIterator::SKIP_DOTS )
+	);
+
+	foreach ( $iterator as $file ) {
+		if ( ! $file->isFile() ) {
+			continue;
+		}
+		$ext = strtolower( $file->getExtension() );
+		if ( ! in_array( $ext, $allowed_exts, true ) ) {
+			continue;
+		}
+		$filename = $file->getFilename();
+		// Skip WordPress-generated resized thumbnails like foo-150x150.png
+		if ( preg_match( '/-\d+x\d+\.(jpe?g|png|gif|webp|avif)$/i', $filename ) ) {
+			continue;
+		}
+
+		$full_path = wp_normalize_path( $file->getPathname() );
+		$rel_path  = ltrim( substr( $full_path, strlen( $basedir ) ), '/' );
+
+		if ( isset( $existing[ $rel_path ] ) ) {
+			continue;
+		}
+
+		$missing[] = array(
+			'rel_path' => $rel_path,
+			'url'      => $baseurl . '/' . str_replace( '%2F', '/', rawurlencode( $rel_path ) ),
+			'size'     => $file->getSize(),
+			'mtime'    => $file->getMTime(),
+			'ext'      => strtoupper( $ext ),
+		);
+	}
+
+	usort(
+		$missing,
+		static function ( array $a, array $b ): int {
+			return strcmp( $a['rel_path'], $b['rel_path'] );
+		}
+	);
+
+	return $missing;
+}
+
+/**
+ * List available YYYY/MM subdirectories in uploads for quick filtering.
+ *
+ * @return array<int, string>
+ */
+function pcore_media_restore_list_folders(): array {
+	$upload_dir = wp_upload_dir();
+	$basedir    = $upload_dir['basedir'];
+	$folders    = array();
+
+	if ( ! is_dir( $basedir ) ) {
+		return $folders;
+	}
+
+	foreach ( glob( $basedir . '/[0-9][0-9][0-9][0-9]/[0-9][0-9]', GLOB_ONLYDIR ) ?: array() as $dir ) {
+		$folders[] = ltrim( str_replace( wp_normalize_path( $basedir ), '', wp_normalize_path( $dir ) ), '/' );
+	}
+
+	rsort( $folders );
+	return $folders;
+}
+
+/**
+ * Import selected relative paths into the WordPress Media Library in-place.
+ *
+ * @param array<int, string> $rel_paths Relative paths under uploads basedir.
+ * @return array{imported:int, skipped:int, errors:array<int, string>}
+ */
+function pcore_media_restore_import_files( array $rel_paths ): array {
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+
+	$upload_dir = wp_upload_dir();
+	$basedir    = wp_normalize_path( realpath( $upload_dir['basedir'] ) ?: $upload_dir['basedir'] );
+	$baseurl    = untrailingslashit( $upload_dir['baseurl'] );
+
+	$result = array(
+		'imported' => 0,
+		'skipped'  => 0,
+		'errors'   => array(),
+	);
+
+	foreach ( $rel_paths as $raw_rel ) {
+		$rel_path = ltrim( str_replace( '\\', '/', sanitize_text_field( wp_unslash( $raw_rel ) ) ), '/' );
+		if ( '' === $rel_path || str_contains( $rel_path, '..' ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$full_path = realpath( $basedir . '/' . $rel_path );
+		if ( false === $full_path ) {
+			$result['errors'][] = sprintf( 'Missing on disk: %s', $rel_path );
+			continue;
+		}
+		$full_path = wp_normalize_path( $full_path );
+		if ( ! str_starts_with( $full_path, $basedir . '/' ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$filetype = wp_check_filetype( basename( $full_path ) );
+		if ( empty( $filetype['type'] ) ) {
+			$result['skipped']++;
+			continue;
+		}
+
+		$title = preg_replace( '/\.[^.]+$/', '', basename( $full_path ) );
+		$title = ucwords( str_replace( array( '-', '_' ), ' ', (string) $title ) );
+
+		$attachment = array(
+			'guid'           => $baseurl . '/' . $rel_path,
+			'post_mime_type' => $filetype['type'],
+			'post_title'     => $title,
+			'post_content'   => '',
+			'post_status'    => 'inherit',
+		);
+
+		$attach_id = wp_insert_attachment( $attachment, $full_path );
+		if ( is_wp_error( $attach_id ) || ! $attach_id ) {
+			$result['errors'][] = sprintf( 'Failed to insert: %s', $rel_path );
+			continue;
+		}
+
+		update_attached_file( $attach_id, $rel_path );
+
+		if ( 'image/svg+xml' !== $filetype['type'] ) {
+			$meta = wp_generate_attachment_metadata( $attach_id, $full_path );
+			if ( is_array( $meta ) && ! empty( $meta ) ) {
+				wp_update_attachment_metadata( $attach_id, $meta );
+			}
+		}
+
+		$result['imported']++;
+	}
+
+	return $result;
+}
+
+function pcore_media_restore_render_page(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You do not have permission to access this page.', 'psm-core' ) );
+	}
+
+	$selected_folder = isset( $_GET['folder'] ) ? sanitize_text_field( wp_unslash( $_GET['folder'] ) ) : '';
+	if ( str_contains( $selected_folder, '..' ) ) {
+		$selected_folder = '';
+	}
+
+	$notice = null;
+	if ( isset( $_POST['pcore_media_restore_submit'] ) ) {
+		check_admin_referer( 'pcore_media_restore_action', 'pcore_media_restore_nonce' );
+		$files  = isset( $_POST['files'] ) && is_array( $_POST['files'] ) ? $_POST['files'] : array();
+		$notice = pcore_media_restore_import_files( $files );
+	}
+
+	$folders = pcore_media_restore_list_folders();
+	$missing = pcore_media_restore_scan( $selected_folder );
+	?>
+	<div class="wrap">
+		<h1 style="display:flex;align-items:center;gap:8px;">
+			<span class="dashicons dashicons-images-alt2" style="font-size:28px;width:28px;height:28px;" aria-hidden="true"></span>
+			<?php esc_html_e( 'Restore Missing Media', 'psm-core' ); ?>
+		</h1>
+		<p><?php esc_html_e( 'Scans your uploads folder for images that exist on disk but are missing from the WordPress Media Library, and registers them in-place without duplicating files.', 'psm-core' ); ?></p>
+
+		<?php if ( null !== $notice ) : ?>
+			<div class="notice notice-<?php echo empty( $notice['errors'] ) ? 'success' : 'warning'; ?> is-dismissible">
+				<p>
+					<?php
+					printf(
+						esc_html__( 'Imported: %1$d | Skipped: %2$d | Errors: %3$d', 'psm-core' ),
+						absint( $notice['imported'] ),
+						absint( $notice['skipped'] ),
+						absint( count( $notice['errors'] ) )
+					);
+					?>
+				</p>
+				<?php if ( ! empty( $notice['errors'] ) ) : ?>
+					<ul>
+						<?php foreach ( $notice['errors'] as $err ) : ?>
+							<li><?php echo esc_html( $err ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+
+		<form method="get" style="margin:1rem 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+			<input type="hidden" name="page" value="pcore-media-restore">
+			<label for="pcore-folder-filter"><strong><?php esc_html_e( 'Folder:', 'psm-core' ); ?></strong></label>
+			<select id="pcore-folder-filter" name="folder">
+				<option value=""><?php esc_html_e( 'All uploads folders', 'psm-core' ); ?></option>
+				<?php foreach ( $folders as $folder ) : ?>
+					<option value="<?php echo esc_attr( $folder ); ?>" <?php selected( $selected_folder, $folder ); ?>>
+						<?php echo esc_html( $folder ); ?>
+					</option>
+				<?php endforeach; ?>
+			</select>
+			<?php submit_button( __( 'Scan Folder', 'psm-core' ), 'secondary', 'submit', false ); ?>
+			<span class="pcore-pill"><?php echo esc_html( count( $missing ) . ' missing' ); ?></span>
+		</form>
+
+		<?php if ( empty( $missing ) ) : ?>
+			<div class="pcore-empty">
+				<p><?php esc_html_e( 'No missing images found for this folder. Everything on disk is already registered in the Media Library.', 'psm-core' ); ?></p>
+			</div>
+		<?php else : ?>
+			<form method="post">
+				<?php wp_nonce_field( 'pcore_media_restore_action', 'pcore_media_restore_nonce' ); ?>
+				<p style="display:flex;align-items:center;gap:12px;">
+					<?php submit_button( __( 'Import Selected to Media Library', 'psm-core' ), 'primary', 'pcore_media_restore_submit', false ); ?>
+					<label>
+						<input type="checkbox" id="pcore-select-all">
+						<?php esc_html_e( 'Select all', 'psm-core' ); ?>
+					</label>
+				</p>
+				<table class="widefat striped Pcore-table">
+					<thead>
+						<tr>
+							<th style="width:36px;"></th>
+							<th style="width:72px;"><?php esc_html_e( 'Preview', 'psm-core' ); ?></th>
+							<th><?php esc_html_e( 'Relative Path', 'psm-core' ); ?></th>
+							<th style="width:72px;"><?php esc_html_e( 'Type', 'psm-core' ); ?></th>
+							<th style="width:100px;"><?php esc_html_e( 'Size', 'psm-core' ); ?></th>
+							<th style="width:150px;"><?php esc_html_e( 'Modified', 'psm-core' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $missing as $item ) : ?>
+							<tr>
+								<td>
+									<input type="checkbox" class="pcore-file-cb" name="files[]" value="<?php echo esc_attr( $item['rel_path'] ); ?>">
+								</td>
+								<td>
+									<img src="<?php echo esc_url( $item['url'] ); ?>" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:4px;" loading="lazy">
+								</td>
+								<td>
+									<a href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener noreferrer">
+										<code><?php echo esc_html( $item['rel_path'] ); ?></code>
+									</a>
+								</td>
+								<td><span class="pcore-badge"><?php echo esc_html( $item['ext'] ); ?></span></td>
+								<td><?php echo esc_html( size_format( $item['size'] ) ); ?></td>
+								<td><?php echo esc_html( gmdate( 'Y-m-d H:i', $item['mtime'] ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</form>
+			<script>
+				(function () {
+					var all = document.getElementById('pcore-select-all');
+					if (!all) return;
+					all.addEventListener('change', function () {
+						var boxes = document.querySelectorAll('.pcore-file-cb');
+						for (var i = 0; i < boxes.length; i++) {
+							boxes[i].checked = all.checked;
+						}
+					});
+				})();
+			</script>
+		<?php endif; ?>
+	</div>
+	<?php
+}
